@@ -1,0 +1,31 @@
+# Getting started
+
+Install the project in a Python 3.11+ virtual environment:
+
+    python -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -e .
+
+Run tests and validate the sample dataset:
+
+    python -m unittest discover -s tests -v
+    python scripts/validate_dataset.py --input data/examples/sample.jsonl
+
+Install training dependencies only on a suitable machine:
+
+    python -m pip install -e ".[training]"
+
+Prepare local UTF-8 corpus files only when you have permission to use them.
+Train a tokenizer:
+
+    python tokenizer/train_tokenizer.py --input corpus.txt --output artifacts/tokenizer --vocab-size 32000
+
+The tokenizer vocabulary size must match the model embedding size. Build a tiny
+random model for a smoke test after matching its config vocabulary to the
+trained tokenizer:
+
+    python model/build_model.py --config configs/model/supy-tiny-smoke.json --output artifacts/model-init
+
+Random initialization is not an assistant model. Train with local model,
+tokenizer and validated JSONL paths using training/train.py. No model download
+or remote provider fallback is performed.
