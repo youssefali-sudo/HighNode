@@ -1,28 +1,184 @@
-"""Local causal-LM training; all initial model/tokenizer paths are local."""
+"""Reproducible local causal-LM training; never downloads model or dataset inputs."""
 import argparse
+import hashlib
+import json
+import platform
+from datetime import datetime, timezone
 from pathlib import Path
+
+
+def sha256_file(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def check_jsonl(path, expected_split=None):
+    from supy_ai.data.validate import validate_file
+    count, failures = validate_file(path)
+    if count == 0:
+        raise ValueError(f"empty_dataset:{path}")
+    if failures:
+        raise ValueError(f"invalid_dataset:{path}:{failures[:3]}")
+    if expected_split:
+        with Path(path).open(encoding="utf-8") as stream:
+            for line_number, line in enumerate(stream, 1):
+                row = json.loads(line)
+                declared = row.get("split")
+                if declared is not None and declared != expected_split:
+                    raise ValueError(
+                        f"wrong_split:{path}:{line_number}:expected_{expected_split}:got_{declared}"
+                    )
+    return count
+
+
 def main():
- p=argparse.ArgumentParser(description=__doc__); p.add_argument("--model",required=True); p.add_argument("--tokenizer",required=True); p.add_argument("--train-file",required=True); p.add_argument("--output",required=True); p.add_argument("--epochs",type=float,default=1); p.add_argument("--batch-size",type=int,default=1); p.add_argument("--max-length",type=int,default=1024); a=p.parse_args()
- for x in (a.model,a.tokenizer,a.train_file):
-  if not Path(x).exists(): p.error(f"Local path missing: {x}")
- if a.epochs<=0 or a.batch_size<1 or a.max_length<8: p.error("Invalid training parameters")
- try:
-  from datasets import load_dataset
-  from transformers import AutoModelForCausalLM,AutoTokenizer,DataCollatorForLanguageModeling,Trainer,TrainingArguments
- except ImportError: p.error("Install training extras")
- tok=AutoTokenizer.from_pretrained(a.tokenizer,local_files_only=True); model=AutoModelForCausalLM.from_pretrained(a.model,local_files_only=True)
- if model.get_input_embeddings().num_embeddings!=len(tok): p.error("Tokenizer vocabulary size must match model embeddings; rebuild model with tokenizer vocab size")
- ds=load_dataset("json",data_files={"train":a.train_file},split="train")
- def render(row):
-  parts=[]
-  for m in row["messages"]:
-   role={"system":"[SYSTEM]","user":"[USER]","assistant":"[ASSISTANT]"}[m["role"]]
-   parts.extend([role,m["content"]])
-  return {"text":"\n".join(parts)+(tok.eos_token or "")}
- ds=ds.map(render)
- ds=ds.map(lambda b:tok(b["text"],truncation=True,max_length=a.max_length),batched=True,remove_columns=ds.column_names)
- collator=DataCollatorForLanguageModeling(tokenizer=tok,mlm=False)
- args=TrainingArguments(output_dir=a.output,num_train_epochs=a.epochs,per_device_train_batch_size=a.batch_size,save_strategy="epoch",logging_steps=10,report_to=[])
- trainer=Trainer(model=model,args=args,train_dataset=ds,data_collator=collator); trainer.train(); trainer.save_model(a.output); tok.save_pretrained(a.output)
- print("Training finished; evaluate before release.")
-if __name__=="__main__": raise SystemExit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", required=True)
+    parser.add_argument("--tokenizer", required=True)
+    parser.add_argument("--train-file", required=True)
+    parser.add_argument("--validation-file")
+    parser.add_argument("--output", required=True)
+    parser.add_argument("--epochs", type=float, default=1)
+    parser.add_argument("--batch-size", type=int, default=1)
+    parser.add_argument("--gradient-accumulation-steps", type=int, default=1)
+    parser.add_argument("--max-length", type=int, default=1024)
+    parser.add_argument("--learning-rate", type=float, default=5e-5)
+    parser.add_argument("--weight-decay", type=float, default=0.01)
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+
+    for name in ("model", "tokenizer", "train_file"):
+        if not Path(getattr(args, name)).exists():
+            parser.error(f"Local path missing: {getattr(args, name)}")
+    if args.validation_file and not Path(args.validation_file).is_file():
+        parser.error(f"Validation file missing: {args.validation_file}")
+    if (args.epochs <= 0 or args.batch_size < 1 or
+            args.gradient_accumulation_steps < 1 or args.max_length < 8 or
+            args.learning_rate <= 0 or args.weight_decay < 0):
+        parser.error("Invalid training parameters")
+
+    try:
+        train_count = check_jsonl(args.train_file, "train")
+        validation_count = (
+            check_jsonl(args.validation_file, "validation")
+            if args.validation_file else 0
+        )
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+
+    try:
+        import torch
+        import transformers
+        from datasets import load_dataset
+        from transformers import (
+            AutoModelForCausalLM, AutoTokenizer,
+            DataCollatorForLanguageModeling, Trainer, TrainingArguments,
+            set_seed,
+        )
+    except ImportError:
+        parser.error("Install training extras")
+
+    set_seed(args.seed)
+    tokenizer = AutoTokenizer.from_pretrained(args.tokenizer, local_files_only=True)
+    model = AutoModelForCausalLM.from_pretrained(args.model, local_files_only=True)
+    if model.get_input_embeddings().num_embeddings != len(tokenizer):
+        parser.error(
+            "Tokenizer vocabulary size must match model embeddings; "
+            "rebuild model with tokenizer vocab size"
+        )
+
+    data_files = {"train": args.train_file}
+    if args.validation_file:
+        data_files["validation"] = args.validation_file
+    dataset = load_dataset("json", data_files=data_files)
+
+    def render(row):
+        parts = []
+        for message in row["messages"]:
+            role = {
+                "system": "[SYSTEM]",
+                "user": "[USER]",
+                "assistant": "[ASSISTANT]",
+            }[message["role"]]
+            parts.extend([role, message["content"]])
+        return {"text": "\n".join(parts) + (tokenizer.eos_token or "")}
+
+    def tokenize(batch):
+        return tokenizer(batch["text"], truncation=True, max_length=args.max_length)
+
+    train_dataset = dataset["train"].map(render)
+    train_dataset = train_dataset.map(
+        tokenize, batched=True, remove_columns=train_dataset.column_names
+    )
+    eval_dataset = None
+    if args.validation_file:
+        eval_dataset = dataset["validation"].map(render)
+        eval_dataset = eval_dataset.map(
+            tokenize, batched=True, remove_columns=eval_dataset.column_names
+        )
+
+    training_args = TrainingArguments(
+        output_dir=args.output,
+        num_train_epochs=args.epochs,
+        per_device_train_batch_size=args.batch_size,
+        gradient_accumulation_steps=args.gradient_accumulation_steps,
+        learning_rate=args.learning_rate,
+        weight_decay=args.weight_decay,
+        seed=args.seed,
+        data_seed=args.seed,
+        evaluation_strategy="epoch" if eval_dataset is not None else "no",
+        save_strategy="epoch",
+        save_total_limit=2,
+        load_best_model_at_end=eval_dataset is not None,
+        logging_steps=10,
+        report_to=[],
+    )
+    collator = DataCollatorForLanguageModeling(tokenizer=tokenizer, mlm=False)
+    trainer = Trainer(
+        model=model,
+        args=training_args,
+        train_dataset=train_dataset,
+        eval_dataset=eval_dataset,
+        data_collator=collator,
+    )
+    trainer.train()
+    trainer.save_model(args.output)
+    tokenizer.save_pretrained(args.output)
+
+    output = Path(args.output)
+    output.mkdir(parents=True, exist_ok=True)
+    metadata = {
+        "format_version": 1,
+        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "seed": args.seed,
+        "python": platform.python_version(),
+        "torch": torch.__version__,
+        "transformers": transformers.__version__,
+        "model_source": str(Path(args.model).resolve()),
+        "tokenizer_source": str(Path(args.tokenizer).resolve()),
+        "train_file": str(Path(args.train_file).resolve()),
+        "train_sha256": sha256_file(args.train_file),
+        "train_records": train_count,
+        "validation_file": str(Path(args.validation_file).resolve()) if args.validation_file else None,
+        "validation_sha256": sha256_file(args.validation_file) if args.validation_file else None,
+        "validation_records": validation_count,
+        "epochs": args.epochs,
+        "batch_size": args.batch_size,
+        "gradient_accumulation_steps": args.gradient_accumulation_steps,
+        "max_length": args.max_length,
+        "learning_rate": args.learning_rate,
+        "weight_decay": args.weight_decay,
+        "note": "Run metadata records configuration; it is not evidence of model quality.",
+    }
+    (output / "supy_training_run.json").write_text(
+        json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print("Training finished. Inspect the run manifest and evaluate before release.")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
