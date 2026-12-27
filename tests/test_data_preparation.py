@@ -24,10 +24,10 @@ class DataPreparationTests(unittest.TestCase):
             root = Path(temp)
             source = root / "input.jsonl"
             source.write_text(
-                "\\n".join(json.dumps(item, ensure_ascii=False) for item in [
+                "\n".join(json.dumps(item, ensure_ascii=False) for item in [
                     row("مرحبا", "أهلا"), row("مرحبا", "أهلا"),
                     row("ما عاصمة مصر؟", "القاهرة"),
-                ]) + "\\n",
+                ]) + "\n",
                 encoding="utf-8",
             )
             first = prepare_dataset([source], root / "out-a", ["CC0"])
@@ -46,7 +46,7 @@ class DataPreparationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             source = root / "input.jsonl"
-            source.write_text(json.dumps(row("hello", "world", license_name="unknown")) + "\\n", encoding="utf-8")
+            source.write_text(json.dumps(row("hello", "world", license_name="unknown")) + "\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "license_not_approved"):
                 prepare_dataset([source], root / "out", ["CC0"])
 

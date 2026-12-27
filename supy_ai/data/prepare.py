@@ -74,7 +74,7 @@ def prepare_dataset(input_paths, output_dir, approved_licenses):
         for key in sorted(unique):
             record = unique[key]
             handles[record["split"]].write(
-                json.dumps(record, ensure_ascii=False, sort_keys=True) + "\\n"
+                json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
             )
     finally:
         for handle in handles.values():
@@ -94,7 +94,7 @@ def prepare_dataset(input_paths, output_dir, approved_licenses):
         "note": "License allow-list is supplied by the operator; this manifest is not legal advice.",
     }
     (destination / "manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\\n",
+        json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
     return manifest
