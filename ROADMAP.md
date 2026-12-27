@@ -5,7 +5,7 @@
 - [x] Dataset JSONL validation and sample corpus
 - [x] Local-only inference contract
 - [x] CI foundation
-- [ ] Approved Arabic/Egyptian/English licensed corpus
+- [x] Local dataset preparation utility with explicit license allow-list, exact deduplication, stable splits and manifest\n- [ ] Approved Arabic/Egyptian/English licensed corpus
 - [ ] Train and evaluate SUPY tokenizer
 - [ ] Tiny-model training smoke run
 - [ ] Reproducible 1.5B–3B pretraining

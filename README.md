@@ -34,7 +34,7 @@ SUPY AI is a standalone project. Integration with SUPY OS is optional and isolat
 |---|---|
 | Independent project/repository | Foundation initialized |
 | Model architecture | Configurable decoder-only Transformer implementation |
-| Dataset pipeline | JSONL validation and filtering foundation |
+| Dataset pipeline | JSONL validation, explicit license allow-list, exact deduplication, deterministic splits and provenance manifest |
 | Tokenizer | Training utility scaffold |
 | Training | Local training entry point; requires prepared data and compute |
 | Inference | Local-checkpoint-only runtime; no automatic model downloads |
@@ -94,7 +94,7 @@ SUPY AI
 └── tests/                Offline unit and contract tests
 ```
 
-See [the full architecture](docs/ARCHITECTURE.md) and [model card](MODEL_CARD.md).
+See [the full architecture](docs/ARCHITECTURE.md), [dataset governance guide](data/README.md) and [model card](MODEL_CARD.md).
 
 ## Quick start
 
@@ -104,6 +104,7 @@ Python 3.11+ is recommended. Start with the dependency-light checks:
 python -m pip install -e ".[dev]"
 python -m unittest discover -s tests -v
 python scripts/validate_dataset.py --input data/examples/sample.jsonl
+python scripts/prepare_dataset.py --input data/examples/sample.jsonl --output-dir build/sample-dataset --approved-license CC0-1.0
 ```
 
 Install the optional ML stack only on a machine with a compatible PyTorch build:
