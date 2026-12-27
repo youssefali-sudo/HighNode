@@ -29,3 +29,18 @@ trained tokenizer:
 Random initialization is not an assistant model. Train with local model,
 tokenizer and validated JSONL paths using training/train.py. No model download
 or remote provider fallback is performed.
+
+
+## Optional local API
+
+The generation endpoint requires a bearer key. Set a strong secret in the
+environment before starting the API:
+
+    export SUPY_AI_API_KEY="replace-with-a-long-random-secret"
+    export SUPY_AI_CHECKPOINT="./artifacts/supy-checkpoint"
+    uvicorn api.app:app --host 127.0.0.1 --port 8000
+
+Keep the API bound to localhost unless it is placed behind an authenticated,
+TLS-enabled gateway with appropriate network controls. The API intentionally
+returns an error when no key is configured; it does not expose unauthenticated
+generation. Do not commit API keys to Git.

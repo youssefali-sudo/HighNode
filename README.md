@@ -39,7 +39,7 @@ SUPY AI is a standalone project. Integration with SUPY OS is optional and isolat
 | Training | Local training entry point; requires prepared data and compute |
 | Inference | Local-checkpoint-only runtime; no automatic model downloads |
 | Evaluation | Local checkpoint harness with exact-match, latency and category reports |
-| API | Optional local FastAPI service |
+| API | Optional FastAPI service with bearer-key authentication required for generation |
 | Quantization / GGUF / ONNX | Planned; conversion and parity validation not yet implemented |
 | SUPY OS bridge | Optional contract only; no privileged OS actions |
 | Trained SUPY weights | Not available yet |

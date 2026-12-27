@@ -8,3 +8,9 @@ Model output is untrusted. The runtime exposes no shell, host tools or privilege
 OS methods. Checkpoint loading is local-only. Never commit secrets, personal
 data, raw scraped corpora or model weights. Dataset licenses and provenance
 must be reviewed before training.
+
+
+The optional HTTP generation API requires \`SUPY_AI_API_KEY\` and constant-time
+bearer-key comparison. If the key is absent, generation is disabled. Bind the
+development server to localhost; public deployments need TLS and an authenticated
+gateway. Never commit the key.
