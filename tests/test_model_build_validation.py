@@ -22,7 +22,7 @@ BASE = {
 
 class ModelBuildValidationTests(unittest.TestCase):
     def test_accepts_tiny_config(self):
-        self.assertIs(validate_model_config(dict(BASE)), not None)
+        self.assertIsNotNone(validate_model_config(dict(BASE)))
 
     def test_rejects_special_token_outside_vocab(self):
         config = dict(BASE, eos_token_id=263)
