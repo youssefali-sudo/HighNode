@@ -21,3 +21,12 @@
 
 A milestone is complete only with reproducible evidence. No trained weights
 are included or claimed at this stage.
+
+
+- [x] C++17 deterministic CPU sampling reference with contract tests
+- [x] Rust untrusted-intent policy gate with deny-by-default tests
+- [x] Polyglot CI for native C++ and Rust components
+- [ ] CUDA kernels with CPU parity tests on suitable GPU CI
+- [ ] C++ Transformer inference engine and tokenizer parity
+- [ ] Quantized inference benchmarks on declared hardware
+- [ ] TypeScript typed streaming client and protocol tests

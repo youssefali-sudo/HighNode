@@ -1,0 +1,29 @@
+name: SUPY AI Polyglot Core
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: supy-ai-polyglot-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  cpp-runtime:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure C++ runtime
+        run: cmake -S runtime/cpp -B build/cpp -DCMAKE_BUILD_TYPE=Release
+      - name: Compile
+        run: cmake --build build/cpp --parallel 2
+      - name: Test
+        run: ctest --test-dir build/cpp --output-on-failure
+  rust-policy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test policy boundary
+        run: cargo test --manifest-path security/rust/Cargo.toml --locked

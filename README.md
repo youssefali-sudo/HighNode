@@ -169,3 +169,22 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). The project welcomes dataset engineering
 Built under the SUPY project · [Repository](https://github.com/youssefali-sudo/SUPY-AI)
 
 </div>
+
+
+## Polyglot engineering stack
+
+The project is expanding beyond Python with independently tested components:
+
+| Language | Responsibility | Status |
+|---|---|---|
+| Python | Data governance, tokenizer research, training orchestration, evaluation | Active |
+| C++17 | Deterministic CPU sampling reference and future optimized inference kernels | Initial reference implementation |
+| Rust | Untrusted-intent policy gate for future broker integration | Initial policy crate |
+| CUDA C++ | Future GPU kernels after correctness baselines and suitable CI hardware | Planned |
+| TypeScript | Future web client and typed streaming protocol | Planned |
+| CMake / Cargo | Native build and Rust test orchestration | Active |
+
+The C++ sampler is a reference contract, not a full Transformer inference engine.
+The Rust crate is not an OS authorization system; a trusted host broker must
+still authenticate users, enforce capabilities and collect consent. No model
+weights are included and no training is claimed by these language additions.
