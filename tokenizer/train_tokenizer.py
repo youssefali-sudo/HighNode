@@ -22,6 +22,7 @@ CHAT_TEMPLATE = (
 
 
 def inspect_corpus(paths):
+    paths = [Path(path).expanduser() for path in paths]
     manifest = []
     total_bytes = 0
     total_characters = 0
