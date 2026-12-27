@@ -99,25 +99,34 @@ See [the full architecture](docs/ARCHITECTURE.md), [dataset governance guide](da
 
 ## Quick start
 
-Python 3.11+ is recommended. Start with the dependency-light checks:
+Python 3.11+ is recommended. The dependency-light checks need no model weights:
 
-```bash
+\`\`\`bash
 python -m pip install -e ".[dev]"
 python -m unittest discover -s tests -v
 python scripts/validate_dataset.py --input data/examples/sample.jsonl
-python scripts/inspect_model_config.py --config configs/model/supy-base.json --min-parameters 1500000000 --max-parameters 3000000000
-python scripts/evaluate_local.py --checkpoint artifacts/supy-checkpoint --input evaluation/examples/sample-eval.jsonl --output reports/sample-eval.json
-python scripts/evaluate_tokenizer.py --tokenizer artifacts/tokenizer --input corpus/arabic.txt --output reports/tokenizer-quality.json
 python scripts/prepare_dataset.py --input data/examples/sample.jsonl --output-dir build/sample-dataset --approved-license CC0-1.0
-```
+python scripts/inspect_model_config.py --config configs/model/supy-base.json --min-parameters 1500000000 --max-parameters 3000000000
+\`\`\`
 
-Install the optional ML stack only on a machine with a compatible PyTorch build:
+Install the optional ML stack on a machine with a compatible PyTorch build:
 
-```bash
+\`\`\`bash
 python -m pip install -e ".[training]"
-```
+\`\`\`
 
-The model runtime accepts **local checkpoint paths only**. It does not fetch weights from a third-party provider or model hub. See [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
+Train and evaluate a tokenizer only after preparing a representative, approved
+local corpus. Evaluate a model only after a local checkpoint exists:
+
+\`\`\`bash
+python tokenizer/train_tokenizer.py --input corpus/approved.txt --output artifacts/tokenizer
+python scripts/evaluate_tokenizer.py --tokenizer artifacts/tokenizer --input corpus/arabic-review.txt --output reports/tokenizer.json
+python scripts/evaluate_local.py --checkpoint artifacts/supy-checkpoint --input evaluation/my-cases.jsonl --output reports/model.json
+\`\`\`
+
+The model runtime accepts **local checkpoint paths only**. It does not fetch
+weights from a third-party provider or model hub. See
+[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 
 ## Model direction
 
