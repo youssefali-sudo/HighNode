@@ -10,7 +10,7 @@
 - [ ] Tiny-model training smoke run
 - [ ] Reproducible 1.5B–3B pretraining
 - [ ] Instruction and safety tuning
-- [ ] Quality, privacy and performance report
+- [x] Local evaluation harness with exact-match, category and latency reporting scaffold\n- [ ] Quality, privacy and performance report
 - [ ] Quantization and GGUF/ONNX parity tests
 - [ ] Standalone deployment
 - [ ] Optional authenticated SUPY OS broker
