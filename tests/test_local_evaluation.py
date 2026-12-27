@@ -16,7 +16,7 @@ class FakeRuntime:
 
 class LocalEvaluationTests(unittest.TestCase):
     def test_normalization(self):
-        self.assertEqual(normalize_answer("  HELLO\\nWorld "), "hello world")
+        self.assertEqual(normalize_answer("  HELLO\nWorld "), "hello world")
 
     def test_exact_match_and_category_report(self):
         cases = [
@@ -33,7 +33,7 @@ class LocalEvaluationTests(unittest.TestCase):
     def test_load_cases_rejects_unknown_fields(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "eval.jsonl"
-            path.write_text(json.dumps({"prompt": "x", "reference": "y", "answer": "z"}) + "\\n", encoding="utf-8")
+            path.write_text(json.dumps({"prompt": "x", "reference": "y", "answer": "z"}) + "\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "unknown_fields"):
                 load_cases(path)
 

@@ -8,8 +8,7 @@ from pathlib import Path
 
 def normalize_answer(value):
     value = value.casefold().strip()
-    value = re.sub(r"\\s+", " ", value)
-    return value
+    return re.sub(r"\s+", " ", value)
 
 
 def load_cases(path):
@@ -52,9 +51,7 @@ def evaluate(runtime, cases, generation_kwargs=None):
         elapsed = time.perf_counter() - started
         if not isinstance(prediction, str):
             raise TypeError("runtime_output_must_be_text")
-        expected = normalize_answer(case["reference"])
-        actual = normalize_answer(prediction)
-        matched = actual == expected
+        matched = normalize_answer(prediction) == normalize_answer(case["reference"])
         category = case.get("category", "uncategorized")
         category_counts[category] += 1
         category_matches[category] += int(matched)
@@ -67,12 +64,13 @@ def evaluate(runtime, cases, generation_kwargs=None):
             "latency_seconds": round(elapsed, 6),
         })
 
+    exact_matches = sum(item["exact_match"] for item in results)
     return {
         "protocol": "normalized_exact_match_v1",
         "metric_warning": "Exact match is a narrow metric; it does not measure reasoning quality or semantic equivalence.",
         "cases": len(results),
-        "exact_matches": sum(item["exact_match"] for item in results),
-        "exact_match_rate": sum(item["exact_match"] for item in results) / len(results),
+        "exact_matches": exact_matches,
+        "exact_match_rate": exact_matches / len(results),
         "total_generation_seconds": round(total_seconds, 6),
         "average_latency_seconds": round(total_seconds / len(results), 6),
         "output_words_per_second": round(output_words / total_seconds, 3) if total_seconds else None,
@@ -107,7 +105,7 @@ def main():
         report = evaluate(runtime, cases, {"max_new_tokens": args.max_new_tokens, "temperature": 0})
         destination = Path(args.output)
         destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        destination.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     except (OSError, ValueError, RuntimeError, TypeError) as exc:
         parser.error(str(exc))
     print(json.dumps(report, ensure_ascii=False, indent=2))
