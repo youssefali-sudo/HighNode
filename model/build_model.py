@@ -1,25 +1,16 @@
-"""Build a randomly initialized SUPY Llama-family model from a validated local config."""
+"""Build a deterministic, randomly initialized SUPY Llama-family checkpoint."""
 import argparse
 import json
+import random
 from pathlib import Path
 
 from supy_ai.model_config import count_model_parameters
 
-
 MODEL_KEYS = {
-    "vocab_size",
-    "hidden_size",
-    "intermediate_size",
-    "num_hidden_layers",
-    "num_attention_heads",
-    "num_key_value_heads",
-    "max_position_embeddings",
-    "rms_norm_eps",
-    "rope_theta",
-    "bos_token_id",
-    "eos_token_id",
-    "pad_token_id",
-    "tie_word_embeddings",
+    "vocab_size", "hidden_size", "intermediate_size", "num_hidden_layers",
+    "num_attention_heads", "num_key_value_heads", "max_position_embeddings",
+    "rms_norm_eps", "rope_theta", "bos_token_id", "eos_token_id",
+    "pad_token_id", "tie_word_embeddings",
 }
 
 
@@ -47,36 +38,57 @@ def validate_model_config(data):
     return data
 
 
-def build(path):
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    validate_model_config(data)
+def build(path, seed=42):
     try:
+        import torch
         from transformers import LlamaConfig, LlamaForCausalLM
     except ImportError as exc:
         raise RuntimeError("Install training extras") from exc
+    random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    validate_model_config(data)
     config = LlamaConfig(**{key: value for key, value in data.items() if key in MODEL_KEYS})
-    config.use_cache = False
-    return LlamaForCausalLM(config)
+    config.use_cache = True
+    model = LlamaForCausalLM(config)
+    model.eval()
+    return model, data
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
     try:
-        model = build(args.config)
+        model, source_config = build(args.config, args.seed)
         parameter_count = sum(parameter.numel() for parameter in model.parameters())
     except (OSError, json.JSONDecodeError, ValueError, RuntimeError) as exc:
         parser.error(str(exc))
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
     model.save_pretrained(output, safe_serialization=True)
-    print(json.dumps({
-        "output": str(output),
-        "parameters": parameter_count,
-        "status": "random_initialization_not_a_trained_model",
-    }, indent=2))
+    manifest = {
+        "model": "SUPY AI Tiny Smoke",
+        "status": "random_initialization_not_trained",
+        "weights_format": "safetensors",
+        "seed": args.seed,
+        "parameter_count": parameter_count,
+        "config": str(Path(args.config)),
+        "config_sha256": __import__("hashlib").sha256(
+            Path(args.config).read_bytes()
+        ).hexdigest(),
+        "training_performed": False,
+        "warning": "These weights are initialization-only and must not be presented as a trained assistant.",
+    }
+    (output / "supy_checkpoint_manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(json.dumps(manifest, ensure_ascii=False, indent=2))
     return 0
 
 
