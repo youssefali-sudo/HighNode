@@ -8,7 +8,7 @@
 
 [![Project](https://img.shields.io/badge/PROJECT-INDEPENDENT%20LLM-00F5A0?style=for-the-badge&labelColor=090A0F)](https://github.com/youssefali-sudo/SUPY-AI)
 [![Stage](https://img.shields.io/badge/STAGE-FOUNDATION-7B2CBF?style=for-the-badge&labelColor=090A0F)](#project-status)
-[![License](https://img.shields.io/badge/CODE-APACHE--2.0-00D9F5?style=for-the-badge&labelColor=090A0F)](LICENSE)
+[![License](https://img.shields.io/badge/CODE-GPL--3.0-00D9F5?style=for-the-badge&labelColor=090A0F)](LICENSE)
 [![CI](https://github.com/youssefali-sudo/SUPY-AI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/youssefali-sudo/SUPY-AI/actions/workflows/ci.yml)
 [![Security](https://github.com/youssefali-sudo/SUPY-AI/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/youssefali-sudo/SUPY-AI/actions/workflows/security.yml)
 
