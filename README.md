@@ -1,0 +1,123 @@
+<div align="center">
+
+<img src="assets/branding/supy-ai-mark.svg" alt="SUPY AI" width="132"/>
+
+# SUPY AI
+
+### Independent Language Model · Intelligence Engine · Arabic-First
+
+[![Project](https://img.shields.io/badge/PROJECT-INDEPENDENT%20LLM-00F5A0?style=for-the-badge&labelColor=090A0F)](https://github.com/youssefali-sudo/SUPY-AI)
+[![Stage](https://img.shields.io/badge/STAGE-FOUNDATION-7B2CBF?style=for-the-badge&labelColor=090A0F)](#project-status)
+[![License](https://img.shields.io/badge/CODE-APACHE--2.0-00D9F5?style=for-the-badge&labelColor=090A0F)](LICENSE)
+[![CI](https://github.com/youssefali-sudo/SUPY-AI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/youssefali-sudo/SUPY-AI/actions/workflows/ci.yml)
+[![Security](https://github.com/youssefali-sudo/SUPY-AI/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/youssefali-sudo/SUPY-AI/actions/workflows/security.yml)
+
+**SUPY AI is being engineered as an independently trainable and deployable language-model project.**
+
+[Architecture](docs/ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+</div>
+
+---
+
+## The mission
+
+Build a SUPY-owned language model with its own tokenizer, training data pipeline, model checkpoints, evaluation process and inference runtime. Arabic (including Egyptian Arabic), English, programming and structured task output are first-class goals.
+
+SUPY AI is a standalone project. Integration with SUPY OS is optional and isolated behind a future bridge contract.
+
+## Project status
+
+> **Honest status:** this repository currently contains the engineering foundation and reproducible scaffolding. It does **not** yet contain trained SUPY model weights, a completed tokenizer, a validated 1.5B–3B checkpoint, or production inference hardware results. No external model is silently substituted and no training completion is claimed.
+
+| Capability | Current state |
+|---|---|
+| Independent project/repository | Foundation initialized |
+| Model architecture | Configurable decoder-only Transformer implementation |
+| Dataset pipeline | JSONL validation and filtering foundation |
+| Tokenizer | Training utility scaffold |
+| Training | Local training entry point; requires prepared data and compute |
+| Inference | Local-checkpoint-only runtime; no automatic model downloads |
+| API | Optional local FastAPI service |
+| Quantization / GGUF / ONNX | Planned; conversion and parity validation not yet implemented |
+| SUPY OS bridge | Optional contract only; no privileged OS actions |
+| Trained SUPY weights | Not available yet |
+
+## Architecture
+
+```text
+SUPY AI
+├── data/                 JSONL schema, validation and dataset preparation
+├── tokenizer/            SUPY tokenizer training and metadata
+├── model/                Decoder-only Transformer configuration and model
+├── training/             Reproducible local training entry point
+├── inference/            Local checkpoint loading and generation
+├── api/                  Optional HTTP API
+├── ui/                   Cyber-Core web interface
+├── integration/supy-os/  Optional, non-privileged bridge contract
+├── evaluation/           Quality, safety and performance evaluation
+├── configs/              Model, tokenizer and runtime configurations
+└── tests/                Offline unit and contract tests
+```
+
+See [the full architecture](docs/ARCHITECTURE.md) and [model card](MODEL_CARD.md).
+
+## Quick start
+
+Python 3.11+ is recommended. Start with the dependency-light checks:
+
+```bash
+python -m pip install -e ".[dev]"
+python -m unittest discover -s tests -v
+python scripts/validate_dataset.py --input data/examples/sample.jsonl
+```
+
+Install the optional ML stack only on a machine with a compatible PyTorch build:
+
+```bash
+python -m pip install -e ".[training]"
+```
+
+The model runtime accepts **local checkpoint paths only**. It does not fetch weights from a third-party provider or model hub. See [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
+
+## Model direction
+
+- Decoder-only Transformer, configurable target range of 1.5B–3B parameters.
+- Arabic-first multilingual tokenizer and data mixture.
+- Native structured-output training examples, including JSON.
+- Quantization is an optimization target, not a promise of zero latency.
+- Latency, memory, quality and safety must be measured on declared hardware.
+
+## Cyber-Core identity
+
+| Token | Value | Meaning |
+|---|---|---|
+| Obsidian Void | `#090A0F` | Primary background |
+| Cyber Emerald | `#00F5A0` | Primary signal |
+| Electric Violet | `#7B2CBF` | Deep processing |
+| Hyper Cyan | `#00D9F5` | Active interaction |
+| Plasma Crimson | `#FF2A6D` | Warning / safety |
+
+## Non-negotiable engineering rules
+
+1. No claim of model sovereignty without SUPY-owned weights and provenance records.
+2. No hidden remote model fallback or external inference dependency.
+3. No dataset enters training without schema, license and quality review.
+4. No model-generated command executes directly on the host or SUPY OS.
+5. OS integration must pass through a separately authenticated and authorized platform broker.
+6. Keep model, tokenizer, dataset and code licenses explicit and separate.
+7. Every release must publish evaluation scope, limitations and reproducibility metadata.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). The project welcomes dataset engineering, Arabic evaluation, tokenizer research, model optimization, inference and UI contributions.
+
+---
+
+<div align="center">
+
+**SUPY AI — Intelligence, engineered independently.**
+
+Built under the SUPY project · [Repository](https://github.com/youssefali-sudo/SUPY-AI)
+
+</div>
