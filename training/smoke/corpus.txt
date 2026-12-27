@@ -1,0 +1,8 @@
+مرحبا كيف حالك
+أهلا بك في اختبار SUPY AI
+ما عاصمة مصر؟ القاهرة
+اكتب دالة تجمع رقمين في بايثون
+def add(a, b):
+    return a + b
+SUPY AI is an independent language model research project.
+A small training run verifies the local pipeline.

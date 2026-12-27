@@ -1,0 +1,4 @@
+{"messages":[{"role":"user","content":"مرحبا كيف حالك؟"},{"role":"assistant","content":"أنا نموذج تجريبي من SUPY."}],"source":"SUPY synthetic smoke corpus","license":"CC0-1.0","language":"ar","split":"train"}
+{"messages":[{"role":"user","content":"ما عاصمة مصر؟"},{"role":"assistant","content":"القاهرة."}],"source":"SUPY synthetic smoke corpus","license":"CC0-1.0","language":"ar","split":"train"}
+{"messages":[{"role":"user","content":"اكتب دالة تجمع رقمين."},{"role":"assistant","content":"def add(a, b):\n    return a + b"}],"source":"SUPY synthetic smoke corpus","license":"CC0-1.0","language":"ar","split":"train"}
+{"messages":[{"role":"user","content":"What is SUPY AI?"},{"role":"assistant","content":"An independent language model research project."}],"source":"SUPY synthetic smoke corpus","license":"CC0-1.0","language":"en","split":"train"}

@@ -1,0 +1,74 @@
+name: SUPY AI Tiny Training Smoke
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tiny-training:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install training stack
+        run: python -m pip install -e ".[training]"
+      - name: Train tokenizer from synthetic smoke corpus
+        run: |
+          python tokenizer/train_tokenizer.py \
+            --input training/smoke/corpus.txt \
+            --output /tmp/supy-tokenizer \
+            --vocab-size 263 \
+            --min-frequency 1
+      - name: Match tiny model vocabulary to tokenizer
+        run: |
+          python - <<'PY'
+          import json
+          from transformers import AutoTokenizer
+          from pathlib import Path
+          config = json.loads(Path("configs/model/supy-tiny-smoke.json").read_text())
+          tokenizer = AutoTokenizer.from_pretrained("/tmp/supy-tokenizer", local_files_only=True)
+          config["vocab_size"] = len(tokenizer)
+          Path("/tmp/supy-tiny-smoke.json").write_text(json.dumps(config, indent=2))
+          print("Tiny smoke vocabulary:", len(tokenizer))
+          PY
+      - name: Initialize tiny model
+        run: |
+          python model/build_model.py \
+            --config /tmp/supy-tiny-smoke.json \
+            --output /tmp/supy-model-init
+      - name: Train one CPU epoch with validation
+        run: |
+          python training/train.py \
+            --model /tmp/supy-model-init \
+            --tokenizer /tmp/supy-tokenizer \
+            --train-file training/smoke/train.jsonl \
+            --validation-file training/smoke/validation.jsonl \
+            --output /tmp/supy-checkpoint \
+            --epochs 1 \
+            --batch-size 1 \
+            --gradient-accumulation-steps 1 \
+            --max-length 128 \
+            --seed 42
+      - name: Evaluate local checkpoint
+        run: |
+          python scripts/evaluate_local.py \
+            --checkpoint /tmp/supy-checkpoint \
+            --input training/smoke/eval.jsonl \
+            --output /tmp/supy-smoke-evaluation.json \
+            --max-new-tokens 8
+      - name: Upload tiny smoke artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: supy-ai-tiny-smoke-not-for-production
+          path: |
+            /tmp/supy-checkpoint/
+            /tmp/supy-tokenizer/
+            /tmp/supy-smoke-evaluation.json
+          if-no-files-found: error
+          retention-days: 7

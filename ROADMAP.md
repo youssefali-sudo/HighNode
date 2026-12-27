@@ -10,7 +10,7 @@
 - [x] Tokenizer trainer with role chat template and corpus provenance manifest
 - [x] Tokenizer round-trip and language coverage evaluation utility
 - [ ] Train and evaluate SUPY tokenizer on an approved representative corpus
-- [ ] Tiny-model training smoke run
+- [x] Tiny-model CPU smoke workflow defined (manual run still required for evidence)
 - [ ] Reproducible 1.5B–3B pretraining
 - [ ] Instruction and safety tuning
 - [x] Local evaluation harness with exact-match, category and latency reporting scaffold

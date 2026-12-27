@@ -1,0 +1,2 @@
+{"messages":[{"role":"user","content":"ما اسم المشروع؟"},{"role":"assistant","content":"SUPY AI."}],"source":"SUPY synthetic smoke corpus","license":"CC0-1.0","language":"ar","split":"validation"}
+{"messages":[{"role":"user","content":"Say hello in English."},{"role":"assistant","content":"Hello."}],"source":"SUPY synthetic smoke corpus","license":"CC0-1.0","language":"en","split":"validation"}

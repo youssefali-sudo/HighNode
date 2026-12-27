@@ -44,3 +44,19 @@ Keep the API bound to localhost unless it is placed behind an authenticated,
 TLS-enabled gateway with appropriate network controls. The API intentionally
 returns an error when no key is configured; it does not expose unauthenticated
 generation. Do not commit API keys to Git.
+
+
+## Free CPU smoke training in GitHub Actions
+
+The repository includes a deliberately tiny synthetic corpus and a manual
+GitHub Actions workflow. From the repository's **Actions** tab, choose
+**SUPY AI Tiny Training Smoke** and run it on the \`main\` branch.
+
+The workflow trains a byte-level tokenizer, creates a tiny randomly initialized
+Transformer, performs one short CPU training run with a validation split,
+loads the resulting checkpoint through the local-only runtime, and runs the
+evaluation harness. It uploads the resulting checkpoint and reports as an
+artifact labelled **not for production**.
+
+This verifies the end-to-end engineering path only. It does not train the
+1.5B–3B target, establish assistant quality, or demonstrate DeepSeek parity.
