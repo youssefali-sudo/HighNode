@@ -1,26 +1,94 @@
-"""Local-only checkpoint runtime; no remote fallback."""
+"""Local-only checkpoint runtime; no remote fallback or generated-code execution."""
+import math
 from pathlib import Path
-from threading import Lock
+from threading import RLock
+
+
+def validate_generation_request(prompt, max_new_tokens, temperature, top_p):
+    if not isinstance(prompt, str) or not prompt.strip():
+        raise ValueError("prompt_must_be_nonempty")
+    if (not isinstance(max_new_tokens, int) or isinstance(max_new_tokens, bool)
+            or not 1 <= max_new_tokens <= 2048):
+        raise ValueError("max_new_tokens_out_of_range")
+    if (not isinstance(temperature, (int, float)) or isinstance(temperature, bool)
+            or not math.isfinite(temperature) or not 0 <= temperature <= 2):
+        raise ValueError("temperature_out_of_range")
+    if (not isinstance(top_p, (int, float)) or isinstance(top_p, bool)
+            or not math.isfinite(top_p) or not 0 < top_p <= 1):
+        raise ValueError("top_p_out_of_range")
+
+
 class LocalModelRuntime:
- def __init__(self,checkpoint,device="auto"):
-  self.checkpoint=Path(checkpoint).expanduser(); self.device=device; self._model=None; self._tokenizer=None; self._lock=Lock()
- @property
- def loaded(self): return self._model is not None and self._tokenizer is not None
- def load(self):
-  if not self.checkpoint.is_dir(): raise FileNotFoundError(f"Local checkpoint missing: {self.checkpoint}")
-  try: from transformers import AutoModelForCausalLM,AutoTokenizer
-  except ImportError as e: raise RuntimeError("Install inference extras") from e
-  tok=AutoTokenizer.from_pretrained(str(self.checkpoint),local_files_only=True)
-  model=AutoModelForCausalLM.from_pretrained(str(self.checkpoint),local_files_only=True,trust_remote_code=False,torch_dtype="auto")
-  if self.device!="auto": model.to(self.device)
-  model.eval(); self._tokenizer,self._model=tok,model
- def generate(self,prompt,max_new_tokens=256,temperature=.7,top_p=.9):
-  if not self.loaded: raise RuntimeError("model_not_loaded")
-  if not isinstance(prompt,str) or not prompt.strip(): raise ValueError("prompt_must_be_nonempty")
-  if not 1<=max_new_tokens<=2048 or not 0<=temperature<=2 or not 0<top_p<=1: raise ValueError("sampling_parameter_out_of_range")
-  import torch
-  inputs=self._tokenizer(prompt,return_tensors="pt"); device=next(self._model.parameters()).device
-  inputs={k:v.to(device) for k,v in inputs.items()}
-  with self._lock,torch.inference_mode():
-   out=self._model.generate(**inputs,max_new_tokens=max_new_tokens,do_sample=temperature>0,temperature=max(temperature,1e-5),top_p=top_p,pad_token_id=self._tokenizer.eos_token_id)
-  return self._tokenizer.decode(out[0][inputs["input_ids"].shape[1]:],skip_special_tokens=True)
+    def __init__(self, checkpoint, device="auto"):
+        self.checkpoint = Path(checkpoint).expanduser()
+        self.device = device
+        self._model = None
+        self._tokenizer = None
+        self._lock = RLock()
+
+    @property
+    def loaded(self):
+        with self._lock:
+            return self._model is not None and self._tokenizer is not None
+
+    def load(self):
+        with self._lock:
+            if self._model is not None and self._tokenizer is not None:
+                return
+            if not self.checkpoint.is_dir():
+                raise FileNotFoundError(f"Local checkpoint missing: {self.checkpoint}")
+            try:
+                from transformers import AutoModelForCausalLM, AutoTokenizer
+            except ImportError as exc:
+                raise RuntimeError("Install inference extras") from exc
+            tokenizer = AutoTokenizer.from_pretrained(
+                str(self.checkpoint), local_files_only=True, trust_remote_code=False
+            )
+            model = AutoModelForCausalLM.from_pretrained(
+                str(self.checkpoint),
+                local_files_only=True,
+                trust_remote_code=False,
+                torch_dtype="auto",
+            )
+            if self.device != "auto":
+                model.to(self.device)
+            model.eval()
+            self._tokenizer = tokenizer
+            self._model = model
+
+    def generate(self, prompt, max_new_tokens=256, temperature=0.7, top_p=0.9):
+        validate_generation_request(prompt, max_new_tokens, temperature, top_p)
+        try:
+            import torch
+        except ImportError as exc:
+            raise RuntimeError("Install inference extras") from exc
+
+        with self._lock:
+            if self._model is None or self._tokenizer is None:
+                raise RuntimeError("model_not_loaded")
+            inputs = self._tokenizer(prompt, return_tensors="pt")
+            input_length = inputs["input_ids"].shape[1]
+            context_limit = getattr(self._model.config, "max_position_embeddings", None)
+            if isinstance(context_limit, int) and context_limit > 0:
+                if input_length + max_new_tokens > context_limit:
+                    raise ValueError("context_window_exceeded")
+            device = next(self._model.parameters()).device
+            inputs = {key: value.to(device) for key, value in inputs.items()}
+            generation_args = {
+                **inputs,
+                "max_new_tokens": max_new_tokens,
+                "do_sample": temperature > 0,
+            }
+            if temperature > 0:
+                generation_args["temperature"] = temperature
+                generation_args["top_p"] = top_p
+            pad_token_id = self._tokenizer.pad_token_id
+            if pad_token_id is None:
+                pad_token_id = self._tokenizer.eos_token_id
+            if pad_token_id is not None:
+                generation_args["pad_token_id"] = pad_token_id
+            with torch.inference_mode():
+                output = self._model.generate(**generation_args)
+            return self._tokenizer.decode(
+                output[0][input_length:], skip_special_tokens=True
+            )
