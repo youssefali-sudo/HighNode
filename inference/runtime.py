@@ -58,14 +58,13 @@ class LocalModelRuntime:
 
     def generate(self, prompt, max_new_tokens=256, temperature=0.7, top_p=0.9):
         validate_generation_request(prompt, max_new_tokens, temperature, top_p)
-        try:
-            import torch
-        except ImportError as exc:
-            raise RuntimeError("Install inference extras") from exc
-
         with self._lock:
             if self._model is None or self._tokenizer is None:
                 raise RuntimeError("model_not_loaded")
+            try:
+                import torch
+            except ImportError as exc:
+                raise RuntimeError("Install inference extras") from exc
             inputs = self._tokenizer(prompt, return_tensors="pt")
             input_length = inputs["input_ids"].shape[1]
             context_limit = getattr(self._model.config, "max_position_embeddings", None)
