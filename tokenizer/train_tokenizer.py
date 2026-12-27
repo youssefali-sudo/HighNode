@@ -1,19 +1,145 @@
-"""Train byte-level BPE and export a Hugging Face-compatible local tokenizer."""
+"""Train byte-level BPE from approved local text files and record provenance."""
 import argparse
+import hashlib
+import json
+from datetime import datetime, timezone
 from pathlib import Path
+
+
+SPECIAL_TOKENS = [
+    "[PAD]", "[UNK]", "[BOS]", "[EOS]",
+    "[SYSTEM]", "[USER]", "[ASSISTANT]",
+]
+CHAT_TEMPLATE = (
+    "{% for message in messages %}"
+    "{% if message['role'] == 'system' %}[SYSTEM]{{ message['content'] }}"
+    "{% elif message['role'] == 'user' %}[USER]{{ message['content'] }}"
+    "{% elif message['role'] == 'assistant' %}[ASSISTANT]{{ message['content'] }}"
+    "{% endif %}"
+    "{% endfor %}"
+    "{% if add_generation_prompt %}[ASSISTANT]{% endif %}"
+)
+
+
+def inspect_corpus(paths):
+    manifest = []
+    total_bytes = 0
+    total_characters = 0
+    total_nonempty_lines = 0
+    for path in paths:
+        digest = hashlib.sha256()
+        size = 0
+        characters = 0
+        nonempty_lines = 0
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+                size += len(chunk)
+        text = path.read_text(encoding="utf-8")
+        for line in text.splitlines():
+            if line.strip():
+                nonempty_lines += 1
+                characters += len(line)
+        if nonempty_lines == 0:
+            raise ValueError(f"empty_text_corpus:{path}")
+        manifest.append({
+            "path": str(path.resolve()),
+            "sha256": digest.hexdigest(),
+            "bytes": size,
+            "nonempty_lines": nonempty_lines,
+            "characters": characters,
+        })
+        total_bytes += size
+        total_characters += characters
+        total_nonempty_lines += nonempty_lines
+    return {
+        "files": manifest,
+        "total_bytes": total_bytes,
+        "total_characters": total_characters,
+        "total_nonempty_lines": total_nonempty_lines,
+    }
+
+
 def main():
- p=argparse.ArgumentParser(description=__doc__); p.add_argument("--input",action="append",required=True); p.add_argument("--output",required=True); p.add_argument("--vocab-size",type=int,default=32000); a=p.parse_args()
- if a.vocab_size<256: p.error("vocab-size must be at least 256")
- paths=[Path(x) for x in a.input]
- if any(not x.is_file() for x in paths): p.error("Every input must be an existing local file")
- try:
-  from tokenizers import Tokenizer,decoders,models,pre_tokenizers,trainers
-  from transformers import PreTrainedTokenizerFast
- except ImportError: p.error("Install training extras")
- special=["[PAD]","[UNK]","[BOS]","[EOS]","[SYSTEM]","[USER]","[ASSISTANT]"]
- raw=Tokenizer(models.BPE(unk_token="[UNK]")); raw.pre_tokenizer=pre_tokenizers.ByteLevel(add_prefix_space=False); raw.decoder=decoders.ByteLevel()
- raw.train([str(x) for x in paths],trainers.BpeTrainer(vocab_size=a.vocab_size,min_frequency=2,special_tokens=special))
- tokenizer=PreTrainedTokenizerFast(tokenizer_object=raw,unk_token="[UNK]",pad_token="[PAD]",bos_token="[BOS]",eos_token="[EOS]",additional_special_tokens=["[SYSTEM]","[USER]","[ASSISTANT]"])
- out=Path(a.output); out.mkdir(parents=True,exist_ok=True); tokenizer.save_pretrained(out)
- print(f"Saved Hugging Face tokenizer to {out}; vocab={len(tokenizer)}")
-if __name__=="__main__": raise SystemExit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", action="append", required=True)
+    parser.add_argument("--output", required=True)
+    parser.add_argument("--vocab-size", type=int, default=32000)
+    parser.add_argument("--min-frequency", type=int, default=2)
+    args = parser.parse_args()
+    if args.vocab_size < 256 + len(SPECIAL_TOKENS):
+        parser.error(f"vocab-size must be at least {256 + len(SPECIAL_TOKENS)}")
+    if args.min_frequency < 1:
+        parser.error("min-frequency must be positive")
+    paths = [Path(item).expanduser() for item in args.input]
+    if any(not path.is_file() for path in paths):
+        parser.error("Every input must be an existing local file")
+    try:
+        corpus = inspect_corpus(paths)
+        from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
+        from transformers import PreTrainedTokenizerFast
+    except (OSError, UnicodeError, ValueError) as exc:
+        parser.error(str(exc))
+    except ImportError:
+        parser.error("Install training extras")
+
+    raw = Tokenizer(models.BPE(unk_token="[UNK]"))
+    raw.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
+    raw.decoder = decoders.ByteLevel()
+    trainer = trainers.BpeTrainer(
+        vocab_size=args.vocab_size,
+        min_frequency=args.min_frequency,
+        special_tokens=SPECIAL_TOKENS,
+        initial_alphabet=pre_tokenizers.ByteLevel.alphabet(),
+    )
+    raw.train([str(path) for path in paths], trainer)
+
+    tokenizer = PreTrainedTokenizerFast(
+        tokenizer_object=raw,
+        unk_token="[UNK]",
+        pad_token="[PAD]",
+        bos_token="[BOS]",
+        eos_token="[EOS]",
+        additional_special_tokens=["[SYSTEM]", "[USER]", "[ASSISTANT]"],
+    )
+    tokenizer.chat_template = CHAT_TEMPLATE
+    output = Path(args.output).expanduser()
+    output.mkdir(parents=True, exist_ok=True)
+    tokenizer.save_pretrained(output)
+
+    try:
+        import tokenizers
+        import transformers
+        versions = {
+            "tokenizers": tokenizers.__version__,
+            "transformers": transformers.__version__,
+        }
+    except ImportError:
+        versions = {}
+    metadata = {
+        "format_version": 1,
+        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "algorithm": "byte_level_bpe",
+        "requested_vocab_size": args.vocab_size,
+        "actual_vocab_size": len(tokenizer),
+        "minimum_frequency": args.min_frequency,
+        "special_tokens": SPECIAL_TOKENS,
+        "chat_template": "SUPY role-token template v1",
+        "corpus": corpus,
+        "library_versions": versions,
+        "note": "Corpus hashes document inputs but do not establish license or consent.",
+    }
+    (output / "supy_tokenizer_run.json").write_text(
+        json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(json.dumps({
+        "output": str(output),
+        "vocab_size": len(tokenizer),
+        "corpus_lines": corpus["total_nonempty_lines"],
+        "manifest": str(output / "supy_tokenizer_run.json"),
+    }, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
