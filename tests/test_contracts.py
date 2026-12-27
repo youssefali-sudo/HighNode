@@ -17,6 +17,11 @@ class Contracts(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/"x.jsonl"; p.write_text(json.dumps(r,ensure_ascii=False)+"\n",encoding="utf-8"); n,e=validate_file(p)
   self.assertEqual((n,e),(1,[]))
+ def test_unhashable_role_and_split_are_rejected(self):
+  r={"messages":[{"role":["user"],"content":"x"},{"role":"assistant","content":"y"}],"source":"s","license":"CC0","split":["train"]}
+  errors=validate_record(r)
+  self.assertIn("invalid_role_0",errors)
+  self.assertIn("invalid_split",errors)
  def test_no_remote_fallback(self):
   with tempfile.TemporaryDirectory() as d:
    rt=LocalModelRuntime(str(Path(d)/"absent"))
