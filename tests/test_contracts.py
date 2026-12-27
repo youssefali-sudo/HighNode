@@ -1,0 +1,26 @@
+import json,tempfile,unittest
+from pathlib import Path
+from supy_ai.data.validate import validate_record,validate_file
+from inference.runtime import LocalModelRuntime
+class Contracts(unittest.TestCase):
+ def test_valid_arabic(self):
+  r={"messages":[{"role":"user","content":"مرحبا"},{"role":"assistant","content":"أهلا"}],"source":"synthetic","license":"CC0"}
+  self.assertEqual(validate_record(r),[])
+ def test_missing_license(self):
+  r={"messages":[{"role":"user","content":"x"},{"role":"assistant","content":"y"}],"source":"s"}
+  self.assertIn("missing_required_fields",validate_record(r))
+ def test_bad_role(self):
+  r={"messages":[{"role":"tool","content":"x"},{"role":"assistant","content":"y"}],"source":"s","license":"CC0"}
+  self.assertIn("invalid_role_0",validate_record(r))
+ def test_jsonl_file(self):
+  r={"messages":[{"role":"user","content":"س"},{"role":"assistant","content":"ص"}],"source":"s","license":"CC0"}
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/"x.jsonl"; p.write_text(json.dumps(r,ensure_ascii=False)+"\n",encoding="utf-8"); n,e=validate_file(p)
+  self.assertEqual((n,e),(1,[]))
+ def test_no_remote_fallback(self):
+  with tempfile.TemporaryDirectory() as d:
+   rt=LocalModelRuntime(str(Path(d)/"absent"))
+   with self.assertRaises(FileNotFoundError): rt.load()
+ def test_unloaded_generation(self):
+  with self.assertRaisesRegex(RuntimeError,"model_not_loaded"): LocalModelRuntime("missing").generate("hi")
+if __name__=="__main__": unittest.main()

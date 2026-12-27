@@ -1,0 +1,19 @@
+# SUPY AI Roadmap
+
+- [x] Independent repository and identity
+- [x] Configurable Transformer architecture scaffold
+- [x] Dataset JSONL validation and sample corpus
+- [x] Local-only inference contract
+- [x] CI foundation
+- [ ] Approved Arabic/Egyptian/English licensed corpus
+- [ ] Train and evaluate SUPY tokenizer
+- [ ] Tiny-model training smoke run
+- [ ] Reproducible 1.5B–3B pretraining
+- [ ] Instruction and safety tuning
+- [ ] Quality, privacy and performance report
+- [ ] Quantization and GGUF/ONNX parity tests
+- [ ] Standalone deployment
+- [ ] Optional authenticated SUPY OS broker
+
+A milestone is complete only with reproducible evidence. No trained weights
+are included or claimed at this stage.

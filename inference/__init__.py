@@ -1,0 +1,1 @@
+"""SUPY AI local inference."""
