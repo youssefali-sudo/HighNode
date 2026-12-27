@@ -1,26 +1,23 @@
-# Training
+# Local training
 
-The training entry point loads local model, tokenizer and JSONL paths only.
-It validates every input against the SUPY conversation schema before training.
-If a split field is present, training data must be marked \`train\` and validation
-data must be marked \`validation\`.
+Training is local-input-only: model and tokenizer paths must already exist.
+The tiny CPU smoke workflow validates the end-to-end mechanics; it is not a
+quality benchmark and its synthetic corpus is not suitable for real training.
 
-Example:
+Before a real run, prepare licensed data and run the preflight:
 
-\`\`\`bash
-python training/train.py \\
-  --model artifacts/model-init \\
-  --tokenizer artifacts/tokenizer \\
-  --train-file build/dataset/train.jsonl \\
-  --validation-file build/dataset/validation.jsonl \\
-  --output artifacts/supy-checkpoint \\
-  --epochs 1 --seed 42
-\`\`\`
+```bash
+python scripts/prepare_dataset.py --input corpus/approved.jsonl --output-dir build/data --approved-license CC0-1.0
+python -m training.readiness --model-config configs/model/supy-base.json --train-file build/data/train.jsonl --validation-file build/data/validation.jsonl --min-parameters 1500000000 --max-parameters 3000000000
+```
 
-The run records input SHA-256 hashes, row counts, software versions and training
-hyperparameters in \`supy_training_run.json\`. This supports traceability but
-does not establish reproducibility across different hardware or kernels.
+Then train using the local model and tokenizer artifacts:
 
-The included tiny config is for smoke tests, not useful assistant quality.
-Record hardware, dataset revision, tokenizer revision, optimizer, schedule and
-evaluation for every real run. Never train on data without verified permission.
+```bash
+python training/train.py --model artifacts/model-init --tokenizer artifacts/tokenizer --train-file build/data/train.jsonl --validation-file build/data/validation.jsonl --output artifacts/supy-checkpoint --epochs 1 --batch-size 1 --gradient-accumulation-steps 8 --max-length 1024 --seed 42
+```
+
+The preflight checks JSONL schema, expected split labels, exact content
+overlap between training and validation, file hashes and parameter count.
+It cannot establish dataset legality, representativeness or quality. A
+passing report is not evidence of training or model capability.
