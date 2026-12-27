@@ -86,6 +86,8 @@ class LocalModelRuntime:
                 pad_token_id = self._tokenizer.eos_token_id
             if pad_token_id is not None:
                 generation_args["pad_token_id"] = pad_token_id
+            if self._tokenizer.eos_token_id is not None:
+                generation_args["eos_token_id"] = self._tokenizer.eos_token_id
             with torch.inference_mode():
                 output = self._model.generate(**generation_args)
             return self._tokenizer.decode(

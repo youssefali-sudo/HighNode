@@ -14,7 +14,7 @@ CHAT_TEMPLATE = (
     "{% for message in messages %}"
     "{% if message['role'] == 'system' %}[SYSTEM]{{ message['content'] }}"
     "{% elif message['role'] == 'user' %}[USER]{{ message['content'] }}"
-    "{% elif message['role'] == 'assistant' %}[ASSISTANT]{{ message['content'] }}"
+    "{% elif message['role'] == 'assistant' %}[ASSISTANT]{{ message['content'] }}{{ eos_token }}"
     "{% endif %}"
     "{% endfor %}"
     "{% if add_generation_prompt %}[ASSISTANT]{% endif %}"
