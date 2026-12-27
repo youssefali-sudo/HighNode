@@ -1,6 +1,7 @@
 """Reproducible local causal-LM training; never downloads model or dataset inputs."""
 import argparse
 import hashlib
+import inspect
 import json
 import platform
 from datetime import datetime, timezone
@@ -120,8 +121,13 @@ def main():
             tokenize, batched=True, remove_columns=eval_dataset.column_names
         )
 
-    training_args = TrainingArguments(
-        output_dir=args.output,
+    strategy_key = (
+        "eval_strategy"
+        if "eval_strategy" in inspect.signature(TrainingArguments).parameters
+        else "evaluation_strategy"
+    )
+    training_options = {
+        "output_dir": args.output,
         num_train_epochs=args.epochs,
         per_device_train_batch_size=args.batch_size,
         gradient_accumulation_steps=args.gradient_accumulation_steps,
@@ -129,13 +135,14 @@ def main():
         weight_decay=args.weight_decay,
         seed=args.seed,
         data_seed=args.seed,
-        evaluation_strategy="epoch" if eval_dataset is not None else "no",
-        save_strategy="epoch",
+        "save_strategy": "epoch",
         save_total_limit=2,
         load_best_model_at_end=eval_dataset is not None,
         logging_steps=10,
-        report_to=[],
-    )
+        "report_to": [],
+    }
+    training_options[strategy_key] = "epoch" if eval_dataset is not None else "no"
+    training_args = TrainingArguments(**training_options)
     collator = DataCollatorForLanguageModeling(tokenizer=tokenizer, mlm=False)
     trainer = Trainer(
         model=model,
