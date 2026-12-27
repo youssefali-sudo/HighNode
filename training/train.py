@@ -152,6 +152,7 @@ def main():
         data_collator=collator,
     )
     trainer.train()
+    trainer.model.config.use_cache = True
     trainer.save_model(args.output)
     tokenizer.save_pretrained(args.output)
 
