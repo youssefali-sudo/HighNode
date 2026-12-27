@@ -24,8 +24,8 @@ int main() {
       {1.0f, 0.0f, 0.0f, 1.0f},
       {2.0f, 0.0f, 0.0f, 4.0f}, 2, 2, 1, 2);
   assert(attended.size() == 4);
-  assert(attended[0] > 1.4f && attended[0] < 1.6f);
-  assert(attended[3] > 2.9f && attended[3] < 3.1f);
+  assert(attended[0] > 1.33f && attended[0] < 1.35f);
+  assert(attended[3] > 2.67f && attended[3] < 2.69f);
 
   bool rejected = false;
   try { apply_rope(rope, 1, 3, 0); }
