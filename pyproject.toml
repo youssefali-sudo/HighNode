@@ -1,19 +1,21 @@
 [build-system]
-requires=["setuptools>=69","wheel"]
-build-backend="setuptools.build_meta"
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name="supy-ai"
-version="0.1.0"
-description="Independent Arabic-first language model project"
-readme="README.md"
-requires-python=">=3.11"
-license={text="GPL-3.0-or-later"}
-dependencies=[]
+name = "supy-ai"
+version = "0.1.0"
+description = "Independent Arabic-first language model project"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "GPL-3.0-or-later"
+dependencies = []
+
 [project.optional-dependencies]
-training=["torch>=2.2","transformers>=4.45","tokenizers>=0.20","safetensors>=0.4","datasets>=3.0"]
-inference=["torch>=2.2","transformers>=4.45","safetensors>=0.4"]
-api=["fastapi>=0.115","uvicorn[standard]>=0.30"]
-dev=["pytest>=8.0","ruff>=0.6"]
+training = ["torch>=2.2", "transformers>=4.45", "tokenizers>=0.20", "safetensors>=0.4", "datasets>=3.0"]
+inference = ["torch>=2.2", "transformers>=4.45", "safetensors>=0.4"]
+api = ["fastapi>=0.115", "uvicorn[standard]>=0.30"]
+dev = ["pytest>=8.0", "ruff>=0.6"]
 
 [tool.setuptools.packages.find]
-include=["supy_ai*","inference*","api*"]
+include = ["supy_ai*", "inference*", "api*", "evaluation*", "model*", "training*", "tokenizer*"]
