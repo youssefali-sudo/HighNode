@@ -31,7 +31,7 @@ class TokenizerTests(unittest.TestCase):
     def test_corpus_manifest_contains_hash_and_counts(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "arabic.txt"
-            path.write_text("مرحبا\\nأهلا\\n", encoding="utf-8")
+            path.write_text("مرحبا\nأهلا\n", encoding="utf-8")
             manifest = inspect_corpus([path])
             self.assertEqual(manifest["total_nonempty_lines"], 2)
             self.assertEqual(len(manifest["files"][0]["sha256"]), 64)
@@ -39,7 +39,7 @@ class TokenizerTests(unittest.TestCase):
     def test_empty_corpus_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "empty.txt"
-            path.write_text("\\n  \\n", encoding="utf-8")
+            path.write_text("\n  \n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "empty_text_corpus"):
                 inspect_corpus([path])
 

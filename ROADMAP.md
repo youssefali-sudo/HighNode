@@ -5,12 +5,16 @@
 - [x] Dataset JSONL validation and sample corpus
 - [x] Local-only inference contract
 - [x] CI foundation
-- [x] Local dataset preparation utility with explicit license allow-list, exact deduplication, stable splits and manifest\n- [ ] Approved Arabic/Egyptian/English licensed corpus
-- [x] Tokenizer trainer with role chat template and corpus provenance manifest\n- [x] Tokenizer round-trip and language coverage evaluation utility\n- [ ] Train and evaluate SUPY tokenizer on an approved representative corpus
+- [x] Local dataset preparation utility with explicit license allow-list, exact deduplication, stable splits and manifest
+- [ ] Approved Arabic/Egyptian/English licensed corpus
+- [x] Tokenizer trainer with role chat template and corpus provenance manifest
+- [x] Tokenizer round-trip and language coverage evaluation utility
+- [ ] Train and evaluate SUPY tokenizer on an approved representative corpus
 - [ ] Tiny-model training smoke run
 - [ ] Reproducible 1.5B–3B pretraining
 - [ ] Instruction and safety tuning
-- [x] Local evaluation harness with exact-match, category and latency reporting scaffold\n- [ ] Quality, privacy and performance report
+- [x] Local evaluation harness with exact-match, category and latency reporting scaffold
+- [ ] Quality, privacy and performance report
 - [ ] Quantization and GGUF/ONNX parity tests
 - [ ] Standalone deployment
 - [ ] Optional authenticated SUPY OS broker

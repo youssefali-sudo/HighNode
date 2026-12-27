@@ -38,7 +38,8 @@ SUPY AI is a standalone project. Integration with SUPY OS is optional and isolat
 | Tokenizer | Byte-level BPE trainer, role chat template, corpus hash manifest and quality evaluation utility |
 | Training | Local training entry point; requires prepared data and compute |
 | Inference | Local-checkpoint-only runtime; no automatic model downloads |
-| Evaluation | Local checkpoint harness with exact-match, latency and category reports |\n| API | Optional local FastAPI service |
+| Evaluation | Local checkpoint harness with exact-match, latency and category reports |
+| API | Optional local FastAPI service |
 | Quantization / GGUF / ONNX | Planned; conversion and parity validation not yet implemented |
 | SUPY OS bridge | Optional contract only; no privileged OS actions |
 | Trained SUPY weights | Not available yet |
@@ -104,7 +105,8 @@ Python 3.11+ is recommended. Start with the dependency-light checks:
 python -m pip install -e ".[dev]"
 python -m unittest discover -s tests -v
 python scripts/validate_dataset.py --input data/examples/sample.jsonl
-python scripts/inspect_model_config.py --config configs/model/supy-base.json --min-parameters 1500000000 --max-parameters 3000000000\npython scripts/evaluate_local.py --checkpoint artifacts/supy-checkpoint --input evaluation/examples/sample-eval.jsonl --output reports/sample-eval.json
+python scripts/inspect_model_config.py --config configs/model/supy-base.json --min-parameters 1500000000 --max-parameters 3000000000
+python scripts/evaluate_local.py --checkpoint artifacts/supy-checkpoint --input evaluation/examples/sample-eval.jsonl --output reports/sample-eval.json
 python scripts/evaluate_tokenizer.py --tokenizer artifacts/tokenizer --input corpus/arabic.txt --output reports/tokenizer-quality.json
 python scripts/prepare_dataset.py --input data/examples/sample.jsonl --output-dir build/sample-dataset --approved-license CC0-1.0
 ```

@@ -128,17 +128,17 @@ def main():
     )
     training_options = {
         "output_dir": args.output,
-        num_train_epochs=args.epochs,
-        per_device_train_batch_size=args.batch_size,
-        gradient_accumulation_steps=args.gradient_accumulation_steps,
-        learning_rate=args.learning_rate,
-        weight_decay=args.weight_decay,
-        seed=args.seed,
-        data_seed=args.seed,
+        "num_train_epochs": args.epochs,
+        "per_device_train_batch_size": args.batch_size,
+        "gradient_accumulation_steps": args.gradient_accumulation_steps,
+        "learning_rate": args.learning_rate,
+        "weight_decay": args.weight_decay,
+        "seed": args.seed,
+        "data_seed": args.seed,
         "save_strategy": "epoch",
-        save_total_limit=2,
-        load_best_model_at_end=eval_dataset is not None,
-        logging_steps=10,
+        "save_total_limit": 2,
+        "load_best_model_at_end": eval_dataset is not None,
+        "logging_steps": 10,
         "report_to": [],
     }
     training_options[strategy_key] = "epoch" if eval_dataset is not None else "no"
