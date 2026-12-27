@@ -1,7 +1,7 @@
 # SUPY AI Roadmap
 
 - [x] Independent repository and identity
-- [x] Configurable Transformer architecture scaffold
+- [x] Configurable Transformer architecture scaffold and analytical parameter estimator
 - [x] Dataset JSONL validation and sample corpus
 - [x] Local-only inference contract
 - [x] CI foundation

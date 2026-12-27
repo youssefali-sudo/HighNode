@@ -33,7 +33,7 @@ SUPY AI is a standalone project. Integration with SUPY OS is optional and isolat
 | Capability | Current state |
 |---|---|
 | Independent project/repository | Foundation initialized |
-| Model architecture | Configurable decoder-only Transformer implementation |
+| Model architecture | Configurable decoder-only Transformer; parameter estimator and shape checks |
 | Dataset pipeline | JSONL validation, explicit license allow-list, exact deduplication, deterministic splits and provenance manifest |
 | Tokenizer | Training utility scaffold |
 | Training | Local training entry point; requires prepared data and compute |
@@ -104,6 +104,7 @@ Python 3.11+ is recommended. Start with the dependency-light checks:
 python -m pip install -e ".[dev]"
 python -m unittest discover -s tests -v
 python scripts/validate_dataset.py --input data/examples/sample.jsonl
+python scripts/inspect_model_config.py --config configs/model/supy-base.json --min-parameters 1500000000 --max-parameters 3000000000
 python scripts/prepare_dataset.py --input data/examples/sample.jsonl --output-dir build/sample-dataset --approved-license CC0-1.0
 ```
 
