@@ -43,6 +43,40 @@ SUPY AI is a standalone project. Integration with SUPY OS is optional and isolat
 | SUPY OS bridge | Optional contract only; no privileged OS actions |
 | Trained SUPY weights | Not available yet |
 
+## Product vision — DeepSeek-level ambition, SUPY-owned technology
+
+SUPY AI aims to deliver a capable assistant experience in the same broad category as modern systems such as DeepSeek: useful multi-turn chat, strong Arabic and English understanding, programming assistance, structured outputs, reasoning-oriented tasks and efficient inference.
+
+**This is a product and engineering target, not a claim of current parity.** SUPY AI will build and validate its own tokenizer, training corpus, model weights, post-training process and runtime. It will not copy another project's branding or claim another model's benchmark results.
+
+### Target capabilities
+
+| Area | SUPY AI target |
+|---|---|
+| Conversation | Multi-turn assistant with context management |
+| Arabic | Modern Standard Arabic and Egyptian Arabic |
+| Multilingual | Arabic and English, with a documented path to more languages |
+| Coding | Explain, generate, review and debug code |
+| Reasoning | Stepwise task solving, math and structured problem workflows |
+| Output control | Reliable JSON / schema-constrained output |
+| Tool use | Permissioned tools behind an explicit policy layer; never arbitrary host execution |
+| Efficiency | Measured memory, latency and throughput; quantization after quality checks |
+| Deployment | Local inference first, then independently operated server/web deployment |
+| Trust | Dataset provenance, safety evaluation, reproducible releases and model cards |
+
+### What remains before a real model release
+
+1. **Data foundation:** curate and document legally usable Arabic, Egyptian Arabic, English, code and reasoning datasets; remove duplicates and validate quality.
+2. **Tokenizer milestone:** train SUPY's tokenizer, publish its vocabulary/configuration and test Arabic segmentation and code handling.
+3. **First working model:** run a tiny end-to-end training experiment to prove data loading, loss reduction, checkpoint saving and local inference.
+4. **Pretraining:** scale toward the planned 1.5B–3B research target only when data, compute and reproducibility are ready.
+5. **Post-training:** instruction tuning, conversation formatting, tool-use boundaries and safety tuning.
+6. **Evaluation:** publish Arabic/English, coding, reasoning, hallucination, safety, latency and memory results against clearly named baselines.
+7. **Deployment:** optimize inference, add quantization and format conversions, verify output parity, and package standalone serving.
+8. **SUPY OS integration:** optional authenticated broker integration; separate from the standalone model release.
+
+A DeepSeek-like level of usefulness is a long-term objective. Completion is measured by released artifacts and reproducible benchmark evidence—not by the number of repository files or a percentage guessed in advance.
+
 ## Architecture
 
 ```text
