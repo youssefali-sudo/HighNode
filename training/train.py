@@ -97,7 +97,9 @@ def main():
         data_files["validation"] = args.validation_file
     dataset = load_dataset("json", data_files=data_files)
 
-    from training.assistant_mask import build_chat_example, assistant_token_labels
+    from training.assistant_mask import (
+        build_chat_example, assistant_token_labels, summarize_supervised_targets
+    )
 
     def render(row):
         return build_chat_example(row["messages"], tokenizer.eos_token or "")
@@ -122,10 +124,15 @@ def main():
 
     train_dataset = dataset["train"].map(render)
     train_dataset = train_dataset.map(tokenize, remove_columns=train_dataset.column_names)
+    target_coverage = None
+    if args.assistant_only_loss:
+        target_coverage = {"train": summarize_supervised_targets(train_dataset)}
     eval_dataset = None
     if args.validation_file:
         eval_dataset = dataset["validation"].map(render)
         eval_dataset = eval_dataset.map(tokenize, remove_columns=eval_dataset.column_names)
+        if args.assistant_only_loss:
+            target_coverage["validation"] = summarize_supervised_targets(eval_dataset)
 
     strategy_key = (
         "eval_strategy"
@@ -195,6 +202,7 @@ def main():
         "learning_rate": args.learning_rate,
         "weight_decay": args.weight_decay,
         "assistant_only_loss": args.assistant_only_loss,
+        "assistant_target_coverage": target_coverage,
         "train_metrics": train_result.metrics,
         "status": "trained_from_random_initialization",
         "note": "Training completion only confirms an optimization run and saved checkpoint. Capability claims require held-out evaluation on representative, independently reviewed data.",
