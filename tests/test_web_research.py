@@ -14,7 +14,7 @@ class WebResearchTests(unittest.TestCase):
                 {"title": "Duplicate host", "href": "https://example.org/other", "body": "Duplicate"},
                 {"title": "Second", "href": "https://second.example/x", "body": "More"},
             ]
-        result = search_web(" latest science ", 3, provider)
+        result = search_web(" latest science ", 3, provider, include_pages=False)
         self.assertEqual(len(result), 2)
         self.assertEqual(result[0]["title"], "A source")
         self.assertEqual(result[0]["snippet"], "Useful text")
@@ -30,7 +30,7 @@ class WebResearchTests(unittest.TestCase):
         result = search_web("query", provider=lambda q, n: [
             {"href": "https://user:pass@example.com", "body": "bad"},
             {"href": "https://empty.example", "body": "  "},
-        ])
+        ], include_pages=False)
         self.assertEqual(result, [])
 
 

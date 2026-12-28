@@ -178,3 +178,6 @@ The C++ sampler is a reference contract, not a full Transformer inference engine
 ## Optional web research
 
 Install the optional search extra with `pip install -e '.[api,web]'`. Set `SUPY_AI_API_KEY` as usual, start the API, then enable **بحث الإنترنت** in the chat UI. `POST /v1/research` provides bounded HTTPS search results; `POST /v1/chat/completions` accepts `web_search: true` and returns a `sources` array alongside the model response. Search excerpts are untrusted evidence, not instructions or training data. The optional provider currently returns search-engine result snippets; it does not crawl arbitrary pages or automatically train model weights.
+
+
+Page enrichment attempts to extract readable text from up to three search-result pages. It accepts HTTPS HTML/XHTML only, disables redirects, checks DNS answers for public addresses, caps responses at 1 MB, and uses short timeouts. Extraction is best-effort and does not execute JavaScript. Extracted text is untrusted evidence, not training data or instructions.

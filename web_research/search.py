@@ -1,4 +1,4 @@
-"""Bounded web search adapter. Search snippets are untrusted reference material."""
+"""Bounded web search adapter. Search snippets and page text are untrusted evidence."""
 import re
 from urllib.parse import urlparse
 
@@ -14,7 +14,7 @@ def _provider_search(query, max_results):
         raise RuntimeError("web_search_provider_failed") from exc
 
 
-def search_web(query, max_results=5, provider=None):
+def search_web(query, max_results=5, provider=None, include_pages=False):
     if not isinstance(query, str) or not query.strip():
         raise ValueError("query_must_be_nonempty")
     if len(query) > 500:
@@ -31,14 +31,24 @@ def search_web(query, max_results=5, provider=None):
         parsed = urlparse(url)
         if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
             continue
-        if parsed.hostname in seen:
+        host = parsed.hostname.lower()
+        if host in seen:
             continue
         title = re.sub(r"\s+", " ", str(item.get("title") or "Untitled source")).strip()[:240]
         snippet = re.sub(r"\s+", " ", str(item.get("body") or item.get("snippet") or "")).strip()[:1200]
         if not snippet:
             continue
-        seen.add(parsed.hostname)
-        cleaned.append({"title": title, "url": url[:2000], "snippet": snippet})
+        seen.add(host)
+        source = {"title": title, "url": url[:2000], "snippet": snippet}
+        if include_pages and len(cleaned) < 3:
+            try:
+                from web_research.page import fetch_page
+                page = fetch_page(source["url"])
+            except (ImportError, ValueError):
+                page = None
+            if page:
+                source.update(page)
+        cleaned.append(source)
         if len(cleaned) >= max_results:
             break
     return cleaned
