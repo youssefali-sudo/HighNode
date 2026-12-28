@@ -34,9 +34,27 @@ class SyntheticMultiDomainTests(unittest.TestCase):
             for category in expected_categories:
                 self.assertEqual(counts[(category, "ar")], counts[(category, "en")])
 
-    def test_bilingual_variants_share_the_same_hash_split(self):
-        for key, _category, _en, _ar, _answer in task_groups():
-            self.assertEqual(split_for(key, 42), split_for(key, 42))
+    def test_bilingual_variants_are_kept_in_the_same_split(self):
+        splits = build_splits(42)
+        for key, category, en, ar, answer in task_groups():
+            expected_split = split_for(key, 42)
+            rows = splits[expected_split]
+            english = [
+                row for row in rows
+                if row["language"] == "en"
+                and row["category"] == category
+                and row["messages"][0]["content"] == en
+                and row["messages"][1]["content"] == answer
+            ]
+            arabic = [
+                row for row in rows
+                if row["language"] == "ar"
+                and row["category"] == category
+                and row["messages"][0]["content"] == ar
+                and row["messages"][1]["content"] == answer
+            ]
+            self.assertEqual(len(english), 1, key)
+            self.assertEqual(len(arabic), 1, key)
 
 
 if __name__ == "__main__":
