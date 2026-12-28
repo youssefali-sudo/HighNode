@@ -1,19 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
-  <title id="title">SUPY AI Gazelle Emblem</title>
-  <desc id="desc">A stylized silver gazelle head with long curved horns inside a deep navy shield.</desc>
-  <defs>
-    <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14243b"/><stop offset="1" stop-color="#070d18"/></linearGradient>
-    <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#d4dfec"/><stop offset="1" stop-color="#8194aa"/></linearGradient>
-    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#75d8ff"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
-  </defs>
-  <path d="M128 8 229 47v73c0 63-40 105-101 129C67 225 27 183 27 120V47z" fill="url(#shield)" stroke="url(#blue)" stroke-width="7"/>
-  <path d="M88 88C66 72 63 49 74 30c4-7 11-12 19-14-12 17-13 32-5 45 5 8 13 13 23 16M168 88c22-16 25-39 14-58-4-7-11-12-19-14 12 17 13 32 5 45-5 8-13 13-23 16" fill="none" stroke="url(#silver)" stroke-width="10" stroke-linecap="round"/>
-  <path d="M82 100 57 79l8 38 20 10M174 100l25-21-8 38-20 10" fill="url(#silver)" stroke="url(#blue)" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M82 105c7-19 25-31 46-31s39 12 46 31l-6 50c-3 27-18 47-40 59-22-12-37-32-40-59z" fill="url(#silver)"/>
-  <path d="M128 82v119M95 116c8-7 17-9 26-7M161 116c-8-7-17-9-26-7" fill="none" stroke="#71849a" stroke-width="4" stroke-linecap="round"/>
-  <path d="M101 135c6 4 12 4 18 0M137 135c6 4 12 4 18 0" fill="none" stroke="#15243a" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="111" cy="128" r="4" fill="#081321"/><circle cx="145" cy="128" r="4" fill="#081321"/>
-  <path d="M118 161q10 8 20 0M128 161v17" fill="none" stroke="#52677f" stroke-width="4" stroke-linecap="round"/>
-  <path d="M94 184q-8 11-17 16M162 184q8 11 17 16" fill="none" stroke="url(#blue)" stroke-width="5" stroke-linecap="round"/>
-  <path d="M110 211h36" stroke="url(#blue)" stroke-width="4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" role="img" aria-labelledby="title desc">
+<title id="title">SUPY AI Gazelle</title>
+<desc id="desc">A bold midnight-navy stag head with branching antlers and a violet face, inspired by the supplied emblem.</desc>
+<defs>
+ <linearGradient id="face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#21133f"/><stop offset=".52" stop-color="#5424a2"/><stop offset="1" stop-color="#a04ce0"/></linearGradient>
+ <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#312052"/><stop offset="1" stop-color="#100d25"/></linearGradient>
+</defs>
+<!-- antlers -->
+<g fill="none" stroke="#17142f" stroke-linecap="round" stroke-linejoin="round">
+ <path stroke-width="12" d="M151 164C126 139 100 116 91 83c-5-19 0-38 13-55M104 91C78 80 62 60 59 35M99 75C117 57 126 37 124 14M83 112C58 108 39 94 28 73"/>
+ <path stroke-width="12" d="M209 164c25-25 51-48 60-81 5-19 0-38-13-55M256 91c26-11 42-31 45-56M261 75c-18-18-27-38-25-61M277 112c25-4 44-18 55-39"/>
+ <path stroke-width="7" d="M121 131c-24-9-39-26-47-49M239 131c24-9 39-26 47-49"/>
+</g>
+<!-- ears -->
+<path d="M128 180 63 144l30 72 42 12M232 180l65-36-30 72-42 12" fill="#21163f" stroke="#17142f" stroke-width="8" stroke-linejoin="round"/>
+<!-- head -->
+<path d="M119 153c14-17 36-26 61-26s47 9 61 26l-7 91c-3 45-20 79-54 111-34-32-51-66-54-111z" fill="url(#face)" stroke="#17142f" stroke-width="10" stroke-linejoin="round"/>
+<!-- forehead and muzzle planes -->
+<path d="M180 140c-22 10-35 29-36 54 13 11 25 15 36 15s23-4 36-15c-1-25-14-44-36-54z" fill="#17142f"/>
+<path d="M145 211c-17 10-27 26-26 44 11 12 26 17 43 15l18-13v-47z" fill="#20143e"/>
+<path d="M215 211c17 10 27 26 26 44-11 12-26 17-43 15l-18-13v-47z" fill="#20143e"/>
+<path d="M180 226c-4 30-1 60 0 93 18-19 29-42 30-69-7-12-17-20-30-24z" fill="#b45af0"/>
+<path d="M180 229c-8 24-12 51-8 77" fill="none" stroke="#d69cff" stroke-width="6" stroke-linecap="round"/>
+<!-- eyes -->
+<path d="M137 218q18-13 34-2M189 216q17-11 34 2" fill="none" stroke="#a56be2" stroke-width="7" stroke-linecap="round"/>
+<path d="M149 222l11-2M200 220l11 2" stroke="#f0dfff" stroke-width="4" stroke-linecap="round"/>
+<!-- lower muzzle -->
+<path d="M160 276q20 15 40 0" fill="none" stroke="#17142f" stroke-width="8" stroke-linecap="round"/>
+<path d="M172 291q8 6 16 0" fill="none" stroke="#e0baff" stroke-width="4" stroke-linecap="round"/>
 </svg>
