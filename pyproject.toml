@@ -19,4 +19,4 @@ web = ["ddgs>=9.0.0"]
 dev = ["pytest>=8.0", "ruff>=0.6"]
 
 [tool.setuptools.packages.find]
-include = ["supy_ai*", "inference*", "api*", "evaluation*", "model*", "training*", "tokenizer*"]
+include = ["supy_ai*", "inference*", "api*", "evaluation*", "model*", "training*", "tokenizer*", "web_research*"]
