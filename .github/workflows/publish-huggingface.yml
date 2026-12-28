@@ -34,7 +34,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install validation and Hub tools
-        run: python -m pip install --upgrade huggingface_hub safetensors
+        run: python -m pip install --upgrade huggingface_hub safetensors numpy
 
       - name: Validate and prepare inference-only files
         shell: bash
