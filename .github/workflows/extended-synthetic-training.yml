@@ -9,6 +9,7 @@ on:
       - "configs/model/supy-arithmetic-3m.json"
       - ".github/workflows/extended-synthetic-training.yml"
       - "training/train.py"
+      - "inference/runtime.py"
 
 permissions:
   contents: read
