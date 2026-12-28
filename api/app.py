@@ -1,4 +1,4 @@
-"""Authenticated SUPY AI inference API; local checkpoints only."""
+"""Authenticated SUPY AI inference API with explicit local or external routing."""
 import os
 import secrets
 from contextlib import asynccontextmanager
@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from inference.runtime import LocalModelRuntime, validate_chat_messages
+from api.external_provider import ExternalProviderError, external_provider_configured, generate_external_chat
 
 runtime = LocalModelRuntime(
     os.getenv("SUPY_AI_CHECKPOINT", "./artifacts/supy-checkpoint"),
@@ -15,10 +16,20 @@ runtime = LocalModelRuntime(
 )
 
 
+def provider_mode() -> str:
+    mode = os.getenv("SUPY_AI_PROVIDER", "local").strip().lower()
+    return mode if mode in {"local", "external"} else "invalid"
+
+
+def provider_ready() -> bool:
+    mode = provider_mode()
+    return runtime.loaded if mode == "local" else (mode == "external" and external_provider_configured())
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Load only an explicitly mounted local checkpoint; never fetch weights."""
-    if os.getenv("SUPY_AI_AUTO_LOAD", "true").lower() in {"1", "true", "yes"}:
+    """Load local weights only when local mode is explicitly selected."""
+    if provider_mode() == "local" and os.getenv("SUPY_AI_AUTO_LOAD", "true").lower() in {"1", "true", "yes"}:
         try:
             runtime.load()
         except (FileNotFoundError, RuntimeError, OSError) as exc:
@@ -28,7 +39,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="SUPY AI Inference API", version="0.3.0", lifespan=lifespan)
+app = FastAPI(title="SUPY AI Inference API", version="0.4.0", lifespan=lifespan)
 cors_origins = [
     origin.strip()
     for origin in os.getenv("SUPY_AI_CORS_ORIGINS", "http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:5173,http://localhost:5173").split(",")
@@ -91,33 +102,36 @@ def require_api_key(authorization: str | None):
 
 @app.get("/health")
 def health():
+    mode = provider_mode()
     return {
         "service": "supy-ai",
-        "status": "ready" if runtime.loaded else "model_not_loaded",
+        "status": "ready" if provider_ready() else "provider_not_ready",
+        "provider": mode,
         "model_loaded": runtime.loaded,
+        "external_provider_configured": external_provider_configured(),
     }
 
 
 @app.get("/readyz")
 def readiness(response: Response):
-    if not runtime.loaded:
+    if not provider_ready():
         response.status_code = 503
-        return {"ready": False, "reason": "model_not_loaded"}
-    return {"ready": True, "model_loaded": True}
+        return {"ready": False, "reason": "provider_not_ready", "provider": provider_mode()}
+    return {"ready": True, "provider": provider_mode()}
 
 
 @app.post("/v1/chat/completions")
 def chat_completions(req: ChatRequest, authorization: str | None = Header(default=None)):
     require_api_key(authorization)
-    if not runtime.loaded:
-        raise HTTPException(status_code=503, detail="local_model_not_loaded")
     messages = [item.model_dump() for item in req.messages]
     sources = []
     if req.web_search:
         from web_research.search import search_web
-        query = next(item["content"] for item in reversed(messages) if item["role"] == "user")[:500]
+        user_messages = [item["content"] for item in messages if item["role"] == "user"]
+        if not user_messages:
+            raise HTTPException(status_code=422, detail="web_search_requires_user_message")
         try:
-            sources = search_web(query, max_results=5, include_pages=True)
+            sources = search_web(user_messages[-1][:500], max_results=5, include_pages=True)
         except RuntimeError as exc:
             raise HTTPException(status_code=502, detail="web_search_unavailable") from exc
         context = (
@@ -133,16 +147,30 @@ def chat_completions(req: ChatRequest, authorization: str | None = Header(defaul
             messages[0]["content"] += "\n\n" + context
         else:
             messages.insert(0, {"role": "system", "content": context})
+
+    mode = provider_mode()
+    if mode == "invalid":
+        raise HTTPException(status_code=503, detail="invalid_provider_mode")
     try:
         validate_chat_messages(messages)
-        result = runtime.generate_messages(messages, req.max_tokens, req.temperature, req.top_p)
+        if mode == "external":
+            result = generate_external_chat(messages, req.max_tokens, req.temperature, req.top_p)
+            model_name = os.getenv("SUPY_AI_EXTERNAL_MODEL", "external")
+        else:
+            if not runtime.loaded:
+                raise HTTPException(status_code=503, detail="local_model_not_loaded")
+            result = runtime.generate_messages(messages, req.max_tokens, req.temperature, req.top_p)
+            model_name = "SUPY AI local checkpoint"
+    except ExternalProviderError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
     return {
         "sources": sources,
         "id": "chatcmpl-" + secrets.token_hex(12),
         "object": "chat.completion",
-        "model": "SUPY AI local checkpoint",
+        "model": model_name,
         "choices": [{"index": 0, "message": {"role": "assistant", "content": result}, "finish_reason": "stop"}],
     }
 
@@ -163,6 +191,8 @@ def research(req: ResearchRequest, authorization: str | None = Header(default=No
 @app.post("/v1/generate")
 def generate(req: GenerateRequest, authorization: str | None = Header(default=None)):
     require_api_key(authorization)
+    if provider_mode() != "local":
+        raise HTTPException(status_code=409, detail="generate_endpoint_requires_local_provider")
     if not runtime.loaded:
         raise HTTPException(status_code=503, detail="local_model_not_loaded")
     try:
