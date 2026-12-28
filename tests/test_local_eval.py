@@ -85,6 +85,8 @@ class LocalEvaluationTests(unittest.TestCase):
         self.assertEqual(report["accepted_answers"], 2)
         self.assertEqual(report["accepted_answer_rate"], 1.0)
         self.assertEqual(report["normalized_exact_matches"], 1)
+        self.assertEqual(report["exact_match_rate"], 0.5)
+        self.assertEqual(report["normalized_exact_match_rate"], 0.5)
         self.assertEqual(report["by_category"]["language"]["accepted_answers"], 1)
         self.assertNotIn("prompt", report["per_case"][0])
         self.assertNotIn("prediction", report["per_case"][0])
