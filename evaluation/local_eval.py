@@ -134,6 +134,7 @@ def evaluate(runtime, cases, generation_kwargs=None):
         # Backward-compatible names: these count normalized, not byte-for-byte, matches.
         "exact_matches": sum(item["normalized_exact_match"] for item in results),
         "normalized_exact_match_rate": sum(item["normalized_exact_match"] for item in results) / len(results),
+        "exact_match_rate": sum(item["normalized_exact_match"] for item in results) / len(results),
         "mean_reference_token_f1": round(f1_total / len(results), 6),
         "total_generation_seconds": round(total_seconds, 6),
         "average_latency_seconds": round(total_seconds / len(results), 6),
