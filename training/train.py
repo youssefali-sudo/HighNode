@@ -151,7 +151,7 @@ def main():
         eval_dataset=eval_dataset,
         data_collator=collator,
     )
-    trainer.train()
+    train_result = trainer.train()
     trainer.model.config.use_cache = True
     trainer.save_model(args.output)
     tokenizer.save_pretrained(args.output)
@@ -179,7 +179,9 @@ def main():
         "max_length": args.max_length,
         "learning_rate": args.learning_rate,
         "weight_decay": args.weight_decay,
-        "note": "Run metadata records configuration; it is not evidence of model quality.",
+        "train_metrics": train_result.metrics,
+        "status": "tiny_smoke_training_only",
+        "note": "This run only verifies the training pipeline on the repository synthetic smoke sample; it is not a capable assistant or a quality claim.",
     }
     (output / "supy_training_run.json").write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",

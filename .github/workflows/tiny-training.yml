@@ -1,0 +1,80 @@
+name: SUPY AI Tiny Smoke Training
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "training/train.py"
+      - "tokenizer/train_tokenizer.py"
+      - "data/examples/sample.jsonl"
+      - "configs/model/supy-tiny-smoke.json"
+      - ".github/workflows/tiny-training.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  train-tiny-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install CPU training dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "torch>=2.2" "transformers>=4.45" "tokenizers>=0.20" "safetensors>=0.4" "datasets>=3.0" "accelerate>=0.34"
+          python -m pip install --no-deps -e .
+      - name: Prepare local synthetic smoke corpus
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          rows = [json.loads(line) for line in Path("data/examples/sample.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+          texts = []
+          for row in rows:
+              for message in row["messages"]:
+                  texts.append(message["content"])
+          Path("artifacts").mkdir(exist_ok=True)
+          Path("artifacts/smoke-corpus.txt").write_text("\n".join(texts) + "\n", encoding="utf-8")
+          print(f"Prepared {len(rows)} synthetic records")
+          PY
+      - name: Train byte-level tokenizer from local sample
+        run: |
+          python tokenizer/train_tokenizer.py --input artifacts/smoke-corpus.txt --output artifacts/tokenizer --vocab-size 263 --min-frequency 1
+      - name: Initialize tiny model
+        run: |
+          python model/build_model.py --config configs/model/supy-tiny-smoke.json --output artifacts/initial-model --seed 42
+      - name: Run one-epoch CPU smoke training
+        run: |
+          python training/train.py --model artifacts/initial-model --tokenizer artifacts/tokenizer --train-file data/examples/sample.jsonl --output artifacts/supy-tiny-smoke-trained --epochs 1 --batch-size 1 --max-length 128 --learning-rate 0.0001 --seed 42
+      - name: Verify trained checkpoint and run manifest
+        run: |
+          python - <<'PY'
+          import json, math
+          from pathlib import Path
+          from safetensors.torch import load_file
+          root = Path("artifacts/supy-tiny-smoke-trained")
+          manifest = json.loads((root / "supy_training_run.json").read_text())
+          assert manifest["status"] == "tiny_smoke_training_only"
+          assert manifest["train_records"] == 1
+          assert manifest["train_metrics"].get("train_loss") is not None
+          weights = list(root.glob("*.safetensors"))
+          assert weights, "No safetensors checkpoint produced"
+          tensors = load_file(str(weights[0]))
+          assert tensors and all(bool(t.isfinite().all()) for t in tensors.values())
+          print(json.dumps({"status":manifest["status"],"train_loss":manifest["train_metrics"]["train_loss"],"records":manifest["train_records"],"weight_files":[p.name for p in weights]}, indent=2))
+          PY
+      - name: Upload tiny smoke-trained checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: supy-ai-tiny-smoke-trained
+          path: |
+            artifacts/supy-tiny-smoke-trained/
+            artifacts/tokenizer/
+          if-no-files-found: error
+          retention-days: 30
