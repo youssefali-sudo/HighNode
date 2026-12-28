@@ -196,3 +196,17 @@ The repository now includes a Dockerized inference service with checkpoint auto-
 ## Distributed training (experimental)
 
 Single-node multi-GPU torchrun/FSDP scaffolding and resumable checkpoints are documented in [Cloud deployment and training preparation](docs/CLOUD_DEPLOYMENT.md). This is not yet a distributed 10B training implementation.
+
+
+## Ollama local inference bridge
+
+The authenticated SUPY API can route chat requests to an Ollama server that exposes its OpenAI-compatible API. Configure the SUPY API process (not the browser) with:
+
+```bash
+SUPY_AI_PROVIDER=external
+SUPY_AI_EXTERNAL_BASE_URL=http://127.0.0.1:11434/v1
+SUPY_AI_EXTERNAL_MODEL=<your-installed-ollama-model>
+# SUPY_AI_EXTERNAL_API_KEY is not required for loopback-only Ollama
+```
+
+Keep `SUPY_AI_API_KEY` configured separately for clients calling SUPY. A loopback Ollama URL works only when Ollama and the SUPY API run on the same machine/network namespace. A remotely hosted SUPY API cannot reach a user's `127.0.0.1`; use a private, authenticated network endpoint over HTTPS instead. Never expose Ollama's unauthenticated port directly to the public internet. This bridge does not download models or provision an Ollama server.
