@@ -12,12 +12,12 @@ SPECIAL_TOKENS = [
 ]
 CHAT_TEMPLATE = (
     "{% for message in messages %}"
-    "{% if message['role'] == 'system' %}[SYSTEM]\\n{{ message['content'] }}\\n"
-    "{% elif message['role'] == 'user' %}[USER]\\n{{ message['content'] }}\\n"
-    "{% elif message['role'] == 'assistant' %}[ASSISTANT]\\n{{ message['content'] }}{{ eos_token }}\\n"
+    "{% if message['role'] == 'system' %}[SYSTEM]\n{{ message['content'] }}\n"
+    "{% elif message['role'] == 'user' %}[USER]\n{{ message['content'] }}\n"
+    "{% elif message['role'] == 'assistant' %}[ASSISTANT]\n{{ message['content'] }}{{ eos_token }}\n"
     "{% endif %}"
     "{% endfor %}"
-    "{% if add_generation_prompt %}[ASSISTANT]\\n{% endif %}"
+    "{% if add_generation_prompt %}[ASSISTANT]\n{% endif %}"
 )
 
 
@@ -131,7 +131,7 @@ def main():
         "note": "Corpus hashes document inputs but do not establish license or consent.",
     }
     (output / "supy_tokenizer_run.json").write_text(
-        json.dumps(metadata, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(json.dumps({
