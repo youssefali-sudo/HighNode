@@ -30,7 +30,7 @@ def _stable_split(digest):
 def prepare_dataset(input_paths, output_dir, approved_licenses):
     approved = {item.strip() for item in approved_licenses if item.strip()}
     if not approved:
-        raise ValueError("at_least_one_approved_license_required")
+        raise ValueError("approved_license_required")
 
     unique = {}
     input_count = 0
