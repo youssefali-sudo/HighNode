@@ -55,7 +55,13 @@ def evaluate(runtime, cases, generation_kwargs=None):
 
     for index, case in enumerate(cases, 1):
         started = time.perf_counter()
-        prediction = runtime.generate(case["prompt"], **generation_kwargs)
+        if hasattr(runtime, "generate_messages"):
+            prediction = runtime.generate_messages(
+                [{"role": "user", "content": case["prompt"]}],
+                **generation_kwargs,
+            )
+        else:
+            prediction = runtime.generate(case["prompt"], **generation_kwargs)
         elapsed = time.perf_counter() - started
         if not isinstance(prediction, str):
             raise TypeError("runtime_output_must_be_text")
