@@ -1,0 +1,60 @@
+const $ = (id) => document.getElementById(id);
+const state = { chats: [], activeId: null, apiUrl: "http://127.0.0.1:8000", apiKey: "", busy: false };
+const safeTitle = (s) => s.trim().replace(/\s+/g, " ").slice(0, 42) || "محادثة جديدة";
+function makeId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function current(){ return state.chats.find(c=>c.id===state.activeId); }
+function saveChats(){ try{localStorage.setItem("supy-ai-chat-history-v1",JSON.stringify(state.chats.slice(0,40)));}catch{} }
+function loadChats(){ try{const v=JSON.parse(localStorage.getItem("supy-ai-chat-history-v1")||"[]");if(Array.isArray(v))state.chats=v.filter(c=>c&&typeof c.id==="string"&&Array.isArray(c.messages)).slice(0,40);}catch{} }
+function renderHistory(){
+ const nav=$("history");nav.replaceChildren();
+ for(const chat of state.chats){
+  const b=document.createElement("button");b.className="history-item"+(chat.id===state.activeId?" active":"");b.textContent=chat.title;b.title=chat.title;b.onclick=()=>selectChat(chat.id);nav.append(b);
+ }
+}
+function appendMessage(role,text,kind=""){
+ const row=document.createElement("div");row.className="message "+(role==="user"?"user":"assistant")+(kind?" "+kind:"");
+ const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=role==="user"?"أ":"S";
+ const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;
+ row.append(avatar,bubble);$("messages").append(row);$("conversation").scrollTop=$("conversation").scrollHeight;return row;
+}
+function renderChat(){
+ const chat=current();$("messages").replaceChildren();$("welcome").classList.toggle("hidden",!!(chat&&chat.messages.length));
+ if(chat) for(const m of chat.messages)appendMessage(m.role,m.content,m.error?"error":"");
+ renderHistory();
+}
+function newChat(){
+ const chat={id:makeId(),title:"محادثة جديدة",messages:[]};state.chats.unshift(chat);state.activeId=chat.id;saveChats();renderChat();$("prompt").focus();closeSidebar();
+}
+function selectChat(id){state.activeId=id;renderChat();closeSidebar();}
+function closeSidebar(){$("sidebar").classList.remove("open");$("scrim").classList.remove("show");}
+function openSettings(){ $("apiUrl").value=state.apiUrl;$("apiKey").value=state.apiKey;$("settingsDialog").showModal(); }
+function saveSettings(){state.apiUrl=$("apiUrl").value.trim().replace(/\/+$/,"");state.apiKey=$("apiKey").value.trim();$("settingsDialog").close();}
+function addSuggestionHandlers(){document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>{$("prompt").value=b.dataset.prompt;$("prompt").focus();resizeInput();}));}
+function resizeInput(){const el=$("prompt");el.style.height="auto";el.style.height=Math.min(el.scrollHeight,180)+"px";}
+async function sendMessage(text){
+ if(state.busy||!text.trim())return;
+ if(!state.apiKey){openSettings();return;}
+ let chat=current();if(!chat){newChat();chat=current();}
+ chat.messages.push({role:"user",content:text});if(chat.title==="محادثة جديدة")chat.title=safeTitle(text);
+ renderChat();state.busy=true;$("sendBtn").disabled=true;
+ const pending=appendMessage("assistant","يفكر SUPY AI…","typing");
+ try{
+  const response=await fetch(state.apiUrl+"/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+state.apiKey},body:JSON.stringify({messages:chat.messages.map(({role,content})=>({role,content})),max_tokens:512,temperature:0.7,top_p:0.9})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.detail||"تعذر الاتصال بالخادم ("+response.status+")");
+  const answer=data.choices?.[0]?.message?.content;
+  if(typeof answer!=="string")throw new Error("استجابة النموذج غير صالحة");
+  chat.messages.push({role:"assistant",content:answer});pending.remove();appendMessage("assistant",answer);
+  saveChats();renderHistory();
+ }catch(err){pending.remove();appendMessage("assistant","تعذر إكمال الطلب: "+err.message+"\\nتحقق من عنوان API ومفتاح الاتصال وأن الخادم يعمل.", "error");}
+ finally{state.busy=false;$("sendBtn").disabled=false;$("prompt").focus();}
+}
+$("composer").addEventListener("submit",e=>{e.preventDefault();const text=$("prompt").value;$("prompt").value="";resizeInput();sendMessage(text);});
+$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("composer").requestSubmit();}});
+$("prompt").addEventListener("input",resizeInput);
+$("newChat").onclick=newChat;$("openSettings").onclick=openSettings;$("topSettings").onclick=openSettings;
+$("settingsForm").addEventListener("submit",e=>{if(e.submitter?.id==="saveSettings"){e.preventDefault();saveSettings();}});
+$("openSidebar").onclick=()=>{$("sidebar").classList.add("open");$("scrim").classList.add("show");};
+$("closeSidebar").onclick=closeSidebar;$("scrim").onclick=closeSidebar;
+loadChats();if(state.chats.length){state.activeId=state.chats[0].id;}else{state.activeId=null;}
+renderChat();addSuggestionHandlers();

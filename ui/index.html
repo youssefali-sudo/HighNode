@@ -1,5 +1,69 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090A0F"><title>SUPY AI · Intelligence Engine</title><link rel="stylesheet" href="style.css"></head>
-<body><main class="shell"><header><a class="brand" href="#"><span class="mark">S</span><span>SUPY <em>AI</em><small>INDEPENDENT INTELLIGENCE</small></span></a><span class="status">● محرك مستقل · قيد البناء</span></header>
-<section class="hero"><small>SUPY NEURAL CORE / 001</small><h1>ذكاء يُبنى<br><em>باستقلالية.</em></h1><p>نواة لغوية مستقلة قيد الهندسة، بهوية عربية أولاً، وبنية قابلة للتشغيل محلياً أو سحابياً.</p><a href="https://github.com/youssefali-sudo/SUPY-AI">استكشف المستودع ↗</a></section>
-<section class="cards"><article><b>01 / MODEL</b><h2>Transformer Core</h2><p>هدف معماري قابل للتهيئة ضمن 1.5B–3B معامل.</p></article><article><b>02 / LANGUAGE</b><h2>Arabic First</h2><p>العربية الفصحى والمصرية والإنجليزية والبرمجة.</p></article><article><b>03 / SOVEREIGNTY</b><h2>Local Weights</h2><p>تحميل محلي صريح دون مزود خارجي بديل.</p></article></section><footer>SUPY AI · FOUNDATION BUILD <span>الأوزان المدربة لم تصدر بعد</span></footer></main></body></html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111113">
+  <title>SUPY AI — مساحة المحادثة</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-top">
+      <a class="brand" href="#"><span class="brand-mark">S</span><span>SUPY <b>AI</b></span></a>
+      <button class="icon-btn mobile-close" id="closeSidebar" aria-label="إغلاق القائمة">×</button>
+    </div>
+    <button class="new-chat" id="newChat"><span>＋</span> محادثة جديدة</button>
+    <div class="side-label">الأخيرة</div>
+    <nav id="history" class="history" aria-label="المحادثات"></nav>
+    <div class="side-bottom">
+      <div class="engine-indicator"><i></i><span>نموذج محلي / مستقل</span></div>
+      <button class="settings-btn" id="openSettings"><span>⚙</span> إعدادات الاتصال</button>
+      <a class="repo-link" href="https://github.com/youssefali-sudo/SUPY-AI" target="_blank" rel="noreferrer">المستودع الهندسي ↗</a>
+    </div>
+  </aside>
+  <div class="mobile-scrim" id="scrim"></div>
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="openSidebar" aria-label="فتح القائمة">☰</button>
+      <div class="model-picker"><span class="model-dot"></span><strong>SUPY AI</strong><span class="model-sub">Research Preview</span><span class="chevron">⌄</span></div>
+      <button class="icon-btn" id="topSettings" aria-label="الإعدادات">⚙</button>
+    </header>
+    <section class="conversation" id="conversation">
+      <div class="welcome" id="welcome">
+        <div class="welcome-orb"><span>S</span><i></i></div>
+        <div class="eyebrow">SUPY INTELLIGENCE ENGINE</div>
+        <h1>أهلاً بك في <em>SUPY AI</em></h1>
+        <p>مساحة محادثة مستقلة، متصلة بنموذجك المحلي عند تشغيل خادم SUPY.</p>
+        <div class="suggestions">
+          <button data-prompt="اشرح لي مفهوم الشبكات العصبية بطريقة مبسطة."><b>◈</b><span>اشرح مفهومًا</span><small>بأسلوب واضح ومنظم</small></button>
+          <button data-prompt="راجع هذا الكود واشرح الأخطاء المحتملة:"><b>⌘</b><span>راجع كودًا</span><small>تحليل ومراجعة برمجية</small></button>
+          <button data-prompt="ساعدني في وضع خطة تعلم منظمة لموضوع جديد."><b>✳</b><span>خطط للتعلم</span><small>خطوات عملية متدرجة</small></button>
+        </div>
+        <div class="connect-note" id="connectNote">لم يتم الاتصال بالنموذج بعد. افتح إعدادات الاتصال وأدخل عنوان خادمك ومفتاح API.</div>
+      </div>
+      <div class="messages" id="messages" aria-live="polite"></div>
+    </section>
+    <footer class="composer-wrap">
+      <form class="composer" id="composer">
+        <textarea id="prompt" rows="1" maxlength="20000" placeholder="اكتب رسالتك إلى SUPY AI..." aria-label="رسالتك"></textarea>
+        <div class="composer-bottom">
+          <div class="composer-hint"><span>↵</span> للإرسال · Shift + ↵ لسطر جديد</div>
+          <button class="send-btn" id="sendBtn" type="submit" aria-label="إرسال">↑</button>
+        </div>
+      </form>
+      <p class="disclaimer">قد يخطئ SUPY AI. تحقّق من المعلومات المهمة. النموذج البحثي الحالي ليس بمستوى Claude بعد.</p>
+    </footer>
+  </main>
+</div>
+<dialog id="settingsDialog">
+  <form method="dialog" class="settings-panel" id="settingsForm">
+    <div class="dialog-head"><div><small>CONNECTION</small><h2>إعدادات الاتصال</h2></div><button class="icon-btn" value="cancel" aria-label="إغلاق">×</button></div>
+    <label>عنوان API<input id="apiUrl" type="url" placeholder="http://127.0.0.1:8000" value="http://127.0.0.1:8000"></label>
+    <label>مفتاح API<input id="apiKey" type="password" autocomplete="off" placeholder="SUPY_AI_API_KEY"></label>
+    <p class="security-note">مفتاح الاتصال يُحفظ في ذاكرة الجلسة فقط ولا يُكتب داخل ملفات المشروع أو سجل المحادثات.</p>
+    <div class="dialog-actions"><button class="save-btn" id="saveSettings" value="default">حفظ الإعدادات</button><button class="cancel-btn" value="cancel">إلغاء</button></div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body></html>
