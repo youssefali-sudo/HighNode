@@ -79,3 +79,26 @@ Neither checkpoint should be presented as a general assistant. Test sets are sma
 4. Keep test examples isolated from tokenizer training and optimization.
 5. Require a stable, repeatable improvement on held-out tests before increasing model size.
 6. Only then evaluate whether compute and data justify scaling.
+
+## EXP-005: chat serialization alignment follow-up
+
+**Status:** workflow completed successfully; measurable improvement on the same narrow synthetic held-out suite.
+
+- Run: [GitHub Actions run 52266041556](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52266041556).
+- Artifact: [supy-ai-multidomain-research-checkpoint](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52266041556/artifacts/18038775633) (temporary artifact; 78.9 MB; expires 2027-01-27).
+- Commit used by run: \`3188e3d6b801bfa12fcfcc91e4038be10a400bc2\`.
+- Parameters: 3,082,496; random initialization.
+- Training: 10 CPU epochs, 4,176 synthetic bilingual records; 528 validation records.
+- Objective: assistant-only loss; 9,026 supervised training tokens and 1,164 supervised validation tokens; zero examples without assistant targets.
+- Train loss: 0.82642; validation loss: 0.94806.
+- Held-out test: 520 cases; accepted answers **289 / 520 = 55.58%**; normalized exact match **55.58%**; mean reference token F1 **0.555769**.
+- Category results: Arabic arithmetic 55.61% (114/205); English arithmetic 53.66% (110/205); Arabic Python-output 70% (28/40); English Python-output 72.5% (29/40); string transformations 33.33% (4/12 in each language); Boolean logic 0% (0/3 in each language).
+
+This run followed alignment of the training serializer and tokenizer chat template: each assistant answer receives an EOS marker, and the generation prompt ends with the same assistant role prefix used in training. It is a promising measured change on this synthetic benchmark, not evidence of general language ability. The previous 0% result remains recorded above; do not erase it or infer causation from one run alone.
+
+## Follow-up gates
+
+1. Add an automated contract test that proves inference prompts are the exact prefix of the corresponding training-formatted conversation.
+2. Run at least two fixed-seed repetitions before treating the 55.58% result as stable.
+3. Add qualitative review of synthetic failures and expand Boolean/string test coverage before tuning those tasks.
+4. Keep arithmetic, code-output, logic, Arabic, and English results separate; do not let the arithmetic-heavy aggregate hide weak categories.
