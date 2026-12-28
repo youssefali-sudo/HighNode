@@ -18,8 +18,8 @@ class AssistantMaskTests(unittest.TestCase):
         ], eos_token="<eos>")
         self.assertEqual(
             example["text"],
-            "[SYSTEM]\\nrules\\n[USER]\\nhello\\n[ASSISTANT]\\nhi<eos>\\n"
-            "[USER]\\nagain\\n[ASSISTANT]\\nthere<eos>\\n",
+            "[SYSTEM]\nrules\n[USER]\nhello\n[ASSISTANT]\nhi<eos>\n"
+            "[USER]\nagain\n[ASSISTANT]\nthere<eos>\n",
         )
         self.assertEqual(len(example["assistant_spans"]), 2)
         for start, end in example["assistant_spans"]:
