@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from evaluation.local_eval import (
-    accepted_answer, evaluate, load_cases, normalize_answer, token_f1,
+    accepted_answer, evaluate, load_cases, normalize_answer, token_f1, wilson_interval,
 )
 
 
@@ -90,6 +90,32 @@ class LocalEvaluationTests(unittest.TestCase):
         self.assertEqual(report["by_category"]["language"]["accepted_answers"], 1)
         self.assertNotIn("prompt", report["per_case"][0])
         self.assertNotIn("prediction", report["per_case"][0])
+
+    def test_wilson_interval_is_bounded_and_widens_for_small_samples(self):
+        lower, upper = wilson_interval(1, 3)
+        self.assertGreaterEqual(lower, 0.0)
+        self.assertLessEqual(upper, 1.0)
+        self.assertLess(lower, 1 / 3)
+        self.assertGreater(upper, 1 / 3)
+        self.assertEqual(wilson_interval(10, 10), [0.722467, 1.0])
+        with self.assertRaisesRegex(ValueError, "interval_requires_positive_total"):
+            wilson_interval(0, 0)
+
+    def test_evaluate_reports_language_slices_and_confidence_intervals(self):
+        cases = [
+            {"category": "ar_arithmetic", "prompt": "سؤال", "reference": "4"},
+            {"category": "ar_arithmetic", "prompt": "سؤال", "reference": "5"},
+            {"category": "en_arithmetic", "prompt": "question", "reference": "6"},
+            {"category": "en_python_output", "prompt": "question", "reference": "7"},
+        ]
+        report = evaluate(FakeRuntime(["4", "wrong", "6", "wrong"]), cases)
+        self.assertEqual(report["by_language"]["ar"]["cases"], 2)
+        self.assertEqual(report["by_language"]["ar"]["accepted_answers"], 1)
+        self.assertEqual(report["by_language"]["en"]["cases"], 2)
+        self.assertEqual(report["by_language"]["en"]["accepted_answers"], 1)
+        self.assertEqual(report["by_category"]["ar_arithmetic"]["cases"], 2)
+        self.assertEqual(len(report["accepted_answer_wilson_95_ci"]), 2)
+        self.assertEqual(len(report["by_language"]["ar"]["accepted_answer_wilson_95_ci"]), 2)
 
     def test_evaluate_uses_chat_format_for_chat_runtime(self):
         cases = [{"prompt": "احسب ٢ + ٢", "reference": "4"}]
