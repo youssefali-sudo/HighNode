@@ -18,13 +18,24 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -e .
-      - run: python -m compileall -q supy_ai scripts inference api model tokenizer training evaluation web_research
-      - run: python -m unittest discover -s tests -v
-      - run: python scripts/inspect_model_config.py --config configs/model/supy-base.json --min-parameters 1500000000 --max-parameters 3000000000
-      - run: python scripts/validate_dataset.py --input data/examples/sample.jsonl
-      - run: python scripts/validate_dataset.py --input training/smoke/train.jsonl
-      - run: python scripts/validate_dataset.py --input training/smoke/validation.jsonl
-      - run: python -c "from evaluation.local_eval import load_cases; assert len(load_cases('training/smoke/eval.jsonl')) == 2"
-      - run: python -c "from tokenizer.train_tokenizer import inspect_corpus; assert inspect_corpus(['training/smoke/corpus.txt'])['total_nonempty_lines'] > 0"
-      - run: python scripts/prepare_dataset.py --input data/examples/sample.jsonl --output-dir /tmp/supy-ai-dataset --approved-license CC0-1.0
-      - run: for split in train validation test; do python scripts/validate_dataset.py --input /tmp/supy-ai-dataset/$split.jsonl; done
+      - name: Compile Python modules
+        run: python -m compileall -q supy_ai scripts inference api model tokenizer training evaluation web_research
+      - name: Run unit and contract tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate base architecture parameter range
+        run: python scripts/inspect_model_config.py --config configs/model/supy-base.json --min-parameters 1500000000 --max-parameters 3000000000
+      - name: Validate 10B architecture blueprint without allocating weights
+        run: python scripts/inspect_model_config.py --config configs/model/supy-10b-dense.json --min-parameters 10000000000 --max-parameters 10200000000
+      - name: Validate sample and smoke datasets
+        run: |
+          python scripts/validate_dataset.py --input data/examples/sample.jsonl
+          python scripts/validate_dataset.py --input training/smoke/train.jsonl
+          python scripts/validate_dataset.py --input training/smoke/validation.jsonl
+      - name: Validate evaluation and tokenizer fixtures
+        run: |
+          python -c "from evaluation.local_eval import load_cases; assert len(load_cases('training/smoke/eval.jsonl')) == 2"
+          python -c "from tokenizer.train_tokenizer import inspect_corpus; assert inspect_corpus(['training/smoke/corpus.txt'])['total_nonempty_lines'] > 0"
+      - name: Validate dataset preparation pipeline
+        run: |
+          python scripts/prepare_dataset.py --input data/examples/sample.jsonl --output-dir /tmp/supy-ai-dataset --approved-license CC0-1.0
+          for split in train validation test; do python scripts/validate_dataset.py --input /tmp/supy-ai-dataset/$split.jsonl; done

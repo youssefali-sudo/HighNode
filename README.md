@@ -14,7 +14,7 @@
 
 **SUPY AI is an independently engineered language-model research project.**
 
-[Architecture](docs/ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Release readiness](docs/RELEASE_READINESS.md)
+[Architecture](docs/ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Publication guide](docs/PUBLICATION_GUIDE.md) · [Release readiness](docs/RELEASE_READINESS.md)
 
 </div>
 
@@ -28,7 +28,7 @@ SUPY AI is a standalone project. Integration with SUPY OS is optional and isolat
 
 ## Project status
 
-> **Honest status (2026-12-28):** The repository has a working engineering foundation and reproducible CPU research-training workflows. A 3.08M-parameter model was trained from random initialization for five epochs on 1,636 generated bilingual multi-domain examples and evaluated on 210 held-out cases. It achieved 26 exact matches (12.38%). Category results are uneven and the Boolean test subset is very small, so this score is only a pipeline baseline—not evidence of useful general assistant capability. Earlier arithmetic experiments scored 25.83% (31/120) and 0% (0/120) with assistant-only loss. The checkpoint is a temporary GitHub Actions artifact, not a stable model release. There is no 1.5B–3B trained model, no validated general-purpose assistant, and no production inference service. See [the experiment log](training/EXPERIMENTS.md).
+> **Publication status (2026-12-28):** The repository is being prepared for a versioned source/research preview. See [the publication guide](docs/PUBLICATION_GUIDE.md) and [release readiness](docs/RELEASE_READINESS.md). This is not a hosted assistant release or a trained 10B model.\n\n**Honest status (2026-12-28):** The repository has a working engineering foundation and reproducible CPU research-training workflows. A 3.08M-parameter model was trained from random initialization for five epochs on 1,636 generated bilingual multi-domain examples and evaluated on 210 held-out cases. It achieved 26 exact matches (12.38%). Category results are uneven and the Boolean test subset is very small, so this score is only a pipeline baseline—not evidence of useful general assistant capability. Earlier arithmetic experiments scored 25.83% (31/120) and 0% (0/120) with assistant-only loss. The checkpoint is a temporary GitHub Actions artifact, not a stable model release. There is no 1.5B–3B trained model, no validated general-purpose assistant, and no production inference service. See [the experiment log](training/EXPERIMENTS.md).
 
 | Capability | Current state |
 |---|---|
