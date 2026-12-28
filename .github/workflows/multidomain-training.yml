@@ -1,0 +1,109 @@
+name: SUPY AI Multi-Domain CPU Research Training
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/generate_synthetic_multidomain.py"
+      - "configs/model/supy-arithmetic-3m.json"
+      - "training/train.py"
+      - ".github/workflows/multidomain-training.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install CPU training stack
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "torch>=2.2" "transformers>=4.45" "tokenizers>=0.20" "safetensors>=0.4" "datasets>=3.0" "accelerate>=0.34"
+          python -m pip install --no-deps -e .
+      - name: Generate bilingual multi-domain dataset
+        run: python scripts/generate_synthetic_multidomain.py --output-dir artifacts/dataset --seed 42
+      - name: Validate and check split readiness
+        run: |
+          for split in train validation test; do
+            python scripts/validate_dataset.py --input "artifacts/dataset/$split.jsonl"
+          done
+          python -m training.readiness             --model-config configs/model/supy-arithmetic-3m.json             --train-file artifacts/dataset/train.jsonl             --validation-file artifacts/dataset/validation.jsonl             --min-parameters 1 --max-parameters 10000000             --output artifacts/dataset/readiness.json
+      - name: Train tokenizer on training split only
+        run: |
+          python tokenizer/train_tokenizer.py             --input artifacts/dataset/tokenizer-corpus.txt             --output artifacts/tokenizer             --vocab-size 512 --min-frequency 1
+      - name: Initialize a fresh model with matching vocabulary
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from transformers import AutoTokenizer
+          tokenizer = AutoTokenizer.from_pretrained("artifacts/tokenizer", local_files_only=True)
+          config = json.loads(Path("configs/model/supy-arithmetic-3m.json").read_text())
+          config["vocab_size"] = len(tokenizer)
+          Path("artifacts/model-config.json").write_text(json.dumps(config, indent=2) + "\n")
+          print("Tokenizer vocabulary:", len(tokenizer))
+          PY
+          python model/build_model.py --config artifacts/model-config.json --output artifacts/model-init --seed 42
+      - name: Train from random initialization on CPU
+        run: |
+          python training/train.py             --model artifacts/model-init             --tokenizer artifacts/tokenizer             --train-file artifacts/dataset/train.jsonl             --validation-file artifacts/dataset/validation.jsonl             --output artifacts/supy-multidomain-checkpoint             --epochs 5 --batch-size 16             --gradient-accumulation-steps 1             --max-length 96 --learning-rate 0.0003             --weight-decay 0.01 --seed 42
+      - name: Evaluate held-out multilingual and multi-domain test split
+        run: |
+          python scripts/evaluate_local.py             --checkpoint artifacts/supy-multidomain-checkpoint             --input artifacts/dataset/evaluation.jsonl             --output artifacts/evaluation-report.json             --max-new-tokens 16
+      - name: Verify checkpoint and emit honest summary
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from safetensors.torch import load_file
+          root = Path("artifacts/supy-multidomain-checkpoint")
+          training = json.loads((root / "supy_training_run.json").read_text())
+          evaluation = json.loads(Path("artifacts/evaluation-report.json").read_text())
+          generation = json.loads(Path("artifacts/dataset/generation_manifest.json").read_text())
+          assert training["train_records"] > 0
+          assert training["validation_records"] > 0
+          assert training["epochs"] == 5
+          assert evaluation["cases"] == generation["evaluation_cases"]
+          weights = list(root.glob("*.safetensors"))
+          assert weights, "Missing trained safetensors checkpoint"
+          tensors = load_file(str(weights[0]))
+          assert tensors and all(bool(t.isfinite().all()) for t in tensors.values())
+          summary = {
+            "status": "trained_from_random_initialization_on_synthetic_multidomain_data",
+            "parameter_count": sum(t.numel() for t in tensors.values()),
+            "epochs": training["epochs"],
+            "train_records": training["train_records"],
+            "validation_records": training["validation_records"],
+            "train_loss": training["train_metrics"].get("train_loss"),
+            "eval_loss": training["train_metrics"].get("eval_loss"),
+            "test_exact_match_rate": evaluation["exact_match_rate"],
+            "test_exact_matches": evaluation["exact_matches"],
+            "test_cases": evaluation["cases"],
+            "test_by_category": evaluation["by_category"],
+            "assistant_only_loss": training["assistant_only_loss"],
+            "warning": "Synthetic bounded tasks only; not a general-purpose assistant or a model quality certification."
+          }
+          Path("artifacts/training-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+          print(json.dumps(summary, indent=2))
+          PY
+      - name: Upload research checkpoint and full reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: supy-ai-multidomain-research-checkpoint
+          path: |
+            artifacts/supy-multidomain-checkpoint/
+            artifacts/tokenizer/
+            artifacts/dataset/
+            artifacts/model-config.json
+            artifacts/evaluation-report.json
+            artifacts/training-summary.json
+          if-no-files-found: error
+          retention-days: 30

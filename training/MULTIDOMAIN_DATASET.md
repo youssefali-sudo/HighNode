@@ -6,7 +6,7 @@ All expected answers are calculated by explicit rules in the generator. Generate
 
 This dataset tests pipeline breadth and category reporting. It does not establish general language competence, factual knowledge, programming skill, or broad reasoning. Exact-match scores are narrow and should be accompanied by manual error review before any quality claim.
 
-Run:
+## Generate and validate
 
 ```bash
 python scripts/generate_synthetic_multidomain.py --output-dir artifacts/multidomain --seed 42
@@ -14,3 +14,9 @@ python scripts/validate_dataset.py --input artifacts/multidomain/train.jsonl
 python scripts/validate_dataset.py --input artifacts/multidomain/validation.jsonl
 python scripts/validate_dataset.py --input artifacts/multidomain/test.jsonl
 ```
+
+## Train the research model
+
+The `SUPY AI Multi-Domain CPU Research Training` workflow creates a fresh approximately 3M-parameter model, trains five CPU epochs from random initialization, and evaluates only on the held-out test split. It trains on the full prompt/answer sequence (not assistant-only loss), because the earlier assistant-only-loss arithmetic run scored 0/120. This is an experiment choice, not a claim that full-sequence loss is universally superior.
+
+The workflow publishes a temporary checkpoint artifact and per-category metrics. The result remains research-only and must not be represented as general assistant capability.
