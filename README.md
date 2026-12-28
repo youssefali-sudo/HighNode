@@ -1,22 +1,33 @@
 <div align="center">
 
-<img src="assets/branding/supy-ai-mark.svg" alt="SUPY AI" width="124"/>
+<img src="assets/branding/supy-ai-mark.svg" alt="SUPY AI Arabian Horse Emblem" width="132"/>
 
 # SUPY AI
 
-### Independent Language Model · Native Apps · Arabic-First
+### Independent Intelligence · Native Apps · Self-hosted Engine
 
-[![Project](https://img.shields.io/badge/PROJECT-INDEPENDENT%20LLM-00F5A0?style=for-the-badge&labelColor=090A0F)](https://github.com/youssefali-sudo/SUPY-AI)
-[![Stage](https://img.shields.io/badge/STAGE-RESEARCH-7B2CBF?style=for-the-badge&labelColor=090A0F)](#project-status)
-[![License](https://img.shields.io/badge/CODE-GPL--3.0-00D9F5?style=for-the-badge&labelColor=090A0F)](LICENSE)
+**Built independently. Growing deliberately.**
 
-**SUPY AI is an independently engineered language-model project. The supported client targets are Android, Windows and Docker-hosted inference.**
+[![Project](https://img.shields.io/badge/PROJECT-INDEPENDENT%20LLM-2563EB?style=for-the-badge&labelColor=091426)](https://github.com/youssefali-sudo/SUPY-AI)
+[![Stage](https://img.shields.io/badge/STAGE-RESEARCH-64748B?style=for-the-badge&labelColor=091426)](#project-status)
+[![License](https://img.shields.io/badge/CODE-GPL--3.0-CBD5E1?style=for-the-badge&labelColor=091426)](LICENSE)
 
-[Architecture](docs/ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[**Download & announcement board**](ANNOUNCEMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Report an issue](https://github.com/youssefali-sudo/SUPY-AI/issues)
 
 </div>
 
 ---
+
+## SUPY AI — one core, three ways to run it
+
+An independent language-model research project with a first-party model stack, native clients and a self-hosted inference service.
+
+| <img src="https://img.shields.io/badge/ANDROID-APK-2563EB?style=flat-square" alt="Android"/> | <img src="https://img.shields.io/badge/WINDOWS-DESKTOP-64748B?style=flat-square" alt="Windows"/> | <img src="https://img.shields.io/badge/DOCKER-ENGINE-0EA5E9?style=flat-square" alt="Docker"/> |
+|---|---|---|
+| Native Android client | Portable Windows x64 client | Self-hosted inference API |
+| [Open latest APK build](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52252902879) | [Open latest Windows build](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52252908394) | [Deployment guide](docs/CLOUD_DEPLOYMENT.md) |
+
+<sub>Android and Windows links open GitHub Actions. Download the artifact from the run page. These are debug/test builds, not signed store releases.</sub>
 
 ## Project status
 
@@ -27,33 +38,43 @@ A 3.08M-parameter model was trained from random initialization on a small synthe
 | Component | Status |
 |---|---|
 | SUPY model and tokenizer research | Active; small synthetic experiments only |
-| Android APK | Debug APK build workflow; connects to a separately hosted SUPY engine |
-| Windows desktop | Portable unsigned x64 executable workflow; connects to SUPY engine |
-| Docker inference | Container and Compose configuration; requires compatible local checkpoint |
+| Android APK | Debug build succeeded; connects to a separately hosted SUPY engine |
+| Windows desktop | Portable unsigned x64 build succeeded; connects to SUPY engine |
+| Docker inference | Container build workflow; requires compatible local checkpoint |
 | Public hosted engine | Not provisioned |
 | Trained 10B model | Not available; architecture blueprint only |
 | Browser UI / web app | Removed; native clients are the product focus |
 
-## Product direction
+## Important before installing
 
-- **Android:** native mobile client for the SUPY engine.
-- **Windows:** native desktop client for the same first-party engine API.
-- **Docker:** self-hosted inference API running only SUPY-owned local checkpoints.
-- **Core model:** independent tokenizer, data preparation, training, evaluation and inference runtime.
+- The Android and Windows clients do **not** bundle model weights.
+- Both clients require a separately hosted SUPY engine endpoint.
+- No public production inference server is currently available.
+- Docker is the self-hosting option; it requires a compatible SUPY checkpoint and a secret API key.
+- Current model experiments are research baselines, not a general-purpose assistant.
+- No external commercial model API is used as an inference fallback.
 
-No external commercial model API is used as a fallback. The clients do not bundle model weights. They connect to an operator-managed SUPY engine; until a compatible trained checkpoint and server are available, chat inference cannot produce useful answers.
-
-## Build the clients
+## Install and run
 
 ### Android APK
 
-See [Android build guide](android/README.md). GitHub Actions builds an installable debug APK and publishes it as an artifact. It is not a Play Store-signed release.
+1. Open the [latest Android Actions run](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52252902879).
+2. Find **Artifacts** and download `supy-ai-android-debug`.
+3. Extract the archive and install the APK on a compatible Android device.
+4. Configure the client with an available SUPY engine endpoint.
 
-### Windows
+See [Android build guide](android/README.md).
 
-See [Windows desktop guide](desktop/README.md). GitHub Actions builds a portable x64 `SUPY-AI.exe`. It is currently unsigned.
+### Windows desktop
 
-### Docker engine
+1. Open the [latest Windows Actions run](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52252908394).
+2. Download `supy-ai-windows-x64` from **Artifacts**.
+3. Extract and run the portable executable.
+4. Configure the client with an available SUPY engine endpoint.
+
+See [Windows desktop guide](desktop/README.md). The executable is currently unsigned.
+
+### Docker inference engine
 
 Requirements: Docker Engine with Compose plugin, a compatible SUPY checkpoint, and a secret API key.
 
@@ -72,6 +93,15 @@ docker compose logs -f supy-api
 The API is bound to localhost by default at `127.0.0.1:8000`. For remote access, put it behind HTTPS and an authenticated gateway; do not expose an unauthenticated port directly to the internet. See [cloud deployment](docs/CLOUD_DEPLOYMENT.md).
 
 For NVIDIA GPU use, install the NVIDIA Container Toolkit and pass GPU access to Docker according to the host's Docker configuration. CPU inference can be selected with `SUPY_AI_DEVICE=cpu`; `auto` chooses an available supported device.
+
+## Announcement & contact
+
+- **Downloads and build notices:** [ANNOUNCEMENT.md](ANNOUNCEMENT.md)
+- **Source repository:** [github.com/youssefali-sudo/SUPY-AI](https://github.com/youssefali-sudo/SUPY-AI)
+- **Developer profile:** [github.com/youssefali-sudo](https://github.com/youssefali-sudo)
+- **Support / bug reports / feature requests:** [GitHub Issues](https://github.com/youssefali-sudo/SUPY-AI/issues)
+
+Only verified project links are listed here. Social accounts and a public support email can be added when their exact URLs/addresses are provided.
 
 ## Development checks
 
@@ -101,6 +131,7 @@ SUPY-AI/
 ├── model/ tokenizer/     Model and tokenizer research
 ├── training/ data/       Training experiments and dataset pipeline
 ├── evaluation/           Model evaluation utilities
+├── assets/branding/      Official SUPY AI visual identity
 ├── Dockerfile            Inference container
 ├── docker-compose.yml    Self-hosted deployment
 └── tests/                Offline unit and contract tests
