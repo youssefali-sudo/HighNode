@@ -11,3 +11,13 @@ The optional OS bridge must authenticate the D-Bus peer, derive app identity
 from the OS, apply user/session and capability policy, obtain explicit consent,
 and audit decisions. The model must never hold privileged credentials or call
 org.supy.Core1 directly. Current Core methods are read-only.
+
+
+## Assistant-style conversation interface
+
+The local runtime exposes a bounded multi-turn message interface using the
+SUPY tokenizer's registered chat template when available. The API offers
+`POST /v1/chat/completions` with explicit system/user/assistant roles,
+message-count and context-size validation, and bearer authentication.
+This is an interface and runtime capability—not evidence of Claude-level model
+quality. Model-generated content remains untrusted and cannot execute tools.

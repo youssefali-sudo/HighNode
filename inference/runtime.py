@@ -4,6 +4,36 @@ from pathlib import Path
 from threading import RLock
 
 
+def validate_chat_messages(messages):
+    if not isinstance(messages, list) or not 1 <= len(messages) <= 64:
+        raise ValueError("messages_must_contain_1_to_64_items")
+    allowed = {"system", "user", "assistant"}
+    total_chars = 0
+    seen_non_system = False
+    previous_role = None
+    for index, message in enumerate(messages):
+        if not isinstance(message, dict) or set(message) != {"role", "content"}:
+            raise ValueError(f"invalid_message_shape:{index}")
+        role, content = message["role"], message["content"]
+        if role not in allowed:
+            raise ValueError(f"invalid_message_role:{index}")
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError(f"invalid_message_content:{index}")
+        total_chars += len(content)
+        if total_chars > 30000:
+            raise ValueError("conversation_too_long")
+        if role == "system":
+            if seen_non_system or index != 0:
+                raise ValueError("system_message_must_be_first")
+        else:
+            seen_non_system = True
+            if role == previous_role:
+                raise ValueError("conversation_roles_must_alternate")
+            previous_role = role
+    if messages[-1]["role"] != "user":
+        raise ValueError("last_message_must_be_user")
+
+
 def validate_generation_request(prompt, max_new_tokens, temperature, top_p):
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("prompt_must_be_nonempty")
@@ -55,6 +85,24 @@ class LocalModelRuntime:
             model.eval()
             self._tokenizer = tokenizer
             self._model = model
+
+    def generate_messages(self, messages, max_new_tokens=256, temperature=0.7, top_p=0.9):
+        validate_chat_messages(messages)
+        with self._lock:
+            if self._model is None or self._tokenizer is None:
+                raise RuntimeError("model_not_loaded")
+            tokenizer = self._tokenizer
+            if getattr(tokenizer, "chat_template", None):
+                prompt = tokenizer.apply_chat_template(
+                    messages, tokenize=False, add_generation_prompt=True
+                )
+            else:
+                markers = {"system": "[SYSTEM]", "user": "[USER]", "assistant": "[ASSISTANT]"}
+                prompt = "".join(
+                    f"{markers[item['role']]}\\n{item['content']}\\n"
+                    for item in messages
+                ) + "[ASSISTANT]\\n"
+        return self.generate(prompt, max_new_tokens, temperature, top_p)
 
     def generate(self, prompt, max_new_tokens=256, temperature=0.7, top_p=0.9):
         validate_generation_request(prompt, max_new_tokens, temperature, top_p)

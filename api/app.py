@@ -5,13 +5,31 @@ import secrets
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from inference.runtime import LocalModelRuntime
+from inference.runtime import LocalModelRuntime, validate_chat_messages
 
 app = FastAPI(title="SUPY AI Local API", version="0.1.0")
 runtime = LocalModelRuntime(
     os.getenv("SUPY_AI_CHECKPOINT", "./artifacts/supy-checkpoint"),
     os.getenv("SUPY_AI_DEVICE", "auto"),
 )
+
+
+class ChatMessage(BaseModel):
+    role: str = Field(pattern="^(system|user|assistant)$")
+    content: str = Field(min_length=1, max_length=20000)
+
+    class Config:
+        extra = "forbid"
+
+
+class ChatRequest(BaseModel):
+    messages: list[ChatMessage] = Field(min_length=1, max_length=64)
+    max_tokens: int = Field(default=256, ge=1, le=2048)
+    temperature: float = Field(default=0.7, ge=0, le=2)
+    top_p: float = Field(default=0.9, gt=0, le=1)
+
+    class Config:
+        extra = "forbid"
 
 
 class GenerateRequest(BaseModel):
@@ -30,6 +48,43 @@ def health():
         "service": "supy-ai",
         "status": "ready" if runtime.loaded else "model_not_loaded",
         "model_loaded": runtime.loaded,
+    }
+
+
+@app.post("/v1/chat/completions")
+def chat_completions(
+    req: ChatRequest,
+    authorization: str | None = Header(default=None),
+):
+    expected_key = os.getenv("SUPY_AI_API_KEY")
+    if not expected_key:
+        raise HTTPException(status_code=503, detail="api_auth_not_configured")
+    scheme, separator, supplied_key = (authorization or "").partition(" ")
+    if (
+        not separator
+        or scheme.lower() != "bearer"
+        or not secrets.compare_digest(supplied_key, expected_key)
+    ):
+        raise HTTPException(status_code=401, detail="invalid_api_credentials")
+    if not runtime.loaded:
+        raise HTTPException(status_code=503, detail="local_model_not_loaded")
+    messages = [item.model_dump() for item in req.messages]
+    try:
+        validate_chat_messages(messages)
+        result = runtime.generate_messages(
+            messages, req.max_tokens, req.temperature, req.top_p
+        )
+    except (ValueError, RuntimeError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {
+        "id": "chatcmpl-" + secrets.token_hex(12),
+        "object": "chat.completion",
+        "model": "SUPY AI local checkpoint",
+        "choices": [{
+            "index": 0,
+            "message": {"role": "assistant", "content": result},
+            "finish_reason": "stop",
+        }],
     }
 
 

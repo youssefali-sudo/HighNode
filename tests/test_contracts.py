@@ -1,7 +1,7 @@
 import json,tempfile,unittest
 from pathlib import Path
 from supy_ai.data.validate import validate_record,validate_file
-from inference.runtime import LocalModelRuntime
+from inference.runtime import LocalModelRuntime, validate_chat_messages
 class Contracts(unittest.TestCase):
  def test_valid_arabic(self):
   r={"messages":[{"role":"user","content":"مرحبا"},{"role":"assistant","content":"أهلا"}],"source":"synthetic","license":"CC0"}
@@ -22,6 +22,17 @@ class Contracts(unittest.TestCase):
   errors=validate_record(r)
   self.assertIn("invalid_role_0",errors)
   self.assertIn("invalid_split",errors)
+ def test_chat_message_contract_accepts_basic_turn(self):
+  validate_chat_messages([{"role":"user","content":"مرحبا"}])
+ def test_chat_message_contract_requires_user_last(self):
+  with self.assertRaisesRegex(ValueError,"last_message_must_be_user"):
+   validate_chat_messages([{"role":"user","content":"مرحبا"},{"role":"assistant","content":"أهلا"}])
+ def test_chat_message_contract_rejects_system_after_user(self):
+  with self.assertRaisesRegex(ValueError,"system_message_must_be_first"):
+   validate_chat_messages([{"role":"user","content":"x"},{"role":"system","content":"y"}])
+ def test_chat_message_contract_rejects_repeated_user_turn(self):
+  with self.assertRaisesRegex(ValueError,"conversation_roles_must_alternate"):
+   validate_chat_messages([{"role":"user","content":"x"},{"role":"user","content":"y"}])
  def test_no_remote_fallback(self):
   with tempfile.TemporaryDirectory() as d:
    rt=LocalModelRuntime(str(Path(d)/"absent"))
