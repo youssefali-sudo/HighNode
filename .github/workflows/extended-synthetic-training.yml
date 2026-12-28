@@ -8,7 +8,7 @@ on:
       - "scripts/generate_synthetic_arithmetic.py"
       - "configs/model/supy-arithmetic-3m.json"
       - ".github/workflows/extended-synthetic-training.yml"
-      - "training/train.py"
+      - "training/train.py"\n      - "tokenizer/train_tokenizer.py"
       - "inference/runtime.py"
       - "evaluation/local_eval.py"
 
