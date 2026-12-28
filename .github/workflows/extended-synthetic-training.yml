@@ -54,7 +54,7 @@ jobs:
           python model/build_model.py --config artifacts/model-config.json --output artifacts/model-init --seed 42
       - name: Train from scratch on CPU
         run: |
-          python training/train.py             --model artifacts/model-init             --tokenizer artifacts/tokenizer             --train-file artifacts/dataset/train.jsonl             --validation-file artifacts/dataset/validation.jsonl             --output artifacts/supy-arithmetic-checkpoint             --epochs 8             --batch-size 16             --gradient-accumulation-steps 1             --max-length 64             --learning-rate 0.0003             --weight-decay 0.01             --seed 42
+          python training/train.py             --model artifacts/model-init             --tokenizer artifacts/tokenizer             --train-file artifacts/dataset/train.jsonl             --validation-file artifacts/dataset/validation.jsonl             --output artifacts/supy-arithmetic-checkpoint             --epochs 8             --batch-size 16             --gradient-accumulation-steps 1             --max-length 64             --learning-rate 0.0003             --weight-decay 0.01             --seed 42             --assistant-only-loss
       - name: Evaluate held-out test split
         run: |
           python scripts/evaluate_local.py             --checkpoint artifacts/supy-arithmetic-checkpoint             --input artifacts/dataset/evaluation.jsonl             --output artifacts/evaluation-report.json             --max-new-tokens 8

@@ -49,6 +49,7 @@ def main():
     parser.add_argument("--learning-rate", type=float, default=5e-5)
     parser.add_argument("--weight-decay", type=float, default=0.01)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--assistant-only-loss", action="store_true", help="Train loss only on assistant response tokens")
     args = parser.parse_args()
 
     for name in ("model", "tokenizer", "train_file"):
@@ -96,30 +97,35 @@ def main():
         data_files["validation"] = args.validation_file
     dataset = load_dataset("json", data_files=data_files)
 
-    def render(row):
-        parts = []
-        for message in row["messages"]:
-            role = {
-                "system": "[SYSTEM]",
-                "user": "[USER]",
-                "assistant": "[ASSISTANT]",
-            }[message["role"]]
-            parts.extend([role, message["content"]])
-        return {"text": "\n".join(parts) + (tokenizer.eos_token or "")}
+    from training.assistant_mask import build_chat_example, assistant_token_labels
 
-    def tokenize(batch):
-        return tokenizer(batch["text"], truncation=True, max_length=args.max_length)
+    def render(row):
+        return build_chat_example(row["messages"], tokenizer.eos_token or "")
+
+    def tokenize(row):
+        encoded = tokenizer(
+            row["text"],
+            truncation=True,
+            max_length=args.max_length,
+        )
+        if args.assistant_only_loss:
+            offsets = tokenizer(
+                row["text"],
+                truncation=True,
+                max_length=args.max_length,
+                return_offsets_mapping=True,
+            )["offset_mapping"]
+            encoded["labels"] = assistant_token_labels(
+                encoded["input_ids"], offsets, row["assistant_spans"]
+            )
+        return encoded
 
     train_dataset = dataset["train"].map(render)
-    train_dataset = train_dataset.map(
-        tokenize, batched=True, remove_columns=train_dataset.column_names
-    )
+    train_dataset = train_dataset.map(tokenize, remove_columns=train_dataset.column_names)
     eval_dataset = None
     if args.validation_file:
         eval_dataset = dataset["validation"].map(render)
-        eval_dataset = eval_dataset.map(
-            tokenize, batched=True, remove_columns=eval_dataset.column_names
-        )
+        eval_dataset = eval_dataset.map(tokenize, remove_columns=eval_dataset.column_names)
 
     strategy_key = (
         "eval_strategy"
@@ -143,7 +149,16 @@ def main():
     }
     training_options[strategy_key] = "epoch" if eval_dataset is not None else "no"
     training_args = TrainingArguments(**training_options)
-    collator = DataCollatorForLanguageModeling(tokenizer=tokenizer, mlm=False)
+    if args.assistant_only_loss:
+        from transformers import DataCollatorForSeq2Seq
+        collator = DataCollatorForSeq2Seq(
+            tokenizer=tokenizer,
+            model=model,
+            padding=True,
+            label_pad_token_id=-100,
+        )
+    else:
+        collator = DataCollatorForLanguageModeling(tokenizer=tokenizer, mlm=False)
     trainer = Trainer(
         model=model,
         args=training_args,
@@ -179,6 +194,7 @@ def main():
         "max_length": args.max_length,
         "learning_rate": args.learning_rate,
         "weight_decay": args.weight_decay,
+        "assistant_only_loss": args.assistant_only_loss,
         "train_metrics": train_result.metrics,
         "status": "trained_from_random_initialization",
         "note": "Training completion only confirms an optimization run and saved checkpoint. Capability claims require held-out evaluation on representative, independently reviewed data.",
