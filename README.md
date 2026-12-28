@@ -28,7 +28,7 @@ SUPY AI is a standalone project. Integration with SUPY OS is optional and isolat
 
 ## Project status
 
-> **Honest status:** this repository currently contains the engineering foundation and reproducible scaffolding. It does **not** yet contain trained SUPY model weights, a completed tokenizer, a validated 1.5B–3B checkpoint, or production inference hardware results. No external model is silently substituted and no training completion is claimed.
+> **Honest status (2026-12-28):** SUPY has completed a reproducible **2.96M-parameter research experiment trained from random initialization** on generated bilingual arithmetic data. Its held-out exact-match score is **25.83% (31/120)**. This is evidence that the training pipeline can produce and evaluate a checkpoint—not evidence of a useful general assistant. The checkpoint is a 30-day GitHub Actions artifact, not committed to Git. No 1.5B–3B model or production-ready assistant exists yet. See [the experiment report](training/EXPERIMENTS.md).
 
 | Capability | Current state |
 |---|---|
@@ -42,7 +42,7 @@ SUPY AI is a standalone project. Integration with SUPY OS is optional and isolat
 | API | Optional FastAPI service with bearer-key authentication required for generation |
 | Quantization / GGUF / ONNX | Planned; conversion and parity validation not yet implemented |
 | SUPY OS bridge | Optional contract only; no privileged OS actions |
-| Trained SUPY weights | Not available yet |
+| Trained SUPY weights | 2.96M narrow-domain research checkpoint; not a general assistant |
 
 ## Product vision — DeepSeek-level ambition, SUPY-owned technology
 

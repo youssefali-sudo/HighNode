@@ -87,7 +87,7 @@ def main():
     for index, row in enumerate(splits["test"], 1):
         eval_rows.append({
             "id": f"arithmetic-{index:04d}",
-            "category": row["language"] + "_" + row["messages"][0]["content"].split()[0],
+            "category": row["language"] + "_" + operation,
             "prompt": row["messages"][0]["content"],
             "reference": row["messages"][1]["content"],
         })
@@ -106,6 +106,7 @@ def main():
         "evaluation_cases": len(eval_rows),
         "languages": ["ar", "en"],
         "operations": ["addition", "nonnegative_subtraction", "multiplication"],
+        "records_per_language": {language: sum(1 for rows in splits.values() for row in rows if row["language"] == language) for language in ("ar", "en")},
         "warning": "Synthetic narrow-domain data only; it cannot teach general language, broad knowledge, or advanced reasoning.",
     }
     (destination / "generation_manifest.json").write_text(

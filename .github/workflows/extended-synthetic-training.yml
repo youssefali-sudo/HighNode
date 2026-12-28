@@ -86,7 +86,9 @@ jobs:
             "train_loss": training["train_metrics"]["train_loss"],
             "eval_loss": training["train_metrics"].get("eval_loss"),
             "test_exact_match_rate": evaluation["exact_match_rate"],
+            "test_exact_matches": evaluation["exact_matches"],
             "test_cases": evaluation["cases"],
+            "test_by_category": evaluation["by_category"],
             "warning": "Narrow synthetic arithmetic experiment; not a general-purpose assistant."
           }
           Path("artifacts/training-summary.json").write_text(json.dumps(summary, indent=2) + "\n")

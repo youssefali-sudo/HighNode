@@ -10,7 +10,11 @@
 - [x] Tokenizer trainer with role chat template and corpus provenance manifest
 - [x] Tokenizer round-trip and language coverage evaluation utility
 - [ ] Train and evaluate SUPY tokenizer on an approved representative corpus
-- [x] Tiny-model CPU smoke workflow defined (manual run still required for evidence)
+- [x] Tiny-model CPU smoke training completed
+- [x] 2.96M bilingual synthetic arithmetic experiment trained and evaluated
+- [x] Research checkpoint artifact and reproducibility report uploaded
+- [ ] Improve held-out arithmetic exact-match beyond the current 25.83% baseline
+- [ ] Build a diverse, reviewed Arabic/Egyptian/English/code corpus
 - [ ] Reproducible 1.5B–3B pretraining
 - [ ] Instruction and safety tuning
 - [x] Local evaluation harness with exact-match, category and latency reporting scaffold
@@ -19,8 +23,7 @@
 - [ ] Standalone deployment
 - [ ] Optional authenticated SUPY OS broker
 
-A milestone is complete only with reproducible evidence. No trained weights
-are included or claimed at this stage.
+A milestone is complete only with reproducible evidence. The arithmetic checkpoint is a narrow research artifact, not a general assistant; see [training/EXPERIMENTS.md](training/EXPERIMENTS.md).
 
 
 - [x] C++17 deterministic CPU sampling reference with contract tests

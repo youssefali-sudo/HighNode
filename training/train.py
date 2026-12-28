@@ -180,8 +180,8 @@ def main():
         "learning_rate": args.learning_rate,
         "weight_decay": args.weight_decay,
         "train_metrics": train_result.metrics,
-        "status": "tiny_smoke_training_only",
-        "note": "This run only verifies the training pipeline on the repository synthetic smoke sample; it is not a capable assistant or a quality claim.",
+        "status": "trained_from_random_initialization",
+        "note": "Training completion only confirms an optimization run and saved checkpoint. Capability claims require held-out evaluation on representative, independently reviewed data.",
     }
     (output / "supy_training_run.json").write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",
