@@ -14,7 +14,7 @@ def validate_record(row):
     required = {"messages", "source", "license"}
     if not required.issubset(row):
         errors.append("missing_required_fields")
-    if set(row) - required - {"language", "split", "category"}:
+    if set(row) - required - {"language", "split", "category", "task_id"}:
         errors.append("unknown_fields")
     for key in ("source", "license"):
         if key in row and (not isinstance(row[key], str) or not row[key].strip()):
@@ -25,6 +25,8 @@ def validate_record(row):
         errors.append("invalid_language")
     if "category" in row and (not isinstance(row["category"], str) or row["category"] not in CATEGORIES):
         errors.append("invalid_category")
+    if "task_id" in row and (not isinstance(row["task_id"], str) or not row["task_id"].strip()):
+        errors.append("invalid_task_id")
     messages = row.get("messages")
     if not isinstance(messages, list) or len(messages) < 2:
         errors.append("messages_must_contain_at_least_two_items")
