@@ -8,7 +8,7 @@ SUPY AI is being developed around its own model, tokenizer, training pipeline an
 
 | Platform | Build | Download / setup |
 |---|---|---|
-| Android | Debug APK · build completed | [Open Android build](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52252902879) |
+| Android | Debug APK · build completed | [Open Android build](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52253300227) |
 | Windows | Portable x64 executable · build completed | [Open Windows build](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52252908394) |
 | Docker | Self-hosted inference service | [Docker deployment guide](docs/CLOUD_DEPLOYMENT.md) · [Container build status](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52252897406) |
 
