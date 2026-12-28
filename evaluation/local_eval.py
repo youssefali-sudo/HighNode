@@ -2,13 +2,21 @@
 import json
 import re
 import time
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
 
 def normalize_answer(value):
-    value = value.casefold().strip()
-    return re.sub(r"\s+", " ", value)
+    """Normalize harmless Unicode/Arabic variants for exact-match scoring."""
+    value = unicodedata.normalize("NFKC", value).casefold()
+    digits = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+    value = value.translate(digits).replace("ـ", "")
+    value = "".join(
+        char for char in value
+        if unicodedata.category(char) != "Mn"
+    )
+    return re.sub(r"\s+", " ", value).strip()
 
 
 def load_cases(path):
