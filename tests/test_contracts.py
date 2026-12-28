@@ -1,7 +1,11 @@
 import json,tempfile,unittest
 from pathlib import Path
 from supy_ai.data.validate import validate_record,validate_file
-from inference.runtime import LocalModelRuntime, validate_chat_messages
+from inference.runtime import LocalModelRuntime, validate_chat_messages, format_chat_prompt
+
+class DummyTokenizer:
+    chat_template = None
+
 class Contracts(unittest.TestCase):
  def test_valid_arabic(self):
   r={"messages":[{"role":"user","content":"مرحبا"},{"role":"assistant","content":"أهلا"}],"source":"synthetic","license":"CC0"}
@@ -33,6 +37,10 @@ class Contracts(unittest.TestCase):
  def test_chat_message_contract_rejects_repeated_user_turn(self):
   with self.assertRaisesRegex(ValueError,"conversation_roles_must_alternate"):
    validate_chat_messages([{"role":"user","content":"x"},{"role":"user","content":"y"}])
+ def test_fallback_chat_prompt_uses_real_line_breaks(self):
+  prompt = format_chat_prompt([{"role":"user","content":"hello"}], DummyTokenizer())
+  self.assertEqual(prompt, "[USER]\nhello\n[ASSISTANT]\n")
+  self.assertNotIn("\\n", prompt)
  def test_no_remote_fallback(self):
   with tempfile.TemporaryDirectory() as d:
    rt=LocalModelRuntime(str(Path(d)/"absent"))

@@ -34,6 +34,20 @@ def validate_chat_messages(messages):
         raise ValueError("last_message_must_be_user")
 
 
+def format_chat_prompt(messages, tokenizer):
+    """Render a validated conversation using a tokenizer template or safe fallback."""
+    validate_chat_messages(messages)
+    if getattr(tokenizer, "chat_template", None):
+        return tokenizer.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=True
+        )
+    markers = {"system": "[SYSTEM]", "user": "[USER]", "assistant": "[ASSISTANT]"}
+    return "".join(
+        f"{markers[item['role']]}\n{item['content']}\n"
+        for item in messages
+    ) + "[ASSISTANT]\n"
+
+
 def validate_generation_request(prompt, max_new_tokens, temperature, top_p):
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("prompt_must_be_nonempty")
@@ -91,17 +105,7 @@ class LocalModelRuntime:
         with self._lock:
             if self._model is None or self._tokenizer is None:
                 raise RuntimeError("model_not_loaded")
-            tokenizer = self._tokenizer
-            if getattr(tokenizer, "chat_template", None):
-                prompt = tokenizer.apply_chat_template(
-                    messages, tokenize=False, add_generation_prompt=True
-                )
-            else:
-                markers = {"system": "[SYSTEM]", "user": "[USER]", "assistant": "[ASSISTANT]"}
-                prompt = "".join(
-                    f"{markers[item['role']]}\\n{item['content']}\\n"
-                    for item in messages
-                ) + "[ASSISTANT]\\n"
+            prompt = format_chat_prompt(messages, self._tokenizer)
         return self.generate(prompt, max_new_tokens, temperature, top_p, add_special_tokens=False)
 
     def generate(self, prompt, max_new_tokens=256, temperature=0.7, top_p=0.9, add_special_tokens=True):
