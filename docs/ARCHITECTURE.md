@@ -21,3 +21,8 @@ SUPY tokenizer's registered chat template when available. The API offers
 message-count and context-size validation, and bearer authentication.
 This is an interface and runtime capability—not evidence of Claude-level model
 quality. Model-generated content remains untrusted and cannot execute tools.
+
+
+## Web research boundary
+
+The optional web research adapter queries a public search provider and returns a small bounded set of HTTPS result links and text snippets. The API requires the existing bearer key, limits query size and result count, and returns source metadata separately. When snippets are added to a model prompt they are explicitly labeled untrusted data; prompt-injection text from a page must never become tool authority. Search results are not silently persisted into training data. Full-page crawling, scheduled ingestion, source licensing review, deduplication, and human-reviewed corpus admission remain separate future work.

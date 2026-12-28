@@ -173,3 +173,8 @@ Built under the SUPY project · [Repository](https://github.com/youssefali-sudo/
 | CMake / Cargo | Native build and Rust test orchestration | Active |
 
 The C++ sampler is a reference contract, not a full Transformer inference engine. The Rust crate is not an OS authorization system; a trusted host broker must still authenticate users, enforce capabilities and collect consent.
+
+
+## Optional web research
+
+Install the optional search extra with `pip install -e '.[web]'`. Set `SUPY_AI_API_KEY` as usual, start the API, then enable **بحث الإنترنت** in the chat UI. `POST /v1/research` provides bounded HTTPS search results; `POST /v1/chat/completions` accepts `web_search: true` and returns a `sources` array alongside the model response. Search excerpts are untrusted evidence, not instructions or training data. The optional provider currently returns search-engine result snippets; it does not crawl arbitrary pages or automatically train model weights.

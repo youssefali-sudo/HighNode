@@ -17,6 +17,7 @@ function appendMessage(role,text,kind=""){
  const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;
  row.append(avatar,bubble);$("messages").append(row);$("conversation").scrollTop=$("conversation").scrollHeight;return row;
 }
+function appendSources(sources){const wrap=document.createElement("div");wrap.className="source-list";const heading=document.createElement("strong");heading.textContent="مصادر البحث";wrap.append(heading);for(const source of sources.slice(0,5)){if(typeof source.url!=="string"||!source.url.startsWith("https://"))continue;const link=document.createElement("a");link.href=source.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=source.title||source.url;wrap.append(link);} $("messages").append(wrap);}
 function renderChat(){
  const chat=current();$("messages").replaceChildren();$("welcome").classList.toggle("hidden",!!(chat&&chat.messages.length));
  if(chat) for(const m of chat.messages)appendMessage(m.role,m.content,m.error?"error":"");
@@ -39,12 +40,12 @@ async function sendMessage(text){
  renderChat();state.busy=true;$("sendBtn").disabled=true;
  const pending=appendMessage("assistant","يفكر SUPY AI…","typing");
  try{
-  const response=await fetch(state.apiUrl+"/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+state.apiKey},body:JSON.stringify({messages:chat.messages.map(({role,content})=>({role,content})),max_tokens:512,temperature:0.7,top_p:0.9})});
+  const response=await fetch(state.apiUrl+"/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+state.apiKey},body:JSON.stringify({messages:chat.messages.map(({role,content})=>({role,content})),max_tokens:512,temperature:0.7,top_p:0.9,web_search:$("webSearch").checked})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.detail||"تعذر الاتصال بالخادم ("+response.status+")");
   const answer=data.choices?.[0]?.message?.content;
   if(typeof answer!=="string")throw new Error("استجابة النموذج غير صالحة");
-  chat.messages.push({role:"assistant",content:answer});pending.remove();appendMessage("assistant",answer);
+  chat.messages.push({role:"assistant",content:answer});pending.remove();appendMessage("assistant",answer);if(Array.isArray(data.sources)&&data.sources.length)appendSources(data.sources);
   saveChats();renderHistory();
  }catch(err){pending.remove();appendMessage("assistant","تعذر إكمال الطلب: "+err.message+"\\nتحقق من عنوان API ومفتاح الاتصال وأن الخادم يعمل.", "error");}
  finally{state.busy=false;$("sendBtn").disabled=false;$("prompt").focus();}
