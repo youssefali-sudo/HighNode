@@ -210,3 +210,8 @@ SUPY_AI_EXTERNAL_MODEL=<your-installed-ollama-model>
 ```
 
 Keep `SUPY_AI_API_KEY` configured separately for clients calling SUPY. A loopback Ollama URL works only when Ollama and the SUPY API run on the same machine/network namespace. A remotely hosted SUPY API cannot reach a user's `127.0.0.1`; use a private, authenticated network endpoint over HTTPS instead. Never expose Ollama's unauthenticated port directly to the public internet. This bridge does not download models or provision an Ollama server.
+
+
+## OpenAI inference bridge
+
+For an operator-managed OpenAI API deployment, configure the SUPY API server (not the browser) with `SUPY_AI_PROVIDER=openai`, `OPENAI_API_KEY`, and `OPENAI_MODEL`. Keep the key in the hosting platform's server-side secret settings. This mode is inference-only: do not add OpenAI outputs to SUPY training datasets or use them to train SUPY weights. Applications serving minors require parent/guardian consent and age-appropriate safeguards; see OpenAI's current under-18 API guidance.
