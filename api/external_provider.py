@@ -31,7 +31,7 @@ def _endpoint_config():
         return None
     if not is_local and not api_key:
         return None
-    return base_url, api_key, model, is_local
+    return base_url, api_key, model
 
 
 def external_provider_configured() -> bool:
@@ -42,7 +42,7 @@ def generate_external_chat(messages, max_tokens: int, temperature: float, top_p:
     config = _endpoint_config()
     if config is None:
         raise ExternalProviderError("external_provider_not_configured")
-    base_url, api_key, model, is_local = config
+    base_url, api_key, model = config
 
     endpoint = base_url if base_url.endswith("/chat/completions") else base_url + "/chat/completions"
     payload = json.dumps({
