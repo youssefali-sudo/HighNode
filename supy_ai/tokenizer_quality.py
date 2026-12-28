@@ -1,12 +1,59 @@
-"""Measure local tokenizer round-trip, unknown IDs and language coverage."""
+"""Measure tokenizer round-trip, unknown IDs and Unicode script coverage.
+
+Script coverage is a tokenizer compatibility diagnostic only. It does not
+claim that a model understands, writes or reasons in any listed language.
+"""
 import argparse
 import json
-import re
+import unicodedata
+from collections import defaultdict
 from pathlib import Path
 
 
-ARABIC_RE = re.compile(r"[\u0600-\u06FF]")
-LATIN_RE = re.compile(r"[A-Za-z]")
+SCRIPT_PREFIXES = (
+    ("ARABIC", "Arabic"),
+    ("LATIN", "Latin"),
+    ("CYRILLIC", "Cyrillic"),
+    ("GREEK", "Greek"),
+    ("HEBREW", "Hebrew"),
+    ("ARMENIAN", "Armenian"),
+    ("GEORGIAN", "Georgian"),
+    ("ETHIOPIC", "Ethiopic"),
+    ("DEVANAGARI", "Devanagari"),
+    ("BENGALI", "Bengali"),
+    ("GURMUKHI", "Gurmukhi"),
+    ("GUJARATI", "Gujarati"),
+    ("ORIYA", "Odia"),
+    ("TAMIL", "Tamil"),
+    ("TELUGU", "Telugu"),
+    ("KANNADA", "Kannada"),
+    ("MALAYALAM", "Malayalam"),
+    ("SINHALA", "Sinhala"),
+    ("THAI", "Thai"),
+    ("LAO", "Lao"),
+    ("MYANMAR", "Myanmar"),
+    ("KHMER", "Khmer"),
+    ("HIRAGANA", "Hiragana"),
+    ("KATAKANA", "Katakana"),
+    ("HANGUL", "Hangul"),
+    ("CJK UNIFIED IDEOGRAPH", "Han"),
+    ("CJK COMPATIBILITY IDEOGRAPH", "Han"),
+)
+
+
+def character_script(character):
+    """Return a coarse Unicode script label for a letter, else None."""
+    if not unicodedata.category(character).startswith("L"):
+        return None
+    name = unicodedata.name(character, "")
+    for prefix, script in SCRIPT_PREFIXES:
+        if name.startswith(prefix):
+            return script
+    return "Other"
+
+
+def scripts_in(text):
+    return {script for char in text if (script := character_script(char))}
 
 
 def evaluate_tokenizer(tokenizer, texts):
@@ -20,6 +67,10 @@ def evaluate_tokenizer(tokenizer, texts):
         "latin_samples": 0,
         "mixed_samples": 0,
     }
+    by_script = defaultdict(lambda: {
+        "samples": 0, "letters": 0, "unknown_tokens": 0,
+        "round_trip_exact": 0,
+    })
     unknown_id = tokenizer.unk_token_id
 
     for index, text in enumerate(texts, 1):
@@ -27,9 +78,13 @@ def evaluate_tokenizer(tokenizer, texts):
             continue
         token_ids = tokenizer.encode(text, add_special_tokens=False)
         decoded = tokenizer.decode(token_ids, skip_special_tokens=False)
-        arabic = bool(ARABIC_RE.search(text))
-        latin = bool(LATIN_RE.search(text))
-        unknown = sum(1 for token_id in token_ids if unknown_id is not None and token_id == unknown_id)
+        scripts = scripts_in(text)
+        arabic = "Arabic" in scripts
+        latin = "Latin" in scripts
+        unknown = sum(
+            1 for token_id in token_ids
+            if unknown_id is not None and token_id == unknown_id
+        )
         exact = decoded == text
         totals["characters"] += len(text)
         totals["tokens"] += len(token_ids)
@@ -38,20 +93,41 @@ def evaluate_tokenizer(tokenizer, texts):
         totals["arabic_samples"] += int(arabic)
         totals["latin_samples"] += int(latin)
         totals["mixed_samples"] += int(arabic and latin)
+
+        script_letters = {
+            script: sum(1 for char in text if character_script(char) == script)
+            for script in scripts
+        }
+        for script, letters in script_letters.items():
+            item = by_script[script]
+            item["samples"] += 1
+            item["letters"] += letters
+            item["unknown_tokens"] += unknown
+            item["round_trip_exact"] += int(exact)
+
         rows.append({
             "line": index,
             "characters": len(text),
             "tokens": len(token_ids),
             "unknown_tokens": unknown,
             "round_trip_exact": exact,
+            "scripts": sorted(scripts),
             "contains_arabic": arabic,
             "contains_latin": latin,
         })
 
     if not rows:
         raise ValueError("no_nonempty_text_samples")
+    script_report = {
+        script: {
+            **values,
+            "round_trip_exact_rate": values["round_trip_exact"] / values["samples"],
+            "unknown_tokens_per_sample": values["unknown_tokens"] / values["samples"],
+        }
+        for script, values in sorted(by_script.items())
+    }
     return {
-        "protocol": "tokenizer_roundtrip_coverage_v1",
+        "protocol": "tokenizer_unicode_script_coverage_v2",
         "samples": len(rows),
         "characters": totals["characters"],
         "tokens": totals["tokens"],
@@ -63,8 +139,14 @@ def evaluate_tokenizer(tokenizer, texts):
         "arabic_samples": totals["arabic_samples"],
         "latin_samples": totals["latin_samples"],
         "mixed_arabic_latin_samples": totals["mixed_samples"],
+        "scripts_detected": sorted(by_script),
+        "script_coverage": script_report,
         "per_sample": rows,
-        "warning": "Coverage and round-trip checks do not measure language understanding or tokenizer quality by themselves.",
+        "warning": (
+            "Unicode script coverage and round-trip checks measure tokenizer "
+            "compatibility only; they do not measure language understanding, "
+            "generation quality, factuality or reasoning."
+        ),
     }
 
 
@@ -76,7 +158,7 @@ def main():
     args = parser.parse_args()
     paths = [Path(path) for path in args.input]
     if any(not path.is_file() for path in paths):
-        parser.error("Every input must be an existing local file")
+        parser.error("Every input must be an existing file")
     try:
         from transformers import AutoTokenizer
         tokenizer = AutoTokenizer.from_pretrained(
@@ -88,8 +170,11 @@ def main():
         report = evaluate_tokenizer(tokenizer, texts)
         destination = Path(args.output)
         destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    except (OSError, ValueError, RuntimeError) as exc:
+        destination.write_text(
+            json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+    except (OSError, UnicodeError, ValueError, RuntimeError) as exc:
         parser.error(str(exc))
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0
