@@ -1,4 +1,4 @@
-"""Run transparent exact-match evaluation against a local SUPY checkpoint."""
+"""Run transparent evaluation against a local SUPY checkpoint."""
 import json
 import re
 import time
@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 def normalize_answer(value):
-    """Normalize harmless Unicode/Arabic variants for exact-match scoring."""
+    """Normalize harmless Unicode/Arabic variants before comparison."""
     value = unicodedata.normalize("NFKC", value).casefold()
     digits = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
     value = value.translate(digits).replace("ـ", "")
@@ -16,7 +16,34 @@ def normalize_answer(value):
         char for char in value
         if unicodedata.category(char) != "Mn"
     )
+    # Ignore common punctuation differences, but retain letters and numbers.
+    value = "".join(
+        char if char.isalnum() or char.isspace() else " "
+        for char in value
+    )
     return re.sub(r"\s+", " ", value).strip()
+
+
+def token_f1(prediction, reference):
+    """Lexical-overlap diagnostic; NOT a semantic correctness judgment."""
+    predicted = normalize_answer(prediction).split()
+    expected = normalize_answer(reference).split()
+    if not predicted or not expected:
+        return float(predicted == expected)
+    common = Counter(predicted) & Counter(expected)
+    overlap = sum(common.values())
+    if not overlap:
+        return 0.0
+    precision = overlap / len(predicted)
+    recall = overlap / len(expected)
+    return 2 * precision * recall / (precision + recall)
+
+
+def accepted_answer(prediction, case):
+    """Accept the reference or any explicitly curated equivalent answer."""
+    candidates = [case["reference"], *case.get("acceptable_answers", [])]
+    normalized_prediction = normalize_answer(prediction)
+    return any(normalized_prediction == normalize_answer(item) for item in candidates)
 
 
 def load_cases(path):
@@ -29,9 +56,11 @@ def load_cases(path):
                 row = json.loads(line)
             except json.JSONDecodeError as exc:
                 raise ValueError(f"line_{line_number}:invalid_json") from exc
-            if not isinstance(row, dict) or not {"prompt", "reference"}.issubset(row):
+            required = {"prompt", "reference"}
+            allowed = {"id", "category", "prompt", "reference", "acceptable_answers"}
+            if not isinstance(row, dict) or not required.issubset(row):
                 raise ValueError(f"line_{line_number}:missing_prompt_or_reference")
-            if set(row) - {"id", "category", "prompt", "reference"}:
+            if set(row) - allowed:
                 raise ValueError(f"line_{line_number}:unknown_fields")
             for key in ("prompt", "reference"):
                 if not isinstance(row[key], str) or not row[key].strip():
@@ -39,6 +68,11 @@ def load_cases(path):
             for key in ("id", "category"):
                 if key in row and (not isinstance(row[key], str) or not row[key].strip()):
                     raise ValueError(f"line_{line_number}:invalid_{key}")
+            if "acceptable_answers" in row:
+                answers = row["acceptable_answers"]
+                if (not isinstance(answers, list)
+                        or any(not isinstance(item, str) or not item.strip() for item in answers)):
+                    raise ValueError(f"line_{line_number}:invalid_acceptable_answers")
             cases.append(row)
     if not cases:
         raise ValueError("evaluation_set_is_empty")
@@ -49,9 +83,10 @@ def evaluate(runtime, cases, generation_kwargs=None):
     generation_kwargs = generation_kwargs or {}
     results = []
     category_counts = Counter()
-    category_matches = Counter()
+    category_accepted = Counter()
     total_seconds = 0.0
     output_words = 0
+    f1_total = 0.0
 
     for index, case in enumerate(cases, 1):
         started = time.perf_counter()
@@ -65,34 +100,45 @@ def evaluate(runtime, cases, generation_kwargs=None):
         elapsed = time.perf_counter() - started
         if not isinstance(prediction, str):
             raise TypeError("runtime_output_must_be_text")
-        matched = normalize_answer(prediction) == normalize_answer(case["reference"])
+
+        accepted = accepted_answer(prediction, case)
+        f1 = token_f1(prediction, case["reference"])
         category = case.get("category", "uncategorized")
         category_counts[category] += 1
-        category_matches[category] += int(matched)
+        category_accepted[category] += int(accepted)
         total_seconds += elapsed
         output_words += len(prediction.split())
+        f1_total += f1
         results.append({
             "id": case.get("id", str(index)),
             "category": category,
-            "exact_match": matched,
+            "accepted_answer": accepted,
+            "normalized_exact_match": normalize_answer(prediction) == normalize_answer(case["reference"]),
+            "reference_token_f1": round(f1, 6),
             "latency_seconds": round(elapsed, 6),
         })
 
-    exact_matches = sum(item["exact_match"] for item in results)
+    accepted_total = sum(item["accepted_answer"] for item in results)
     return {
-        "protocol": "normalized_exact_match_v1",
-        "metric_warning": "Exact match is a narrow metric; it does not measure reasoning quality or semantic equivalence.",
+        "protocol": "curated_answer_acceptance_and_token_f1_v2",
+        "metric_warning": (
+            "Accepted-answer accuracy checks the reference plus explicitly curated alternatives. "
+            "Token F1 measures lexical overlap only; neither metric can reliably judge unrestricted semantic equivalence."
+        ),
         "cases": len(results),
-        "exact_matches": exact_matches,
-        "exact_match_rate": exact_matches / len(results),
+        "accepted_answers": accepted_total,
+        "accepted_answer_rate": accepted_total / len(results),
+        "normalized_exact_matches": sum(item["normalized_exact_match"] for item in results),
+        "normalized_exact_match_rate": sum(item["normalized_exact_match"] for item in results) / len(results),
+        "mean_reference_token_f1": round(f1_total / len(results), 6),
         "total_generation_seconds": round(total_seconds, 6),
         "average_latency_seconds": round(total_seconds / len(results), 6),
         "output_words_per_second": round(output_words / total_seconds, 3) if total_seconds else None,
         "by_category": {
             key: {
                 "cases": category_counts[key],
-                "exact_matches": category_matches[key],
-                "exact_match_rate": category_matches[key] / category_counts[key],
+                "accepted_answers": category_accepted[key],
+                "accepted_answer_rate": category_accepted[key] / category_counts[key],
             }
             for key in sorted(category_counts)
         },
@@ -105,7 +151,7 @@ def main():
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", required=True)
-    parser.add_argument("--input", required=True, help="JSONL with prompt/reference and optional id/category")
+    parser.add_argument("--input", required=True, help="JSONL with prompt/reference and optional acceptable_answers/category/id")
     parser.add_argument("--output", required=True)
     parser.add_argument("--max-new-tokens", type=int, default=128)
     args = parser.parse_args()
