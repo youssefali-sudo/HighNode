@@ -8,15 +8,24 @@ from training.assistant_mask import (
 
 
 class AssistantMaskTests(unittest.TestCase):
-    def test_chat_text_tracks_only_assistant_content(self):
+    def test_chat_text_matches_template_order_and_eos_per_assistant_turn(self):
         example = build_chat_example([
+            {"role": "system", "content": "rules"},
             {"role": "user", "content": "hello"},
             {"role": "assistant", "content": "hi"},
+            {"role": "user", "content": "again"},
+            {"role": "assistant", "content": "there"},
         ], eos_token="<eos>")
-        self.assertEqual(example["text"], "[USER]\nhello\n[ASSISTANT]\nhi\n<eos>")
+        self.assertEqual(
+            example["text"],
+            "[SYSTEM]\\nrules\\n[USER]\\nhello\\n[ASSISTANT]\\nhi<eos>\\n"
+            "[USER]\\nagain\\n[ASSISTANT]\\nthere<eos>\\n",
+        )
         self.assertEqual(len(example["assistant_spans"]), 2)
+        for start, end in example["assistant_spans"]:
+            self.assertEqual(example["text"][end - len("<eos>"):end], "<eos>")
 
-    def test_labels_mask_user_and_role_tokens(self):
+    def test_labels_mask_user_and_role_tokens_but_include_assistant_eos(self):
         example = build_chat_example([
             {"role": "user", "content": "ask"},
             {"role": "assistant", "content": "answer"},
@@ -31,6 +40,7 @@ class AssistantMaskTests(unittest.TestCase):
             [i for i, label in enumerate(labels) if label != -100],
             sorted(assistant_positions),
         )
+        self.assertEqual(text[example["assistant_spans"][0][1] - 1], "!")
 
     def test_rejects_no_assistant_tokens(self):
         with self.assertRaises(ValueError):
