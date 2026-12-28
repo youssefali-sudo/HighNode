@@ -27,7 +27,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install --no-deps -e .
       - name: Run generator regression tests
-        run: python -m unittest tests/test_synthetic_multidomain.py -v
+        run: python -m unittest discover -s tests -p 'test_synthetic_multidomain.py' -v
       - name: Generate bilingual multi-domain dataset
         run: python scripts/generate_synthetic_multidomain.py --output-dir artifacts/multidomain --seed 42
       - name: Validate all splits
@@ -39,21 +39,18 @@ jobs:
         run: |
           python - <<'PY'
           import json
-          from collections import Counter
           from pathlib import Path
           root = Path("artifacts/multidomain")
           manifest = json.loads((root / "generation_manifest.json").read_text())
-          assert manifest["records_by_split"]["train"] > 0
-          assert manifest["records_by_split"]["validation"] > 0
-          assert manifest["records_by_split"]["test"] > 0
+          assert all(manifest["records_by_split"][key] > 0 for key in ("train", "validation", "test"))
           for split in ("train", "validation", "test"):
               rows = [json.loads(line) for line in (root / f"{split}.jsonl").read_text().splitlines()]
               assert {row["language"] for row in rows} == {"ar", "en"}
               assert {row["category"] for row in rows} == set(manifest["categories"])
               assert all(row["split"] == split for row in rows)
           evaluation = [json.loads(line) for line in (root / "evaluation.jsonl").read_text().splitlines()]
-          assert len(evaluation) == manifest["evaluation_cases"]
-          assert len(evaluation) > 0
+          assert len(evaluation) == manifest["evaluation_cases"] > 0
+          assert {row["category"].split("_", 1)[1] for row in evaluation} == set(manifest["categories"])
           print(json.dumps(manifest, ensure_ascii=False, indent=2))
           PY
       - name: Upload dataset and manifest

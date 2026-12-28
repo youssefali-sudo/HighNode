@@ -19,7 +19,6 @@ def split_for(key, seed):
 
 def task_groups():
     groups = []
-    # Arithmetic: three operations with bounded integer operands.
     for a in range(20):
         for b in range(20):
             groups.append((f"arith-add-{a}-{b}", "arithmetic", f"Calculate {a} + {b}.", f"احسب {a} + {b}.", str(a + b)))
@@ -29,7 +28,6 @@ def task_groups():
         for b in range(10):
             groups.append((f"arith-mul-{a}-{b}", "arithmetic", f"Calculate {a} * {b}.", f"احسب {a} × {b}.", str(a * b)))
 
-    # Boolean logic: all truth-table combinations for four operators.
     for a in (False, True):
         for b in (False, True):
             for op, symbol, fn in (
@@ -38,12 +36,11 @@ def task_groups():
                 ("xor", "xor", lambda x, y: x != y),
                 ("equal", "==", lambda x, y: x == y),
             ):
-                answer = str(fn(a, b))
                 groups.append((
                     f"logic-{op}-{int(a)}-{int(b)}", "boolean_logic",
                     f"What is {a} {symbol} {b}? Answer True or False.",
                     f"ما نتيجة {a} {symbol} {b}؟ أجب True أو False.",
-                    answer,
+                    str(fn(a, b)),
                 ))
     for value in (False, True):
         groups.append((
@@ -53,7 +50,6 @@ def task_groups():
             str(not value),
         ))
 
-    # String operations on a fixed, documented vocabulary.
     words = [
         "alpha", "bravo", "cairo", "delta", "echo", "fable", "gamma", "hotel",
         "india", "joker", "kilo", "lemon", "mango", "noble", "omega", "piano",
@@ -67,8 +63,6 @@ def task_groups():
             (f"string-length-{word}", "string_transform", f"How many characters are in {word}?", f"كم عدد أحرف الكلمة {word}؟", str(len(word))),
         ])
 
-    # Small Python expressions; expected outputs are computed from integer rules,
-    # never by executing generated source code.
     for a in range(10):
         for b in range(10):
             groups.extend([
@@ -111,7 +105,7 @@ def main():
     counts = {}
     for name, rows in splits.items():
         (root / f"{name}.jsonl").write_text(
-            "".join(json.dumps(row, ensure_ascii=False) + "\\n" for row in rows),
+            "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows),
             encoding="utf-8",
         )
         counts[name] = len(rows)
@@ -119,7 +113,7 @@ def main():
     tokenizer_text = []
     for row in splits["train"]:
         tokenizer_text.extend(message["content"] for message in row["messages"])
-    (root / "tokenizer-corpus.txt").write_text("\\n".join(tokenizer_text) + "\\n", encoding="utf-8")
+    (root / "tokenizer-corpus.txt").write_text("\n".join(tokenizer_text) + "\n", encoding="utf-8")
 
     evaluation = []
     for index, row in enumerate(splits["test"], 1):
@@ -130,7 +124,7 @@ def main():
             "reference": row["messages"][1]["content"],
         })
     (root / "evaluation.jsonl").write_text(
-        "".join(json.dumps(row, ensure_ascii=False) + "\\n" for row in evaluation),
+        "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in evaluation),
         encoding="utf-8",
     )
     report = {
@@ -146,7 +140,7 @@ def main():
         "warning": "Small synthetic exact-answer tasks only. Not natural-language pretraining, factual knowledge, broad reasoning, or a general assistant.",
     }
     (root / "generation_manifest.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     print(json.dumps(report, ensure_ascii=False, indent=2))
 

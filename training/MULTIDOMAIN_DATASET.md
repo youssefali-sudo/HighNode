@@ -1,15 +1,10 @@
 # SUPY AI multi-domain synthetic dataset
 
-The generator in `scripts/generate_synthetic_multidomain.py` creates reproducible CC0-1.0 bilingual examples for four narrow task families:
-
-- arithmetic (addition and non-negative subtraction)
-- Boolean truth tables (AND, OR, XOR, equality and NOT)
-- string transformations (reverse, uppercase and character count)
-- small Python expression output (addition and multiplication)
+The generator in `scripts/generate_synthetic_multidomain.py` creates reproducible CC0-1.0 bilingual examples for four narrow task families: arithmetic, Boolean truth tables, string transformations, and small Python expression output.
 
 All expected answers are calculated by explicit rules in the generator. Generated Python snippets are never executed. Arabic and English variants of each task group are assigned to the same split using a stable hash. The tokenizer corpus is built from the training split only; evaluation cases come only from the held-out test split.
 
-This dataset is intended to test pipeline breadth and category reporting, not to claim general language competence, factual knowledge, programming skill, or broad reasoning. Exact-match scores are narrow and should be accompanied by manual error review before any quality claim.
+This dataset tests pipeline breadth and category reporting. It does not establish general language competence, factual knowledge, programming skill, or broad reasoning. Exact-match scores are narrow and should be accompanied by manual error review before any quality claim.
 
 Run:
 
