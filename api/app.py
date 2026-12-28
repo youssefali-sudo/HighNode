@@ -3,11 +3,27 @@ import os
 import secrets
 
 from fastapi import FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from inference.runtime import LocalModelRuntime, validate_chat_messages
 
-app = FastAPI(title="SUPY AI Local API", version="0.1.0")
+app = FastAPI(title="SUPY AI Local API", version="0.2.0")
+cors_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "SUPY_AI_CORS_ORIGINS",
+        "http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:5173,http://localhost:5173",
+    ).split(",")
+    if origin.strip()
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 runtime = LocalModelRuntime(
     os.getenv("SUPY_AI_CHECKPOINT", "./artifacts/supy-checkpoint"),
     os.getenv("SUPY_AI_DEVICE", "auto"),

@@ -14,3 +14,7 @@
 ## ملاحظات الحالة
 
 هذه واجهة قابلة للاستخدام مع checkpoint محلي متوافق، وليست دليلًا على جودة النموذج. النموذج البحثي الحالي ضيق المجال وضعيف الأداء مقارنةً بـ Claude؛ لا تعرضه كبديل مكافئ.
+
+## Browser connection / CORS
+
+The API allows local development origins on ports 5500 and 5173 by default. For a hosted UI, set `SUPY_AI_CORS_ORIGINS` to a comma-separated list of exact trusted origins before starting the API. Do not use a wildcard for a public deployment. The browser client sends the bearer key only to the configured API.
