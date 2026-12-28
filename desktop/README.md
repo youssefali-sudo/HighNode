@@ -1,6 +1,6 @@
 # SUPY AI Windows Desktop
 
-Native Windows desktop client for the first-party SUPY AI API. No external model-provider fallback.
+Native Windows desktop client for the first-party SUPY AI API. No browser UI and no external model-provider fallback.
 
 ## Run
 Install Python 3.11+, then run:
