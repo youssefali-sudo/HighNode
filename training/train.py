@@ -51,6 +51,9 @@ def main():
     parser.add_argument("--warmup-ratio", type=float, default=0.03)
     parser.add_argument("--lr-scheduler-type", choices=("linear", "cosine", "cosine_with_restarts"), default="cosine")
     parser.add_argument("--max-grad-norm", type=float, default=1.0)
+    parser.add_argument("--bf16", action="store_true", help="Use CUDA bfloat16 mixed precision")
+    parser.add_argument("--fp16", action="store_true", help="Use CUDA float16 mixed precision")
+    parser.add_argument("--gradient-checkpointing", action="store_true", help="Trade compute for lower activation memory")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--assistant-only-loss", action="store_true", help="Train loss only on assistant response tokens")
     args = parser.parse_args()
@@ -63,7 +66,8 @@ def main():
     if (args.epochs <= 0 or args.batch_size < 1 or
             args.gradient_accumulation_steps < 1 or args.max_length < 8 or
             args.learning_rate <= 0 or args.weight_decay < 0 or
-            not 0 <= args.warmup_ratio < 1 or args.max_grad_norm <= 0):
+            not 0 <= args.warmup_ratio < 1 or args.max_grad_norm <= 0 or
+            (args.bf16 and args.fp16)):
         parser.error("Invalid training parameters")
 
     try:
@@ -86,6 +90,12 @@ def main():
         )
     except ImportError:
         parser.error("Install training extras")
+
+    if args.bf16 or args.fp16:
+        if not torch.cuda.is_available():
+            parser.error("Mixed precision flags require a CUDA GPU")
+        if args.bf16 and not torch.cuda.is_bf16_supported():
+            parser.error("This CUDA GPU does not support bfloat16")
 
     set_seed(args.seed)
     tokenizer = AutoTokenizer.from_pretrained(args.tokenizer, local_files_only=True)
@@ -153,6 +163,9 @@ def main():
         "warmup_ratio": args.warmup_ratio,
         "lr_scheduler_type": args.lr_scheduler_type,
         "max_grad_norm": args.max_grad_norm,
+        "bf16": args.bf16,
+        "fp16": args.fp16,
+        "gradient_checkpointing": args.gradient_checkpointing,
         "seed": args.seed,
         "data_seed": args.seed,
         "save_strategy": "epoch",
@@ -163,6 +176,8 @@ def main():
     }
     training_options[strategy_key] = "epoch" if eval_dataset is not None else "no"
     training_args = TrainingArguments(**training_options)
+    if args.gradient_checkpointing:
+        model.config.use_cache = False
     if args.assistant_only_loss:
         from transformers import DataCollatorForSeq2Seq
         collator = DataCollatorForSeq2Seq(
@@ -209,6 +224,9 @@ def main():
         "max_length": args.max_length,
         "learning_rate": args.learning_rate,
         "weight_decay": args.weight_decay,
+        "bf16": args.bf16,
+        "fp16": args.fp16,
+        "gradient_checkpointing": args.gradient_checkpointing,
         "assistant_only_loss": args.assistant_only_loss,
         "assistant_target_coverage": target_coverage,
         "train_metrics": train_result.metrics,

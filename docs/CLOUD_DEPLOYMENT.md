@@ -68,7 +68,7 @@ The supported training entry point is training/train.py. It loads local model/to
 - Run a tiny smoke experiment first, then profile an intermediate model on the target GPU.
 - Preserve checkpoints, tokenizer files, dataset manifests, hardware/software inventory, logs and evaluation reports on persistent storage.
 
-The existing trainer does not yet implement mixed-precision policy controls, gradient checkpointing, FSDP/DeepSpeed, tensor parallelism, optimizer-state sharding, preemption-safe distributed resume, or a multi-node launcher. Those are mandatory engineering gates before attempting the 10B target. A single GPU VM does not make the 10B plan trainable by itself.
+The trainer now exposes CUDA BF16/FP16 and gradient-checkpointing switches for single-process experiments. Example flags are --bf16 --gradient-checkpointing on a supported GPU, or --fp16 --gradient-checkpointing on compatible hardware. Mixed precision is rejected on CPU, and BF16 is rejected if the GPU does not support it. The trainer still does not implement FSDP/DeepSpeed, tensor parallelism, optimizer-state sharding, preemption-safe distributed resume, or a multi-node launcher. Those remain mandatory engineering gates before attempting the 10B target. A single GPU VM does not make the 10B plan trainable by itself.
 
 ## Operational safety
 
