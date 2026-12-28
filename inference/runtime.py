@@ -125,7 +125,13 @@ class LocalModelRuntime:
             if isinstance(context_limit, int) and context_limit > 0 and input_length + max_new_tokens > context_limit:
                 raise ValueError("context_window_exceeded")
             device = next(self._model.parameters()).device
-            inputs = {key: value.to(device) for key, value in inputs.items()}
+            # Some decoder-only architectures do not accept token_type_ids.
+            # Keep only model inputs required for causal language generation.
+            inputs = {
+                key: value.to(device)
+                for key, value in inputs.items()
+                if key in {"input_ids", "attention_mask"}
+            }
             generation_args = {**inputs, "max_new_tokens": max_new_tokens, "do_sample": temperature > 0}
             if temperature > 0:
                 generation_args["temperature"] = temperature
