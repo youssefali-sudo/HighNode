@@ -39,7 +39,7 @@ SUPY AI is a standalone project. Integration with SUPY OS is optional and isolat
 | Training | Reproducible CPU workflows; 3.08M-parameter multi-domain synthetic experiment completed |
 | Inference | Local-checkpoint-only runtime; no automatic model downloads |
 | Evaluation | Local harness with exact-match, category and latency reports |
-| API | Optional authenticated FastAPI service; explicit local-checkpoint or OpenAI-compatible external-provider mode; not hosted by default |
+| API | Authenticated FastAPI service for native local checkpoints only; not hosted by default |
 | UI | Static browser client; self-hosted testing interface, not a managed public service |
 | Quantization / GGUF / ONNX | Planned; conversion and parity validation not implemented |
 | SUPY OS bridge | Optional contract only; no privileged OS actions |
@@ -124,7 +124,7 @@ python scripts/evaluate_tokenizer.py --tokenizer artifacts/tokenizer --input cor
 python scripts/evaluate_local.py --checkpoint artifacts/supy-checkpoint --input evaluation/my-cases.jsonl --output reports/model.json
 ```
 
-The SUPY-owned model runtime accepts local checkpoint paths only and never fetches model weights from a third-party hub. Separately, the optional API can be explicitly configured to route chat requests to an operator-supplied OpenAI-compatible endpoint while SUPY weights continue training; this is a temporary serving bridge, not SUPY-owned inference. See [getting started](docs/GETTING_STARTED.md) and [cloud deployment](docs/CLOUD_DEPLOYMENT.md).
+The SUPY-owned model runtime accepts local checkpoint paths only and never fetches model weights from a third-party hub. The API serves only SUPY-owned local checkpoints; no external model-provider fallback is included. See [getting started](docs/GETTING_STARTED.md) and [cloud deployment](docs/CLOUD_DEPLOYMENT.md).
 
 ## Cyber-Core identity
 
@@ -212,6 +212,3 @@ SUPY_AI_EXTERNAL_MODEL=<your-installed-ollama-model>
 Keep `SUPY_AI_API_KEY` configured separately for clients calling SUPY. A loopback Ollama URL works only when Ollama and the SUPY API run on the same machine/network namespace. A remotely hosted SUPY API cannot reach a user's `127.0.0.1`; use a private, authenticated network endpoint over HTTPS instead. Never expose Ollama's unauthenticated port directly to the public internet. This bridge does not download models or provision an Ollama server.
 
 
-## OpenAI inference bridge
-
-For an operator-managed OpenAI API deployment, configure the SUPY API server (not the browser) with `SUPY_AI_PROVIDER=openai`, `OPENAI_API_KEY`, and `OPENAI_MODEL`. Keep the key in the hosting platform's server-side secret settings. This mode is inference-only: do not add OpenAI outputs to SUPY training datasets or use them to train SUPY weights. Applications serving minors require parent/guardian consent and age-appropriate safeguards; see OpenAI's current under-18 API guidance.
