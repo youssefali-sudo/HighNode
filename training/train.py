@@ -66,16 +66,13 @@ def main():
             parser.error(f"Local path missing: {getattr(args, name)}")
     if args.validation_file and not Path(args.validation_file).is_file():
         parser.error(f"Validation file missing: {args.validation_file}")
-    fsdp_config = None
-    if args.fsdp_config:
-        if not args.fsdp:
-            parser.error("--fsdp-config requires --fsdp")
-        try:
-            fsdp_config = json.loads(Path(args.fsdp_config).read_text(encoding="utf-8"))
-            if not isinstance(fsdp_config, dict):
-                raise ValueError("FSDP config must be a JSON object")
-        except (OSError, json.JSONDecodeError, ValueError) as exc:
-            parser.error(f"Invalid FSDP config: {exc}")
+    from training.distributed import load_fsdp_config, resolve_resume_checkpoint
+    try:
+        if args.fsdp_config and not args.fsdp:
+            raise ValueError("--fsdp-config requires --fsdp")
+        fsdp_config = load_fsdp_config(args.fsdp_config)
+    except (OSError, ValueError) as exc:
+        parser.error(f"Invalid FSDP config: {exc}")
     if args.fsdp and int(__import__("os").environ.get("WORLD_SIZE", "1")) < 2:
         parser.error("FSDP requires a multi-process torchrun launch; use scripts/launch_distributed_training.sh")
     if (args.epochs <= 0 or args.batch_size < 1 or
@@ -215,17 +212,10 @@ def main():
         eval_dataset=eval_dataset,
         data_collator=collator,
     )
-    resume_checkpoint = None
-    if args.resume_from_checkpoint:
-        if args.resume_from_checkpoint == "latest":
-            from transformers.trainer_utils import get_last_checkpoint
-            resume_checkpoint = get_last_checkpoint(args.output)
-            if resume_checkpoint is None:
-                parser.error("No checkpoint found in output directory to resume")
-        else:
-            resume_checkpoint = str(Path(args.resume_from_checkpoint).expanduser().resolve())
-            if not Path(resume_checkpoint).is_dir():
-                parser.error(f"Resume checkpoint directory missing: {resume_checkpoint}")
+    try:
+        resume_checkpoint = resolve_resume_checkpoint(args.resume_from_checkpoint, args.output)
+    except ValueError as exc:
+        parser.error(str(exc))
     train_result = trainer.train(resume_from_checkpoint=resume_checkpoint)
     final_eval_metrics = trainer.evaluate() if eval_dataset is not None else {}
     trainer.model.config.use_cache = True

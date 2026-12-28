@@ -96,7 +96,7 @@ The trainer now accepts a multi-process `torchrun` launch and Hugging Face Train
 2. Put the starting model, tokenizer, validated JSONL data, and output directory on local or shared persistent storage visible to every rank.
 3. Set `SUPY_MODEL_PATH`, `SUPY_TOKENIZER_PATH`, `SUPY_TRAIN_FILE`, and `SUPY_OUTPUT_DIR`.
 4. Adjust `NPROC_PER_NODE` to the number of visible GPUs.
-5. Run `bash scripts/launch_distributed_training.sh`. The launcher enables BF16, gradient checkpointing, FSDP full sharding, and resumes from the latest Trainer checkpoint. Override defaults by editing the launcher or supplying extra supported Trainer options.
+5. Run `bash scripts/launch_distributed_training.sh`. The launcher enables BF16 by default (or FP16 with `SUPY_PRECISION=fp16`), gradient checkpointing, and FSDP full sharding. For a fresh run it starts without resume; set `SUPY_RESUME=1` after a checkpoint exists to resume from the latest Trainer checkpoint. Override GPU count with `NPROC_PER_NODE`.
 
 The training script now records world size, FSDP configuration, and resume source in its run manifest. Trainer checkpoints retain optimizer/scheduler state for resumable runs. Only rank zero writes the final tokenizer and manifest.
 
