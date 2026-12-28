@@ -2,6 +2,7 @@
 
 Remote inference is opt-in via SUPY_AI_PROVIDER=external. Credentials are read
 only from environment variables and are never returned by health endpoints.
+Loopback endpoints (for example a local Ollama server) may omit an API key.
 """
 import json
 import os
@@ -14,23 +15,34 @@ class ExternalProviderError(RuntimeError):
     """Safe, user-facing external provider failure."""
 
 
-def external_provider_configured() -> bool:
-    return all(
-        os.getenv(name, "").strip()
-        for name in ("SUPY_AI_EXTERNAL_BASE_URL", "SUPY_AI_EXTERNAL_API_KEY", "SUPY_AI_EXTERNAL_MODEL")
-    )
-
-
-def generate_external_chat(messages, max_tokens: int, temperature: float, top_p: float) -> str:
+def _endpoint_config():
     base_url = os.getenv("SUPY_AI_EXTERNAL_BASE_URL", "").strip().rstrip("/")
     api_key = os.getenv("SUPY_AI_EXTERNAL_API_KEY", "").strip()
     model = os.getenv("SUPY_AI_EXTERNAL_MODEL", "").strip()
-    if not (base_url and api_key and model):
-        raise ExternalProviderError("external_provider_not_configured")
+    if not (base_url and model):
+        return None
 
     parsed = urlparse(base_url)
-    if parsed.scheme != "https" and parsed.hostname not in {"localhost", "127.0.0.1", "::1"}:
-        raise ExternalProviderError("external_provider_requires_https")
+    local_hosts = {"localhost", "127.0.0.1", "::1"}
+    is_local = parsed.hostname in local_hosts
+    if parsed.scheme != "https" and not (parsed.scheme == "http" and is_local):
+        return None
+    if parsed.username or parsed.password or parsed.query or parsed.fragment:
+        return None
+    if not is_local and not api_key:
+        return None
+    return base_url, api_key, model, is_local
+
+
+def external_provider_configured() -> bool:
+    return _endpoint_config() is not None
+
+
+def generate_external_chat(messages, max_tokens: int, temperature: float, top_p: float) -> str:
+    config = _endpoint_config()
+    if config is None:
+        raise ExternalProviderError("external_provider_not_configured")
+    base_url, api_key, model, is_local = config
 
     endpoint = base_url if base_url.endswith("/chat/completions") else base_url + "/chat/completions"
     payload = json.dumps({
@@ -41,21 +53,17 @@ def generate_external_chat(messages, max_tokens: int, temperature: float, top_p:
         "top_p": top_p,
         "stream": False,
     }).encode("utf-8")
-    request = Request(
-        endpoint,
-        data=payload,
-        headers={
-            "Authorization": "Bearer " + api_key,
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        },
-        method="POST",
-    )
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }
+    if api_key:
+        headers["Authorization"] = "Bearer " + api_key
+    request = Request(endpoint, data=payload, headers=headers, method="POST")
     try:
         with urlopen(request, timeout=45) as response:
             data = json.loads(response.read(2_000_000).decode("utf-8"))
     except HTTPError as exc:
-        # Do not expose provider response bodies; they may contain sensitive data.
         raise ExternalProviderError("external_provider_http_error") from exc
     except (URLError, TimeoutError, OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ExternalProviderError("external_provider_unavailable") from exc
