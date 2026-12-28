@@ -34,6 +34,13 @@ class SyntheticMultiDomainTests(unittest.TestCase):
             for category in expected_categories:
                 self.assertEqual(counts[(category, "ar")], counts[(category, "en")])
 
+    def test_expanded_arithmetic_operations_are_present(self):
+        keys = {row[0] for row in task_groups()}
+        self.assertIn("arith-mod-7-3", keys)
+        self.assertIn("arith-div-12-3", keys)
+        self.assertIn("arith-power-2-4", keys)
+        self.assertIn("code-sub-8-3", keys)
+
     def test_bilingual_variants_are_kept_in_the_same_split(self):
         splits = build_splits(42)
         for key, category, en, ar, answer in task_groups():

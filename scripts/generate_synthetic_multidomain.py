@@ -28,6 +28,18 @@ def task_groups():
         for b in range(10):
             groups.append((f"arith-mul-{a}-{b}", "arithmetic", f"Calculate {a} * {b}.", f"احسب {a} × {b}.", str(a * b)))
 
+    # Expanded exact arithmetic coverage.
+    for a in range(1, 41):
+        for b in range(1, 21):
+            if a % b == 0:
+                groups.append((f"arith-div-{a}-{b}", "arithmetic", f"Calculate {a} / {b} as an integer.", f"احسب {a} / {b} كعدد صحيح.", str(a // b)))
+            groups.append((f"arith-mod-{a}-{b}", "arithmetic", f"What is the remainder when {a} is divided by {b}?", f"ما باقي قسمة {a} على {b}؟", str(a % b)))
+            if a <= 20:
+                groups.append((f"arith-compare-{a}-{b}", "arithmetic", f"Is {a} greater than {b}? Answer True or False.", f"هل {a} أكبر من {b}؟ أجب True أو False.", str(a > b)))
+    for a in range(10):
+        for b in range(5):
+            groups.append((f"arith-power-{a}-{b}", "arithmetic", f"Calculate {a} to the power of {b}.", f"احسب {a} أس {b}.", str(a ** b)))
+
     for a in (False, True):
         for b in (False, True):
             for op, symbol, fn in (
@@ -68,6 +80,8 @@ def task_groups():
             groups.extend([
                 (f"code-add-{a}-{b}", "python_output", f"What does print({a} + {b}) output?", f"ما ناتج تنفيذ print({a} + {b})؟", str(a + b)),
                 (f"code-mul-{a}-{b}", "python_output", f"What does print({a} * {b}) output?", f"ما ناتج تنفيذ print({a} * {b})؟", str(a * b)),
+                (f"code-sub-{a}-{b}", "python_output", f"What does print({a} - {b}) output?", f"ما ناتج تنفيذ print({a} - {b})؟", str(a - b)),
+                (f"code-mod-{a}-{b}", "python_output", f"What does print({a} % ({b} + 1)) output?", f"ما ناتج تنفيذ print({a} % ({b} + 1))؟", str(a % (b + 1))),
             ])
     return groups
 

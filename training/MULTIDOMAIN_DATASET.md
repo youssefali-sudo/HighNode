@@ -1,6 +1,6 @@
 # SUPY AI multi-domain synthetic dataset
 
-The generator in `scripts/generate_synthetic_multidomain.py` creates reproducible CC0-1.0 bilingual examples for four narrow task families: arithmetic, Boolean truth tables, string transformations, and small Python expression output.
+The generator in `scripts/generate_synthetic_multidomain.py` creates reproducible CC0-1.0 bilingual examples for four bounded task families: expanded integer arithmetic (including exact division, modulo, comparisons, and small powers), Boolean truth tables, string transformations, and small Python expression output.
 
 All expected answers are calculated by explicit rules in the generator. Generated Python snippets are never executed. Arabic and English variants of each task group are assigned to the same split using a stable hash. The tokenizer corpus is built from the training split only; evaluation cases come only from the held-out test split.
 
@@ -24,4 +24,4 @@ The workflow publishes a temporary checkpoint artifact and per-category metrics.
 
 ## First multi-domain baseline (2026-12-28)
 
-The five-epoch CPU run trained a 3,082,496-parameter model from random initialization on 1,636 synthetic bilingual training records, with 202 validation records. On 210 held-out cases it achieved 26 exact matches (12.38%). Category-level scores are in the run artifact; Boolean logic has only three test cases per language, so that slice is especially noisy. This establishes a reproducible training/evaluation pipeline, not assistant quality. The next experiment should improve task coverage and dataset diversity, inspect actual prediction errors, and compare controlled training settings without tuning on the held-out test set.
+The five-epoch CPU run trained a 3,082,496-parameter model from random initialization on 1,636 synthetic bilingual training records, with 202 validation records. On 210 held-out cases it achieved 26 exact matches (12.38%). Category-level scores are in the run artifact; Boolean logic has only three test cases per language, so that slice is especially noisy. This establishes a reproducible training/evaluation pipeline, not assistant quality. The next experiment expands arithmetic and Python-output coverage with additional exact rule-generated cases. It remains synthetic and templated; the held-out test set must not be used to tune hyperparameters.

@@ -4,10 +4,7 @@ import socket
 from html.parser import HTMLParser
 from urllib.parse import urlparse
 
-import httpx
-
 MAX_BYTES = 1_000_000
-TIMEOUT = httpx.Timeout(6.0, connect=3.0)
 BLOCKED_TAGS = {"script", "style", "noscript", "svg", "iframe", "form", "nav", "footer", "header"}
 
 
@@ -78,11 +75,18 @@ class TextExtractor(HTMLParser):
         return title, text[:6000]
 
 
-def fetch_page(url, client_factory=httpx.Client):
+def fetch_page(url, client_factory=None):
+    try:
+        import httpx
+    except ImportError as exc:
+        raise RuntimeError("Install SUPY AI web extras: pip install -e .[web]") from exc
+    if client_factory is None:
+        client_factory = httpx.Client
+    timeout = httpx.Timeout(6.0, connect=3.0)
     parsed = validate_public_https_url(url)
     headers = {"User-Agent": "SUPY-AI-Research/0.1", "Accept": "text/html,application/xhtml+xml"}
     try:
-        with client_factory(timeout=TIMEOUT, follow_redirects=False, trust_env=False, headers=headers) as client:
+        with client_factory(timeout=timeout, follow_redirects=False, trust_env=False, headers=headers) as client:
             with client.stream("GET", url) as response:
                 if response.status_code != 200:
                     return None

@@ -181,3 +181,8 @@ Install the optional search extra with `pip install -e '.[api,web]'`. Set `SUPY_
 
 
 Page enrichment attempts to extract readable text from up to three search-result pages. It accepts HTTPS HTML/XHTML only, disables redirects, checks DNS answers for public addresses, caps responses at 1 MB, and uses short timeouts. Extraction is best-effort and does not execute JavaScript. Extracted text is untrusted evidence, not training data or instructions.
+
+
+### Expanded synthetic training data
+
+The generator covers bilingual exact-answer arithmetic (addition, subtraction, multiplication, integer division, modulo, comparisons, and small powers), Boolean logic, string transforms, and Python print-expression outputs. These CC0 synthetic tasks are pipeline/debugging material only; they are not a substitute for licensed natural-language pretraining data. The 1.8B configuration remains an untrained target specification.
