@@ -96,6 +96,7 @@ def build_splits(seed=42):
                     {"role": "user", "content": prompt},
                     {"role": "assistant", "content": answer},
                 ],
+                "task_id": key,
                 "source": "SUPY deterministic multi-domain generator v1",
                 "license": "CC0-1.0",
                 "language": language,
