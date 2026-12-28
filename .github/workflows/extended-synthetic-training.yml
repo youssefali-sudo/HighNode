@@ -1,0 +1,107 @@
+name: SUPY AI Extended Synthetic Training
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/generate_synthetic_arithmetic.py"
+      - "configs/model/supy-arithmetic-3m.json"
+      - ".github/workflows/extended-synthetic-training.yml"
+      - "training/train.py"
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install CPU training stack
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "torch>=2.2" "transformers>=4.45" "tokenizers>=0.20" "safetensors>=0.4" "datasets>=3.0" "accelerate>=0.34"
+          python -m pip install --no-deps -e .
+      - name: Generate reproducible bilingual synthetic arithmetic dataset
+        run: python scripts/generate_synthetic_arithmetic.py --output-dir artifacts/dataset --seed 42
+      - name: Validate data and split isolation
+        run: |
+          python scripts/validate_dataset.py --input artifacts/dataset/train.jsonl
+          python scripts/validate_dataset.py --input artifacts/dataset/validation.jsonl
+          python scripts/validate_dataset.py --input artifacts/dataset/test.jsonl
+          python -m training.readiness             --model-config configs/model/supy-arithmetic-3m.json             --train-file artifacts/dataset/train.jsonl             --validation-file artifacts/dataset/validation.jsonl             --min-parameters 1             --max-parameters 10000000             --output artifacts/dataset/readiness.json
+      - name: Train tokenizer only on training split
+        run: |
+          python tokenizer/train_tokenizer.py             --input artifacts/dataset/tokenizer-corpus.txt             --output artifacts/tokenizer             --vocab-size 263             --min-frequency 1
+      - name: Verify vocabulary and initialize model
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from transformers import AutoTokenizer
+          tok = AutoTokenizer.from_pretrained("artifacts/tokenizer", local_files_only=True)
+          cfg = json.loads(Path("configs/model/supy-arithmetic-3m.json").read_text())
+          cfg["vocab_size"] = len(tok)
+          Path("artifacts/model-config.json").write_text(json.dumps(cfg, indent=2))
+          print("Tokenizer vocabulary:", len(tok))
+          PY
+          python model/build_model.py --config artifacts/model-config.json --output artifacts/model-init --seed 42
+      - name: Train from scratch on CPU
+        run: |
+          python training/train.py             --model artifacts/model-init             --tokenizer artifacts/tokenizer             --train-file artifacts/dataset/train.jsonl             --validation-file artifacts/dataset/validation.jsonl             --output artifacts/supy-arithmetic-checkpoint             --epochs 8             --batch-size 16             --gradient-accumulation-steps 1             --max-length 64             --learning-rate 0.0003             --weight-decay 0.01             --seed 42
+      - name: Evaluate held-out test split
+        run: |
+          python scripts/evaluate_local.py             --checkpoint artifacts/supy-arithmetic-checkpoint             --input artifacts/dataset/evaluation.jsonl             --output artifacts/evaluation-report.json             --max-new-tokens 8
+      - name: Verify finite checkpoint and reports
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from safetensors.torch import load_file
+          root = Path("artifacts/supy-arithmetic-checkpoint")
+          training = json.loads((root / "supy_training_run.json").read_text())
+          evaluation = json.loads(Path("artifacts/evaluation-report.json").read_text())
+          generation = json.loads(Path("artifacts/dataset/generation_manifest.json").read_text())
+          assert training["train_records"] > 500
+          assert training["validation_records"] > 50
+          assert training["epochs"] == 8
+          assert training["train_metrics"].get("train_loss") is not None
+          assert evaluation["cases"] == generation["evaluation_cases"]
+          weights = list(root.glob("*.safetensors"))
+          assert weights, "Missing trained safetensors checkpoint"
+          tensors = load_file(str(weights[0]))
+          assert tensors and all(bool(t.isfinite().all()) for t in tensors.values())
+          summary = {
+            "training_status": "trained_from_random_initialization_on_synthetic_data",
+            "parameter_count": sum(t.numel() for t in tensors.values()),
+            "epochs": training["epochs"],
+            "train_records": training["train_records"],
+            "validation_records": training["validation_records"],
+            "train_loss": training["train_metrics"]["train_loss"],
+            "eval_loss": training["train_metrics"].get("eval_loss"),
+            "test_exact_match_rate": evaluation["exact_match_rate"],
+            "test_cases": evaluation["cases"],
+            "warning": "Narrow synthetic arithmetic experiment; not a general-purpose assistant."
+          }
+          Path("artifacts/training-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+          print(json.dumps(summary, indent=2))
+          PY
+      - name: Upload trained research checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: supy-ai-arithmetic-research-checkpoint
+          path: |
+            artifacts/supy-arithmetic-checkpoint/
+            artifacts/tokenizer/
+            artifacts/dataset/
+            artifacts/model-config.json
+            artifacts/evaluation-report.json
+            artifacts/training-summary.json
+          if-no-files-found: error
+          retention-days: 30
