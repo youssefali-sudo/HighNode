@@ -12,7 +12,7 @@
 [![Stage](https://img.shields.io/badge/STAGE-RESEARCH-64748B?style=for-the-badge&labelColor=091426)](#project-status)
 [![License](https://img.shields.io/badge/CODE-GPL--3.0-CBD5E1?style=for-the-badge&labelColor=091426)](LICENSE)
 
-[**Open animated announcement page**](index.html) · [Download & build notes](ANNOUNCEMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Report an issue](https://github.com/youssefali-sudo/SUPY-AI/issues)
+[**Open animated announcement page**](index.html) · [Download & build notes](ANNOUNCEMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Hugging Face model card](huggingface/README.md) · [Hugging Face upload guide](huggingface/UPLOAD_GUIDE.md) · [Roadmap](ROADMAP.md) · [Report an issue](https://github.com/youssefali-sudo/SUPY-AI/issues)
 
 </div>
 
