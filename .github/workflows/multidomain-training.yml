@@ -8,6 +8,7 @@ on:
       - "scripts/generate_synthetic_multidomain.py"
       - "configs/model/supy-arithmetic-3m.json"
       - "training/train.py"
+      - "inference/runtime.py"
       - ".github/workflows/multidomain-training.yml"
 
 permissions:
