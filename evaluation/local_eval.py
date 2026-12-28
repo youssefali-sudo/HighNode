@@ -84,6 +84,7 @@ def evaluate(runtime, cases, generation_kwargs=None):
     results = []
     category_counts = Counter()
     category_accepted = Counter()
+    category_exact = Counter()
     total_seconds = 0.0
     output_words = 0
     f1_total = 0.0
@@ -106,6 +107,7 @@ def evaluate(runtime, cases, generation_kwargs=None):
         category = case.get("category", "uncategorized")
         category_counts[category] += 1
         category_accepted[category] += int(accepted)
+        category_exact[category] += int(normalize_answer(prediction) == normalize_answer(case["reference"]))
         total_seconds += elapsed
         output_words += len(prediction.split())
         f1_total += f1
@@ -129,6 +131,8 @@ def evaluate(runtime, cases, generation_kwargs=None):
         "accepted_answers": accepted_total,
         "accepted_answer_rate": accepted_total / len(results),
         "normalized_exact_matches": sum(item["normalized_exact_match"] for item in results),
+        # Backward-compatible names: these count normalized, not byte-for-byte, matches.
+        "exact_matches": sum(item["normalized_exact_match"] for item in results),
         "normalized_exact_match_rate": sum(item["normalized_exact_match"] for item in results) / len(results),
         "mean_reference_token_f1": round(f1_total / len(results), 6),
         "total_generation_seconds": round(total_seconds, 6),
@@ -139,6 +143,7 @@ def evaluate(runtime, cases, generation_kwargs=None):
                 "cases": category_counts[key],
                 "accepted_answers": category_accepted[key],
                 "accepted_answer_rate": category_accepted[key] / category_counts[key],
+                "exact_match_rate": category_exact[key] / category_counts[key],
             }
             for key in sorted(category_counts)
         },
