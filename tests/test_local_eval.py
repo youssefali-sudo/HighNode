@@ -16,14 +16,14 @@ class FakeRuntime:
 
 class LocalEvaluationTests(unittest.TestCase):
     def test_normalization_is_case_and_whitespace_insensitive(self):
-        self.assertEqual(normalize_answer("  HELLO\\n  WORLD "), "hello world")
+        self.assertEqual(normalize_answer("  HELLO\n  WORLD "), "hello world")
 
     def test_load_cases_rejects_unknown_fields(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "cases.jsonl"
             path.write_text(json.dumps({
                 "prompt": "question", "reference": "answer", "secret": "unexpected"
-            }) + "\\n", encoding="utf-8")
+            }) + "\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "unknown_fields"):
                 load_cases(path)
 
