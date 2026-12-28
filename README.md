@@ -191,3 +191,8 @@ The generator covers bilingual exact-answer arithmetic (addition, subtraction, m
 ## Cloud inference preparation
 
 The repository now includes a Dockerized inference service with checkpoint auto-loading, GPU device selection, a readiness endpoint, and a private-volume deployment template. See [Cloud deployment and training preparation](docs/CLOUD_DEPLOYMENT.md). This is deployment source code only: no GPU host or cloud billing has been provisioned, no model weights are included, and distributed 10B training is still a separate engineering milestone.
+
+
+## Distributed training (experimental)
+
+Single-node multi-GPU torchrun/FSDP scaffolding and resumable checkpoints are documented in [Cloud deployment and training preparation](docs/CLOUD_DEPLOYMENT.md). This is not yet a distributed 10B training implementation.

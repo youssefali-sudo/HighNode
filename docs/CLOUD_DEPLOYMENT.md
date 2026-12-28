@@ -86,3 +86,18 @@ Containerized inference scaffold: implemented in source.
 Cloud GPU host, checkpoint storage, TLS, secrets and billing: operator-provided; not provisioned by this repository.
 10B distributed training: not implemented.
 Production public service: not approved until security, load, privacy and model-quality gates pass.
+
+
+## Distributed single-node training (experimental)
+
+The trainer now accepts a multi-process `torchrun` launch and Hugging Face Trainer FSDP options. This is an experimental single-node path for a small or intermediate model on a compatible multi-GPU host; it is **not** a claim that the 10B blueprint is ready to train.
+
+1. Install the training extra and a CUDA-compatible PyTorch build on the GPU host.
+2. Put the starting model, tokenizer, validated JSONL data, and output directory on local or shared persistent storage visible to every rank.
+3. Set `SUPY_MODEL_PATH`, `SUPY_TOKENIZER_PATH`, `SUPY_TRAIN_FILE`, and `SUPY_OUTPUT_DIR`.
+4. Adjust `NPROC_PER_NODE` to the number of visible GPUs.
+5. Run `bash scripts/launch_distributed_training.sh`. The launcher enables BF16, gradient checkpointing, FSDP full sharding, and resumes from the latest Trainer checkpoint. Override defaults by editing the launcher or supplying extra supported Trainer options.
+
+The training script now records world size, FSDP configuration, and resume source in its run manifest. Trainer checkpoints retain optimizer/scheduler state for resumable runs. Only rank zero writes the final tokenizer and manifest.
+
+**Important limits:** the current code still loads the starting model before Trainer applies FSDP wrapping. That can duplicate model-loading memory on every rank and is not a safe 10B initialization path. Multi-node training, meta-device initialization, distributed checkpoint loading, fault-tolerant node recovery, and a validated 10B memory plan are not implemented. Do not use the launcher for the 10B blueprint. Validate first with a small model, then profile memory and throughput on the target hardware.

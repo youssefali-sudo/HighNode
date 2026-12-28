@@ -54,6 +54,9 @@ def main():
     parser.add_argument("--bf16", action="store_true", help="Use CUDA bfloat16 mixed precision")
     parser.add_argument("--fp16", action="store_true", help="Use CUDA float16 mixed precision")
     parser.add_argument("--gradient-checkpointing", action="store_true", help="Trade compute for lower activation memory")
+    parser.add_argument("--fsdp", choices=("full_shard", "shard_grad_op", "hybrid_shard"))
+    parser.add_argument("--fsdp-config", help="Local JSON file with Hugging Face FSDP options")
+    parser.add_argument("--resume-from-checkpoint", help="Checkpoint directory or 'latest' to resume optimizer and scheduler state")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--assistant-only-loss", action="store_true", help="Train loss only on assistant response tokens")
     args = parser.parse_args()
@@ -63,6 +66,18 @@ def main():
             parser.error(f"Local path missing: {getattr(args, name)}")
     if args.validation_file and not Path(args.validation_file).is_file():
         parser.error(f"Validation file missing: {args.validation_file}")
+    fsdp_config = None
+    if args.fsdp_config:
+        if not args.fsdp:
+            parser.error("--fsdp-config requires --fsdp")
+        try:
+            fsdp_config = json.loads(Path(args.fsdp_config).read_text(encoding="utf-8"))
+            if not isinstance(fsdp_config, dict):
+                raise ValueError("FSDP config must be a JSON object")
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            parser.error(f"Invalid FSDP config: {exc}")
+    if args.fsdp and int(__import__("os").environ.get("WORLD_SIZE", "1")) < 2:
+        parser.error("FSDP requires a multi-process torchrun launch; use scripts/launch_distributed_training.sh")
     if (args.epochs <= 0 or args.batch_size < 1 or
             args.gradient_accumulation_steps < 1 or args.max_length < 8 or
             args.learning_rate <= 0 or args.weight_decay < 0 or
@@ -167,6 +182,7 @@ def main():
         "fp16": args.fp16,
         "gradient_checkpointing": args.gradient_checkpointing,
         "seed": args.seed,
+        "ddp_find_unused_parameters": False,
         "data_seed": args.seed,
         "save_strategy": "epoch",
         "save_total_limit": 2,
@@ -175,6 +191,10 @@ def main():
         "report_to": [],
     }
     training_options[strategy_key] = "epoch" if eval_dataset is not None else "no"
+    if args.fsdp:
+        training_options["fsdp"] = [args.fsdp]
+        if fsdp_config is not None:
+            training_options["fsdp_config"] = fsdp_config
     training_args = TrainingArguments(**training_options)
     if args.gradient_checkpointing:
         model.config.use_cache = False
@@ -195,13 +215,27 @@ def main():
         eval_dataset=eval_dataset,
         data_collator=collator,
     )
-    train_result = trainer.train()
+    resume_checkpoint = None
+    if args.resume_from_checkpoint:
+        if args.resume_from_checkpoint == "latest":
+            from transformers.trainer_utils import get_last_checkpoint
+            resume_checkpoint = get_last_checkpoint(args.output)
+            if resume_checkpoint is None:
+                parser.error("No checkpoint found in output directory to resume")
+        else:
+            resume_checkpoint = str(Path(args.resume_from_checkpoint).expanduser().resolve())
+            if not Path(resume_checkpoint).is_dir():
+                parser.error(f"Resume checkpoint directory missing: {resume_checkpoint}")
+    train_result = trainer.train(resume_from_checkpoint=resume_checkpoint)
     final_eval_metrics = trainer.evaluate() if eval_dataset is not None else {}
     trainer.model.config.use_cache = True
     trainer.save_model(args.output)
-    tokenizer.save_pretrained(args.output)
+    if trainer.is_world_process_zero():
+        tokenizer.save_pretrained(args.output)
 
     output = Path(args.output)
+    if not trainer.is_world_process_zero():
+        return 0
     output.mkdir(parents=True, exist_ok=True)
     metadata = {
         "format_version": 1,
@@ -227,6 +261,10 @@ def main():
         "bf16": args.bf16,
         "fp16": args.fp16,
         "gradient_checkpointing": args.gradient_checkpointing,
+        "fsdp": args.fsdp,
+        "fsdp_config": fsdp_config,
+        "resume_from_checkpoint": resume_checkpoint,
+        "world_size": int(__import__("os").environ.get("WORLD_SIZE", "1")),
         "assistant_only_loss": args.assistant_only_loss,
         "assistant_target_coverage": target_coverage,
         "train_metrics": train_result.metrics,

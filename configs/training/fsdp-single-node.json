@@ -1,0 +1,4 @@
+{
+  "fsdp_use_orig_params": true,
+  "fsdp_state_dict_type": "FULL_STATE_DICT"
+}
