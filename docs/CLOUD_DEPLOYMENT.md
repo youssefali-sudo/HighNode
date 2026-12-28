@@ -122,3 +122,17 @@ The base URL should be the provider's OpenAI-compatible API base (the adapter ap
 In external mode, `/v1/chat/completions` uses the configured external provider. `/v1/generate` remains local-only and returns a conflict response in external mode. There is no silent local/remote fallback: changing providers requires an explicit environment setting. `/health` reports the selected mode and whether its configuration is present, without revealing credentials. Keep rate limits, request-size limits, TLS, logging redaction, privacy notices and provider billing controls in place before exposing the service publicly.
 
 If your provider is not OpenAI-compatible, do not send its credentials yet; add a dedicated adapter after confirming its documented request/response format.
+
+
+### OpenAI inference mode
+
+The API also has a dedicated OpenAI mode. Set these values only in the API host's server-side environment/secret manager:
+
+```bash
+SUPY_AI_PROVIDER=openai
+OPENAI_API_KEY=<server-side-secret>
+OPENAI_MODEL=<model-enabled-for-this-account>
+SUPY_AI_API_KEY=<separate-client-to-SUPY-secret>
+```
+
+This mode uses the official OpenAI API endpoint. The OpenAI key is never sent to the browser or included in the repository. Keep OpenAI inference strictly separate from SUPY model training: do not use API outputs as training data or to develop competing model weights. If the application serves minors, obtain required parent/guardian consent and implement age-appropriate safety, privacy, monitoring and escalation safeguards before enabling access. The repository does not contain a live key and no upstream request is made by CI.
