@@ -37,10 +37,10 @@ jobs:
           for split in train validation test; do
             python scripts/validate_dataset.py --input "artifacts/dataset/$split.jsonl"
           done
-          python -m training.readiness             --model-config configs/model/supy-arithmetic-3m.json             --train-file artifacts/dataset/train.jsonl             --validation-file artifacts/dataset/validation.jsonl             --min-parameters 1 --max-parameters 10000000             --output artifacts/dataset/readiness.json
+          python -m training.readiness --model-config configs/model/supy-arithmetic-3m.json --train-file artifacts/dataset/train.jsonl --validation-file artifacts/dataset/validation.jsonl --min-parameters 1 --max-parameters 10000000 --output artifacts/dataset/readiness.json
       - name: Train tokenizer on training split only
         run: |
-          python tokenizer/train_tokenizer.py             --input artifacts/dataset/tokenizer-corpus.txt             --output artifacts/tokenizer             --vocab-size 512 --min-frequency 1
+          python tokenizer/train_tokenizer.py --input artifacts/dataset/tokenizer-corpus.txt --output artifacts/tokenizer --vocab-size 512 --min-frequency 1
       - name: Initialize a fresh model with matching vocabulary
         run: |
           python - <<'PY'
@@ -56,10 +56,10 @@ jobs:
           python model/build_model.py --config artifacts/model-config.json --output artifacts/model-init --seed 42
       - name: Train from random initialization on CPU
         run: |
-          python training/train.py             --model artifacts/model-init             --tokenizer artifacts/tokenizer             --train-file artifacts/dataset/train.jsonl             --validation-file artifacts/dataset/validation.jsonl             --output artifacts/supy-multidomain-checkpoint             --epochs 5 --batch-size 16             --gradient-accumulation-steps 1             --max-length 96 --learning-rate 0.0003             --weight-decay 0.01 --warmup-ratio 0.03 --lr-scheduler-type cosine --max-grad-norm 1.0 --assistant-only-loss --seed 42
+          python training/train.py --model artifacts/model-init --tokenizer artifacts/tokenizer --train-file artifacts/dataset/train.jsonl --validation-file artifacts/dataset/validation.jsonl --output artifacts/supy-multidomain-checkpoint --epochs 10 --batch-size 16 --gradient-accumulation-steps 1 --max-length 96 --learning-rate 0.0003 --weight-decay 0.01 --warmup-ratio 0.03 --lr-scheduler-type cosine --max-grad-norm 1.0 --seed 42
       - name: Evaluate held-out multilingual and multi-domain test split
         run: |
-          python scripts/evaluate_local.py             --checkpoint artifacts/supy-multidomain-checkpoint             --input artifacts/dataset/evaluation.jsonl             --output artifacts/evaluation-report.json             --max-new-tokens 16
+          python scripts/evaluate_local.py --checkpoint artifacts/supy-multidomain-checkpoint --input artifacts/dataset/evaluation.jsonl --output artifacts/evaluation-report.json --max-new-tokens 16
       - name: Verify checkpoint and emit honest summary
         run: |
           python - <<'PY'
@@ -72,7 +72,7 @@ jobs:
           generation = json.loads(Path("artifacts/dataset/generation_manifest.json").read_text())
           assert training["train_records"] > 0
           assert training["validation_records"] > 0
-          assert training["epochs"] == 5
+          assert training["epochs"] == 10
           assert evaluation["cases"] == generation["evaluation_cases"]
           weights = list(root.glob("*.safetensors"))
           assert weights, "Missing trained safetensors checkpoint"
