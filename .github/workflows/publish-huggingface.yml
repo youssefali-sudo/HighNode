@@ -49,10 +49,18 @@ jobs:
           with zipfile.ZipFile(archive) as z:
               z.extractall(target)
           PY
-            ROOT="$(find extracted -type f -name model.safetensors -printf '%h\n' | head -n 1)"
+            SEARCH_ROOT="extracted"
           else
-            ROOT="$(find incoming -type f -name model.safetensors -printf '%h\n' | head -n 1)"
+            SEARCH_ROOT="incoming"
           fi
+          ROOT=""
+          while IFS= read -r -d '' MODEL_FILE; do
+            CANDIDATE="${MODEL_FILE%/*}"
+            if [ -f "$CANDIDATE/supy_training_run.json" ] && [ -f "$CANDIDATE/config.json" ]; then
+              ROOT="$CANDIDATE"
+              break
+            fi
+          done < <(find "$SEARCH_ROOT" -type f -name model.safetensors -print0)
           test -n "$ROOT"
           mkdir -p publish
           for f in model.safetensors config.json generation_config.json tokenizer.json tokenizer_config.json special_tokens_map.json chat_template.jinja supy_training_run.json; do
