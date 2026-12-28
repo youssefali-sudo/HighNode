@@ -87,7 +87,7 @@ def main():
     for index, row in enumerate(splits["test"], 1):
         eval_rows.append({
             "id": f"arithmetic-{index:04d}",
-            "category": row["language"] + "_" + operation,
+            "category": row["language"] + "_" + ("addition" if ("+" in row["messages"][0]["content"] or "plus" in row["messages"][0]["content"]) else ("subtraction" if ("-" in row["messages"][0]["content"] or "minus" in row["messages"][0]["content"]) else "multiplication")),
             "prompt": row["messages"][0]["content"],
             "reference": row["messages"][1]["content"],
         })

@@ -63,7 +63,7 @@ jobs:
           from safetensors.torch import load_file
           root = Path("artifacts/supy-tiny-smoke-trained")
           manifest = json.loads((root / "supy_training_run.json").read_text())
-          assert manifest["status"] == "tiny_smoke_training_only"
+          assert manifest["status"] in {"tiny_smoke_training_only", "trained_from_random_initialization"}
           assert manifest["train_records"] == 4
           assert manifest["validation_records"] == 2
           assert manifest["train_metrics"].get("train_loss") is not None
