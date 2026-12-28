@@ -56,7 +56,7 @@ jobs:
           python model/build_model.py --config artifacts/model-config.json --output artifacts/model-init --seed 42
       - name: Train from random initialization on CPU
         run: |
-          python training/train.py             --model artifacts/model-init             --tokenizer artifacts/tokenizer             --train-file artifacts/dataset/train.jsonl             --validation-file artifacts/dataset/validation.jsonl             --output artifacts/supy-multidomain-checkpoint             --epochs 5 --batch-size 16             --gradient-accumulation-steps 1             --max-length 96 --learning-rate 0.0003             --weight-decay 0.01 --warmup-ratio 0.03 --lr-scheduler-type cosine --max-grad-norm 1.0 --seed 42
+          python training/train.py             --model artifacts/model-init             --tokenizer artifacts/tokenizer             --train-file artifacts/dataset/train.jsonl             --validation-file artifacts/dataset/validation.jsonl             --output artifacts/supy-multidomain-checkpoint             --epochs 5 --batch-size 16             --gradient-accumulation-steps 1             --max-length 96 --learning-rate 0.0003             --weight-decay 0.01 --warmup-ratio 0.03 --lr-scheduler-type cosine --max-grad-norm 1.0 --assistant-only-loss --seed 42
       - name: Evaluate held-out multilingual and multi-domain test split
         run: |
           python scripts/evaluate_local.py             --checkpoint artifacts/supy-multidomain-checkpoint             --input artifacts/dataset/evaluation.jsonl             --output artifacts/evaluation-report.json             --max-new-tokens 16
