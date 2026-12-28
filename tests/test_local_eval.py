@@ -14,6 +14,16 @@ class FakeRuntime:
         return next(self.outputs)
 
 
+class ChatFormattedFakeRuntime:
+    def __init__(self, outputs):
+        self.outputs = iter(outputs)
+        self.messages = []
+
+    def generate_messages(self, messages, **kwargs):
+        self.messages.append(messages)
+        return next(self.outputs)
+
+
 class LocalEvaluationTests(unittest.TestCase):
     def test_normalization_is_case_and_whitespace_insensitive(self):
         self.assertEqual(normalize_answer("  HELLO\n  WORLD "), "hello world")
@@ -54,6 +64,13 @@ class LocalEvaluationTests(unittest.TestCase):
         self.assertEqual(report["by_category"]["language"]["exact_match_rate"], 1.0)
         self.assertNotIn("prompt", report["per_case"][0])
         self.assertNotIn("prediction", report["per_case"][0])
+
+    def test_evaluate_uses_chat_format_for_chat_runtime(self):
+        cases = [{"prompt": "احسب ٢ + ٢", "reference": "4"}]
+        runtime = ChatFormattedFakeRuntime(["4"])
+        report = evaluate(runtime, cases, {"max_new_tokens": 16, "temperature": 0})
+        self.assertEqual(report["exact_matches"], 1)
+        self.assertEqual(runtime.messages, [[{"role": "user", "content": "احسب ٢ + ٢"}]])
 
     def test_evaluate_rejects_non_text_runtime_output(self):
         cases = [{"prompt": "question", "reference": "answer"}]
