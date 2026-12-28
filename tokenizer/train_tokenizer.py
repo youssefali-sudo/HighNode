@@ -12,9 +12,9 @@ SPECIAL_TOKENS = [
 ]
 CHAT_TEMPLATE = (
     "{% for message in messages %}"
-    "{% if message['role'] == 'system' %}[SYSTEM]{{ message['content'] }}"
-    "{% elif message['role'] == 'user' %}[USER]{{ message['content'] }}"
-    "{% elif message['role'] == 'assistant' %}[ASSISTANT]{{ message['content'] }}{{ eos_token }}"
+    "{% if message['role'] == 'system' %}[SYSTEM]\n{{ message['content'] }}"
+    "{% elif message['role'] == 'user' %}[USER]\n{{ message['content'] }}"
+    "{% elif message['role'] == 'assistant' %}[ASSISTANT]\n{{ message['content'] }}{{ eos_token }}\n"
     "{% endif %}"
     "{% endfor %}"
     "{% if add_generation_prompt %}[ASSISTANT]{% endif %}"
