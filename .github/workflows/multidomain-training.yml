@@ -7,7 +7,8 @@ on:
     paths:
       - "scripts/generate_synthetic_multidomain.py"
       - "configs/model/supy-arithmetic-3m.json"
-      - "training/train.py"\n      - "tokenizer/train_tokenizer.py"
+      - "training/train.py"
+      - "tokenizer/train_tokenizer.py"
       - "inference/runtime.py"
       - "evaluation/local_eval.py"
       - ".github/workflows/multidomain-training.yml"
