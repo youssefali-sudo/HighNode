@@ -15,13 +15,20 @@ python scripts/validate_dataset.py --input artifacts/multidomain/validation.json
 python scripts/validate_dataset.py --input artifacts/multidomain/test.jsonl
 ```
 
-## Train the research model
+## Training protocol
 
-The `SUPY AI Multi-Domain CPU Research Training` workflow creates a fresh approximately 3M-parameter model, trains five CPU epochs from random initialization, and evaluates only on the held-out test split. It trains on the full prompt/answer sequence (not assistant-only loss), because the earlier assistant-only-loss arithmetic run scored 0/120. This is an experiment choice, not a claim that full-sequence loss is universally superior.
+The CPU research workflow initializes a fresh approximately 3M-parameter model from random weights, trains its tokenizer on the training split only, and evaluates on the held-out test split. The experiment uses full-sequence causal-language-model loss rather than assistant-only masking: an earlier assistant-only run on the expanded dataset produced 0/520 exact matches. The next run increases training from five to ten epochs to test whether the full-sequence objective improves bounded-task learning.
 
-The workflow publishes a temporary checkpoint artifact and per-category metrics. The result remains research-only and must not be represented as general assistant capability.
+This remains a controlled synthetic experiment, not natural-language pretraining. Do not tune hyperparameters against the held-out test split; use validation loss for experiment selection and preserve test data for final comparison.
 
+## Recorded experiment: expanded dataset, assistant-only loss
 
-## First multi-domain baseline (2026-12-28)
+On 2026-12-28, a five-epoch CPU run trained a 3,082,496-parameter model on 4,176 synthetic training records and 528 validation records. Train loss was 1.1621 and validation loss 0.9544. Held-out exact match was 0/520 (0%). The checkpoint and reports were uploaded as a temporary GitHub Actions artifact. This result indicates that the assistant-only setup did not learn the tested answer patterns adequately.
 
-The five-epoch CPU run trained a 3,082,496-parameter model from random initialization on 1,636 synthetic bilingual training records, with 202 validation records. On 210 held-out cases it achieved 26 exact matches (12.38%). Category-level scores are in the run artifact; Boolean logic has only three test cases per language, so that slice is especially noisy. This establishes a reproducible training/evaluation pipeline, not assistant quality. The next experiment expands arithmetic and Python-output coverage with additional exact rule-generated cases. It remains synthetic and templated; the held-out test set must not be used to tune hyperparameters.
+## Earlier baseline
+
+An earlier five-epoch CPU run trained the same approximate model size from random initialization on 1,636 synthetic bilingual training records, with 202 validation records. On 210 held-out cases it achieved 26 exact matches (12.38%). Category-level scores are available in that run's artifact; Boolean logic had only three test cases per language, so that slice is especially noisy. This establishes a reproducible training/evaluation pipeline, not assistant quality.
+
+## Interpretation
+
+A successful workflow means code ran, a finite checkpoint was saved, and the evaluation protocol completed. It does not mean the model is useful, fluent, safe, or ready for users. Any claim of assistant capability requires representative natural-language data, independent held-out evaluation, human review, and safety testing.
