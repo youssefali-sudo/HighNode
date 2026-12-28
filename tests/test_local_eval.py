@@ -18,6 +18,11 @@ class LocalEvaluationTests(unittest.TestCase):
     def test_normalization_is_case_and_whitespace_insensitive(self):
         self.assertEqual(normalize_answer("  HELLO\n  WORLD "), "hello world")
 
+    def test_normalization_handles_arabic_digits_and_diacritics(self):
+        self.assertEqual(normalize_answer("  ١٢٣  "), "123")
+        self.assertEqual(normalize_answer("مُحَمَّد"), "محمد")
+        self.assertEqual(normalize_answer("سـلام"), "سلام")
+
     def test_load_cases_rejects_unknown_fields(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "cases.jsonl"
