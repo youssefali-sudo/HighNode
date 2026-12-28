@@ -20,7 +20,7 @@ function appendMessage(role,text,kind=""){
 function appendSources(sources){const wrap=document.createElement("div");wrap.className="source-list";const heading=document.createElement("strong");heading.textContent="مصادر البحث";wrap.append(heading);for(const source of sources.slice(0,5)){if(typeof source.url!=="string"||!source.url.startsWith("https://"))continue;const link=document.createElement("a");link.href=source.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=source.title||source.url;wrap.append(link);} $("messages").append(wrap);}
 function renderChat(){
  const chat=current();$("messages").replaceChildren();$("welcome").classList.toggle("hidden",!!(chat&&chat.messages.length));
- if(chat) for(const m of chat.messages)appendMessage(m.role,m.content,m.error?"error":m.provider==="openai-auxiliary"?"auxiliary":"");
+ if(chat) for(const m of chat.messages)appendMessage(m.role,m.content,m.error?"error":"");
 
  renderHistory();
 }
@@ -35,14 +35,13 @@ function addSuggestionHandlers(){document.querySelectorAll("[data-prompt]").forE
 function resizeInput(){const el=$("prompt");el.style.height="auto";el.style.height=Math.min(el.scrollHeight,180)+"px";}
 async function sendMessage(text){
  if(state.busy||!text.trim())return;
- const useAuxiliary=$("auxiliaryHelper").checked;
- if(!state.apiKey&&!useAuxiliary){openSettings();return;}
+ if(!state.apiKey){openSettings();return;}
  let chat=current();if(!chat){newChat();chat=current();}
  chat.messages.push({role:"user",content:text});if(chat.title==="محادثة جديدة")chat.title=safeTitle(text);
  renderChat();state.busy=true;$("sendBtn").disabled=true;
  const pending=appendMessage("assistant","يجرب نواة SUPY الأساسية…","typing");
  try{
-  let answer="",provider="supy-core",coreError=null,data=null;
+  let answer="",data=null;
   if(state.apiKey&&state.apiUrl){
    try{
     const response=await fetch(state.apiUrl+"/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+state.apiKey},body:JSON.stringify({messages:chat.messages.map(({role,content})=>({role,content})),max_tokens:512,temperature:0.7,top_p:0.9,web_search:$("webSearch").checked})});
@@ -50,21 +49,12 @@ async function sendMessage(text){
     if(!response.ok)throw new Error(data.detail||"تعذر الاتصال بنواة SUPY ("+response.status+")");
     answer=data.choices?.[0]?.message?.content;
     if(typeof answer!=="string"||!answer.trim())throw new Error("استجابة نواة SUPY غير صالحة");
-   }catch(err){coreError=err;}
-  }else{coreError=new Error("لم يتم ضبط اتصال نواة SUPY الأساسية");}
-  if(!answer&&useAuxiliary){
-   pending.textContent="نواة SUPY غير متاحة؛ يجرب المساعد الإضافي…";
-   const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:chat.messages.map(({role,content})=>({role,content}))})});
-   const auxData=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(auxData.error==="openai_helper_disabled_until_access_controls_are_configured"?"المساعد الإضافي غير مفعّل بعد؛ يجب إعداد تسجيل دخول وحدود استخدام آمنة أولًا.":auxData.error||"تعذر الاتصال بالمساعد الإضافي ("+response.status+")");
-   answer=auxData.choices?.[0]?.message?.content;
-   if(typeof answer!=="string"||!answer.trim())throw new Error("استجابة المساعد الإضافي غير صالحة");
-   provider="openai-auxiliary";
-  }
-  if(!answer)throw coreError||new Error("لم تصل إجابة من أي محرك");
-  chat.messages.push({role:"assistant",content:answer,provider});pending.remove();
-  appendMessage("assistant",(provider==="openai-auxiliary"?"[مساعد إضافي — OpenAI]\n":"")+answer,provider==="openai-auxiliary"?"auxiliary":"");
-  if(provider==="supy-core"&&Array.isArray(data?.sources)&&data.sources.length)appendSources(data.sources);
+   }catch(err){throw err;}
+  }else{throw new Error("لم يتم ضبط اتصال نواة SUPY الأساسية");}
+  if(!answer)throw new Error("لم تصل إجابة من نواة SUPY");
+  chat.messages.push({role:"assistant",content:answer,provider:"supy-core"});pending.remove();
+  appendMessage("assistant",answer);
+  if(Array.isArray(data?.sources)&&data.sources.length)appendSources(data.sources);
   saveChats();renderHistory();
  }catch(err){pending.remove();appendMessage("assistant","تعذر إكمال الطلب: "+err.message,"error");}
  finally{state.busy=false;$("sendBtn").disabled=false;$("prompt").focus();}
