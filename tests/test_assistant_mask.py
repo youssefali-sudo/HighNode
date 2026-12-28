@@ -1,6 +1,10 @@
 import unittest
 
-from training.assistant_mask import assistant_token_labels, build_chat_example
+from training.assistant_mask import (
+    assistant_token_labels,
+    build_chat_example,
+    summarize_supervised_targets,
+)
 
 
 class AssistantMaskTests(unittest.TestCase):
@@ -31,6 +35,26 @@ class AssistantMaskTests(unittest.TestCase):
     def test_rejects_no_assistant_tokens(self):
         with self.assertRaises(ValueError):
             assistant_token_labels([1], [(0, 1)], [])
+
+    def test_rejects_non_dict_message_and_missing_assistant(self):
+        with self.assertRaisesRegex(ValueError, "invalid_chat_message"):
+            build_chat_example(["bad"])
+        with self.assertRaisesRegex(ValueError, "conversation_has_no_assistant_response"):
+            build_chat_example([{"role": "user", "content": "question"}])
+
+    def test_supervised_target_report(self):
+        report = summarize_supervised_targets([
+            {"input_ids": [1, 2, 3, 4], "labels": [-100, -100, 3, 4]},
+            {"input_ids": [1, 2], "labels": [-100, 2]},
+        ])
+        self.assertEqual(report["assistant_target_tokens"], 3)
+        self.assertAlmostEqual(report["assistant_target_token_rate"], 0.5)
+
+    def test_supervised_target_report_rejects_empty_target_rows(self):
+        with self.assertRaisesRegex(ValueError, "examples_without_assistant_targets"):
+            summarize_supervised_targets([
+                {"input_ids": [1, 2], "labels": [-100, -100]}
+            ])
 
 
 if __name__ == "__main__":
