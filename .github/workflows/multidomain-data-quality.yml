@@ -1,0 +1,64 @@
+name: SUPY AI Multi-Domain Data Quality
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/generate_synthetic_multidomain.py"
+      - "tests/test_synthetic_multidomain.py"
+      - ".github/workflows/multidomain-data-quality.yml"
+      - "data/schema.json"
+      - "supy_ai/data/validate.py"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --no-deps -e .
+      - name: Run generator regression tests
+        run: python -m unittest tests/test_synthetic_multidomain.py -v
+      - name: Generate bilingual multi-domain dataset
+        run: python scripts/generate_synthetic_multidomain.py --output-dir artifacts/multidomain --seed 42
+      - name: Validate all splits
+        run: |
+          python scripts/validate_dataset.py --input artifacts/multidomain/train.jsonl
+          python scripts/validate_dataset.py --input artifacts/multidomain/validation.jsonl
+          python scripts/validate_dataset.py --input artifacts/multidomain/test.jsonl
+      - name: Verify split and category coverage
+        run: |
+          python - <<'PY'
+          import json
+          from collections import Counter
+          from pathlib import Path
+          root = Path("artifacts/multidomain")
+          manifest = json.loads((root / "generation_manifest.json").read_text())
+          assert manifest["records_by_split"]["train"] > 0
+          assert manifest["records_by_split"]["validation"] > 0
+          assert manifest["records_by_split"]["test"] > 0
+          for split in ("train", "validation", "test"):
+              rows = [json.loads(line) for line in (root / f"{split}.jsonl").read_text().splitlines()]
+              assert {row["language"] for row in rows} == {"ar", "en"}
+              assert {row["category"] for row in rows} == set(manifest["categories"])
+              assert all(row["split"] == split for row in rows)
+          evaluation = [json.loads(line) for line in (root / "evaluation.jsonl").read_text().splitlines()]
+          assert len(evaluation) == manifest["evaluation_cases"]
+          assert len(evaluation) > 0
+          print(json.dumps(manifest, ensure_ascii=False, indent=2))
+          PY
+      - name: Upload dataset and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: supy-ai-multidomain-synthetic-data
+          path: artifacts/multidomain/
+          retention-days: 30
