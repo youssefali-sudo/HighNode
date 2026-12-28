@@ -39,6 +39,30 @@ def token_f1(prediction, reference):
     return 2 * precision * recall / (precision + recall)
 
 
+def wilson_interval(successes, total, z=1.96):
+    """95% Wilson score interval for a binomial proportion."""
+    if total <= 0:
+        raise ValueError("interval_requires_positive_total")
+    proportion = successes / total
+    denominator = 1 + z * z / total
+    center = (proportion + z * z / (2 * total)) / denominator
+    margin = (
+        z
+        * ((proportion * (1 - proportion) / total + z * z / (4 * total * total)) ** 0.5)
+        / denominator
+    )
+    return [round(max(0.0, center - margin), 6), round(min(1.0, center + margin), 6)]
+
+
+def language_from_category(category):
+    """Read the generator's ar_ / en_ category prefix; leave others unknown."""
+    if category.startswith("ar_"):
+        return "ar"
+    if category.startswith("en_"):
+        return "en"
+    return "unknown"
+
+
 def accepted_answer(prediction, case):
     """Accept the reference or any explicitly curated equivalent answer."""
     candidates = [case["reference"], *case.get("acceptable_answers", [])]
@@ -85,6 +109,9 @@ def evaluate(runtime, cases, generation_kwargs=None):
     category_counts = Counter()
     category_accepted = Counter()
     category_exact = Counter()
+    language_counts = Counter()
+    language_accepted = Counter()
+    language_exact = Counter()
     total_seconds = 0.0
     output_words = 0
     f1_total = 0.0
@@ -108,6 +135,10 @@ def evaluate(runtime, cases, generation_kwargs=None):
         category_counts[category] += 1
         category_accepted[category] += int(accepted)
         category_exact[category] += int(normalize_answer(prediction) == normalize_answer(case["reference"]))
+        language = language_from_category(category)
+        language_counts[language] += 1
+        language_accepted[language] += int(accepted)
+        language_exact[language] += int(normalize_answer(prediction) == normalize_answer(case["reference"]))
         total_seconds += elapsed
         output_words += len(prediction.split())
         f1_total += f1
@@ -145,9 +176,21 @@ def evaluate(runtime, cases, generation_kwargs=None):
                 "accepted_answers": category_accepted[key],
                 "accepted_answer_rate": category_accepted[key] / category_counts[key],
                 "exact_match_rate": category_exact[key] / category_counts[key],
+                "accepted_answer_wilson_95_ci": wilson_interval(category_accepted[key], category_counts[key]),
             }
             for key in sorted(category_counts)
         },
+        "by_language": {
+            key: {
+                "cases": language_counts[key],
+                "accepted_answers": language_accepted[key],
+                "accepted_answer_rate": language_accepted[key] / language_counts[key],
+                "exact_match_rate": language_exact[key] / language_counts[key],
+                "accepted_answer_wilson_95_ci": wilson_interval(language_accepted[key], language_counts[key]),
+            }
+            for key in sorted(language_counts)
+        },
+        "accepted_answer_wilson_95_ci": wilson_interval(accepted_total, len(results)),
         "per_case": results,
         "privacy_note": "Prompts and generated answers are intentionally omitted from this report.",
     }
