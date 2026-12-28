@@ -1,30 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" role="img" aria-labelledby="title desc">
-<title id="title">SUPY AI Gazelle</title>
-<desc id="desc">A bold midnight-navy stag head with branching antlers and a violet face, inspired by the supplied emblem.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+<title id="t">SUPY AI glass S emblem</title><desc id="d">A luminous translucent cyan and electric-blue sculpted S with a central star on a midnight background.</desc>
 <defs>
- <linearGradient id="face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#21133f"/><stop offset=".52" stop-color="#5424a2"/><stop offset="1" stop-color="#a04ce0"/></linearGradient>
- <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#312052"/><stop offset="1" stop-color="#100d25"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e8ffff"/><stop offset=".18" stop-color="#22e6f3"/><stop offset=".42" stop-color="#00a9db"/><stop offset=".68" stop-color="#1357db"/><stop offset="1" stop-color="#7a4cff"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".35" stop-color="#71f6ff"/><stop offset=".72" stop-color="#2a9cff"/><stop offset="1" stop-color="#a9a0ff"/></linearGradient>
+ <linearGradient id="inner" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#aaffff" stop-opacity=".82"/><stop offset=".5" stop-color="#0079d8" stop-opacity=".24"/><stop offset="1" stop-color="#1615a6" stop-opacity=".8"/></linearGradient>
+ <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="13" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<!-- antlers -->
-<g fill="none" stroke="#17142f" stroke-linecap="round" stroke-linejoin="round">
- <path stroke-width="12" d="M151 164C126 139 100 116 91 83c-5-19 0-38 13-55M104 91C78 80 62 60 59 35M99 75C117 57 126 37 124 14M83 112C58 108 39 94 28 73"/>
- <path stroke-width="12" d="M209 164c25-25 51-48 60-81 5-19 0-38-13-55M256 91c26-11 42-31 45-56M261 75c-18-18-27-38-25-61M277 112c25-4 44-18 55-39"/>
- <path stroke-width="7" d="M121 131c-24-9-39-26-47-49M239 131c24-9 39-26 47-49"/>
-</g>
-<!-- ears -->
-<path d="M128 180 63 144l30 72 42 12M232 180l65-36-30 72-42 12" fill="#21163f" stroke="#17142f" stroke-width="8" stroke-linejoin="round"/>
-<!-- head -->
-<path d="M119 153c14-17 36-26 61-26s47 9 61 26l-7 91c-3 45-20 79-54 111-34-32-51-66-54-111z" fill="url(#face)" stroke="#17142f" stroke-width="10" stroke-linejoin="round"/>
-<!-- forehead and muzzle planes -->
-<path d="M180 140c-22 10-35 29-36 54 13 11 25 15 36 15s23-4 36-15c-1-25-14-44-36-54z" fill="#17142f"/>
-<path d="M145 211c-17 10-27 26-26 44 11 12 26 17 43 15l18-13v-47z" fill="#20143e"/>
-<path d="M215 211c17 10 27 26 26 44-11 12-26 17-43 15l-18-13v-47z" fill="#20143e"/>
-<path d="M180 226c-4 30-1 60 0 93 18-19 29-42 30-69-7-12-17-20-30-24z" fill="#b45af0"/>
-<path d="M180 229c-8 24-12 51-8 77" fill="none" stroke="#d69cff" stroke-width="6" stroke-linecap="round"/>
-<!-- eyes -->
-<path d="M137 218q18-13 34-2M189 216q17-11 34 2" fill="none" stroke="#a56be2" stroke-width="7" stroke-linecap="round"/>
-<path d="M149 222l11-2M200 220l11 2" stroke="#f0dfff" stroke-width="4" stroke-linecap="round"/>
-<!-- lower muzzle -->
-<path d="M160 276q20 15 40 0" fill="none" stroke="#17142f" stroke-width="8" stroke-linecap="round"/>
-<path d="M172 291q8 6 16 0" fill="none" stroke="#e0baff" stroke-width="4" stroke-linecap="round"/>
+<path d="M374 68c-53-28-118-34-179-12C130 78 86 127 78 184c-8 57 24 105 79 138l120 71c31 19 44 41 39 65-7 34-49 55-97 49-49-6-87-31-116-72l-47 45c37 52 91 82 157 88 94 8 173-39 185-111 10-57-21-104-81-141l-117-72c-31-19-43-39-40-62 5-33 42-55 86-53 39 2 73 19 101 48l45-49c-6-6-12-12-18-17z" fill="url(#glass)" stroke="url(#edge)" stroke-width="9" stroke-linejoin="round" filter="url(#glow)"/>
+<path d="M357 94c-42-22-92-25-137-9-47 17-79 50-85 91-5 34 16 63 55 87l120 72c48 29 70 67 63 107-8 47-52 80-110 83" fill="none" stroke="url(#inner)" stroke-width="29" stroke-linecap="round"/>
+<path d="M115 192c11-49 50-87 103-99M113 390c35 42 78 64 127 66" fill="none" stroke="#efffff" stroke-opacity=".8" stroke-width="6" stroke-linecap="round"/>
+<path d="M256 196l13 39 39 13-39 13-13 39-13-39-39-13 39-13z" fill="#fff" filter="url(#glow)"/>
 </svg>
