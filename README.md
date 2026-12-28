@@ -89,14 +89,14 @@ SUPY AI
 ├── training/             Reproducible local training entry point
 ├── inference/            Local checkpoint loading and generation
 ├── api/                  Optional HTTP API
-├── ui/                   Cyber-Core web interface
+├── ui/                   Cyber-Core web interface\n├── android/              Native Android client for the remote SUPY engine
 ├── integration/supy-os/  Optional, non-privileged bridge contract
 ├── evaluation/           Quality, safety and performance evaluation
 ├── configs/              Model, tokenizer and runtime configurations
 └── tests/                Offline unit and contract tests
 ```
 
-See [architecture](docs/ARCHITECTURE.md), [10B dense blueprint](docs/SUPY_10B_BLUEPRINT.md), [10B training gates](training/10B_TRAINING_PLAN.md), [dataset governance](data/README.md) and [model card](MODEL_CARD.md).
+See [Android client build and connection guide](android/README.md), [architecture](docs/ARCHITECTURE.md), [10B dense blueprint](docs/SUPY_10B_BLUEPRINT.md), [10B training gates](training/10B_TRAINING_PLAN.md), [dataset governance](data/README.md) and [model card](MODEL_CARD.md).
 
 ## Quick start
 

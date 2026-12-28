@@ -172,6 +172,7 @@ public final class MainActivity extends Activity {
 
         settings.setOnClickListener(v -> showSettings());
         newChat.setOnClickListener(v -> {
+            if (busy) return;
             messages.clear();
             messageColumn.removeAllViews();
             addBubble("assistant", "بدأنا محادثة جديدة. اكتب رسالتك.");
@@ -339,10 +340,27 @@ public final class MainActivity extends Activity {
         busy = true;
         sendButton.setEnabled(false);
         setStatus("يرسل الطلب إلى محرك SUPY…", false);
+        final String requestBase = apiBase;
+        final String requestToken = apiToken;
+        final JSONObject payload = new JSONObject();
+        try {
+            JSONArray history = new JSONArray();
+            for (JSONObject message : messages) history.put(message);
+            payload.put("messages", history);
+            payload.put("max_tokens", 512);
+            payload.put("temperature", 0.7);
+            payload.put("top_p", 0.9);
+            payload.put("web_search", webSearch.isChecked());
+        } catch (Exception ex) {
+            busy = false;
+            sendButton.setEnabled(true);
+            addBubble("assistant", "تعذر تجهيز الطلب.");
+            return;
+        }
         network.execute(() -> {
             HttpURLConnection connection = null;
             try {
-                URL url = new URL(apiBase + "/v1/chat/completions");
+                URL url = new URL(requestBase + "/v1/chat/completions");
                 if (!"https".equalsIgnoreCase(url.getProtocol())) throw new Exception("HTTPS required");
                 connection = (HttpURLConnection) url.openConnection();
                 connection.setConnectTimeout(15000);
@@ -350,15 +368,7 @@ public final class MainActivity extends Activity {
                 connection.setRequestMethod("POST");
                 connection.setDoOutput(true);
                 connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-                connection.setRequestProperty("Authorization", "Bearer " + apiToken);
-                JSONObject payload = new JSONObject();
-                JSONArray history = new JSONArray();
-                for (JSONObject message : messages) history.put(message);
-                payload.put("messages", history);
-                payload.put("max_tokens", 512);
-                payload.put("temperature", 0.7);
-                payload.put("top_p", 0.9);
-                payload.put("web_search", webSearch.isChecked());
+                connection.setRequestProperty("Authorization", "Bearer " + requestToken);
                 byte[] bytes = payload.toString().getBytes(StandardCharsets.UTF_8);
                 connection.setFixedLengthStreamingMode(bytes.length);
                 try (OutputStream out = connection.getOutputStream()) { out.write(bytes); }
