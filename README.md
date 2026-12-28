@@ -39,7 +39,7 @@ SUPY AI is a standalone project. Integration with SUPY OS is optional and isolat
 | Training | Reproducible CPU workflows; 3.08M-parameter multi-domain synthetic experiment completed |
 | Inference | Local-checkpoint-only runtime; no automatic model downloads |
 | Evaluation | Local harness with exact-match, category and latency reports |
-| API | Optional authenticated local FastAPI service; not a hosted production API |
+| API | Optional authenticated FastAPI service; explicit local-checkpoint or OpenAI-compatible external-provider mode; not hosted by default |
 | UI | Static browser client; self-hosted testing interface, not a managed public service |
 | Quantization / GGUF / ONNX | Planned; conversion and parity validation not implemented |
 | SUPY OS bridge | Optional contract only; no privileged OS actions |
@@ -124,7 +124,7 @@ python scripts/evaluate_tokenizer.py --tokenizer artifacts/tokenizer --input cor
 python scripts/evaluate_local.py --checkpoint artifacts/supy-checkpoint --input evaluation/my-cases.jsonl --output reports/model.json
 ```
 
-The runtime accepts local checkpoint paths only. It does not fetch weights from a third-party provider or model hub. See [getting started](docs/GETTING_STARTED.md).
+The SUPY-owned model runtime accepts local checkpoint paths only and never fetches model weights from a third-party hub. Separately, the optional API can be explicitly configured to route chat requests to an operator-supplied OpenAI-compatible endpoint while SUPY weights continue training; this is a temporary serving bridge, not SUPY-owned inference. See [getting started](docs/GETTING_STARTED.md) and [cloud deployment](docs/CLOUD_DEPLOYMENT.md).
 
 ## Cyber-Core identity
 
