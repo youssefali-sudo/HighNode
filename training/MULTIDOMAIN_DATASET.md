@@ -17,7 +17,7 @@ python scripts/validate_dataset.py --input artifacts/multidomain/test.jsonl
 
 ## Training protocol
 
-The CPU research workflow initializes a fresh approximately 3M-parameter model from random weights, trains its tokenizer on the training split only, and evaluates on the held-out test split. The experiment uses full-sequence causal-language-model loss rather than assistant-only masking: an earlier assistant-only run on the expanded dataset produced 0/520 exact matches. The next run increases training from five to ten epochs to test whether the full-sequence objective improves bounded-task learning.
+The CPU research workflow initializes a fresh approximately 3M-parameter model from random weights, trains its tokenizer on the training split only, and evaluates on the held-out test split. The earlier assistant-only experiment produced 0/520 exact matches; a subsequent full-sequence run was used as a comparison. The newest workflow now explicitly enables assistant-only loss and validates target coverage before training. Its run is still in progress at the time of this update, so no result is claimed yet.
 
 This remains a controlled synthetic experiment, not natural-language pretraining. Do not tune hyperparameters against the held-out test split; use validation loss for experiment selection and preserve test data for final comparison.
 
@@ -28,6 +28,10 @@ On 2026-12-28, a five-epoch CPU run trained a 3,082,496-parameter model on 4,176
 ## Earlier baseline
 
 An earlier five-epoch CPU run trained the same approximate model size from random initialization on 1,636 synthetic bilingual training records, with 202 validation records. On 210 held-out cases it achieved 26 exact matches (12.38%). Category-level scores are available in that run's artifact; Boolean logic had only three test cases per language, so that slice is especially noisy. This establishes a reproducible training/evaluation pipeline, not assistant quality.
+
+## Current follow-up
+
+See [`MULTILINGUAL_CORPUS_PLAN.md`](MULTILINGUAL_CORPUS_PLAN.md) for the source-approval, privacy, language-coverage, deduplication, split-isolation, and release-manifest gates required before introducing real-world multilingual data. No external corpus is claimed as collected or approved.
 
 ## Interpretation
 
