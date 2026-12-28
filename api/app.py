@@ -1,20 +1,37 @@
-"""Optional local inference API; authenticated and never executes generated text."""
+"""Authenticated SUPY AI inference API; local checkpoints only."""
 import os
 import secrets
+from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from inference.runtime import LocalModelRuntime, validate_chat_messages
 
-app = FastAPI(title="SUPY AI Local API", version="0.2.0")
+runtime = LocalModelRuntime(
+    os.getenv("SUPY_AI_CHECKPOINT", "./artifacts/supy-checkpoint"),
+    os.getenv("SUPY_AI_DEVICE", "auto"),
+)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Load only an explicitly mounted local checkpoint; never fetch weights."""
+    if os.getenv("SUPY_AI_AUTO_LOAD", "true").lower() in {"1", "true", "yes"}:
+        try:
+            runtime.load()
+        except (FileNotFoundError, RuntimeError, OSError) as exc:
+            if os.getenv("SUPY_AI_REQUIRE_MODEL", "false").lower() in {"1", "true", "yes"}:
+                raise RuntimeError("required_local_checkpoint_failed_to_load") from exc
+            print(f"SUPY AI model not loaded: {type(exc).__name__}")
+    yield
+
+
+app = FastAPI(title="SUPY AI Inference API", version="0.3.0", lifespan=lifespan)
 cors_origins = [
     origin.strip()
-    for origin in os.getenv(
-        "SUPY_AI_CORS_ORIGINS",
-        "http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:5173,http://localhost:5173",
-    ).split(",")
+    for origin in os.getenv("SUPY_AI_CORS_ORIGINS", "http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:5173,http://localhost:5173").split(",")
     if origin.strip()
 ]
 app.add_middleware(
@@ -23,10 +40,6 @@ app.add_middleware(
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["Authorization", "Content-Type"],
-)
-runtime = LocalModelRuntime(
-    os.getenv("SUPY_AI_CHECKPOINT", "./artifacts/supy-checkpoint"),
-    os.getenv("SUPY_AI_DEVICE", "auto"),
 )
 
 
@@ -67,6 +80,15 @@ class GenerateRequest(BaseModel):
         extra = "forbid"
 
 
+def require_api_key(authorization: str | None):
+    expected_key = os.getenv("SUPY_AI_API_KEY")
+    if not expected_key:
+        raise HTTPException(status_code=503, detail="api_auth_not_configured")
+    scheme, separator, supplied_key = (authorization or "").partition(" ")
+    if not separator or scheme.lower() != "bearer" or not secrets.compare_digest(supplied_key, expected_key):
+        raise HTTPException(status_code=401, detail="invalid_api_credentials")
+
+
 @app.get("/health")
 def health():
     return {
@@ -76,21 +98,17 @@ def health():
     }
 
 
+@app.get("/readyz")
+def readiness(response: Response):
+    if not runtime.loaded:
+        response.status_code = 503
+        return {"ready": False, "reason": "model_not_loaded"}
+    return {"ready": True, "model_loaded": True}
+
+
 @app.post("/v1/chat/completions")
-def chat_completions(
-    req: ChatRequest,
-    authorization: str | None = Header(default=None),
-):
-    expected_key = os.getenv("SUPY_AI_API_KEY")
-    if not expected_key:
-        raise HTTPException(status_code=503, detail="api_auth_not_configured")
-    scheme, separator, supplied_key = (authorization or "").partition(" ")
-    if (
-        not separator
-        or scheme.lower() != "bearer"
-        or not secrets.compare_digest(supplied_key, expected_key)
-    ):
-        raise HTTPException(status_code=401, detail="invalid_api_credentials")
+def chat_completions(req: ChatRequest, authorization: str | None = Header(default=None)):
+    require_api_key(authorization)
     if not runtime.loaded:
         raise HTTPException(status_code=503, detail="local_model_not_loaded")
     messages = [item.model_dump() for item in req.messages]
@@ -117,9 +135,7 @@ def chat_completions(
             messages.insert(0, {"role": "system", "content": context})
     try:
         validate_chat_messages(messages)
-        result = runtime.generate_messages(
-            messages, req.max_tokens, req.temperature, req.top_p
-        )
+        result = runtime.generate_messages(messages, req.max_tokens, req.temperature, req.top_p)
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {
@@ -127,25 +143,13 @@ def chat_completions(
         "id": "chatcmpl-" + secrets.token_hex(12),
         "object": "chat.completion",
         "model": "SUPY AI local checkpoint",
-        "choices": [{
-            "index": 0,
-            "message": {"role": "assistant", "content": result},
-            "finish_reason": "stop",
-        }],
+        "choices": [{"index": 0, "message": {"role": "assistant", "content": result}, "finish_reason": "stop"}],
     }
 
 
 @app.post("/v1/research")
-def research(
-    req: ResearchRequest,
-    authorization: str | None = Header(default=None),
-):
-    expected_key = os.getenv("SUPY_AI_API_KEY")
-    if not expected_key:
-        raise HTTPException(status_code=503, detail="api_auth_not_configured")
-    scheme, separator, supplied_key = (authorization or "").partition(" ")
-    if not separator or scheme.lower() != "bearer" or not secrets.compare_digest(supplied_key, expected_key):
-        raise HTTPException(status_code=401, detail="invalid_api_credentials")
+def research(req: ResearchRequest, authorization: str | None = Header(default=None)):
+    require_api_key(authorization)
     from web_research.search import search_web
     try:
         results = search_web(req.query, req.max_results, include_pages=True)
@@ -157,26 +161,12 @@ def research(
 
 
 @app.post("/v1/generate")
-def generate(
-    req: GenerateRequest,
-    authorization: str | None = Header(default=None),
-):
-    expected_key = os.getenv("SUPY_AI_API_KEY")
-    if not expected_key:
-        raise HTTPException(status_code=503, detail="api_auth_not_configured")
-    scheme, separator, supplied_key = (authorization or "").partition(" ")
-    if (
-        not separator
-        or scheme.lower() != "bearer"
-        or not secrets.compare_digest(supplied_key, expected_key)
-    ):
-        raise HTTPException(status_code=401, detail="invalid_api_credentials")
+def generate(req: GenerateRequest, authorization: str | None = Header(default=None)):
+    require_api_key(authorization)
     if not runtime.loaded:
         raise HTTPException(status_code=503, detail="local_model_not_loaded")
     try:
-        result = runtime.generate(
-            req.prompt, req.max_new_tokens, req.temperature, req.top_p
-        )
+        result = runtime.generate(req.prompt, req.max_new_tokens, req.temperature, req.top_p)
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {"text": result, "model": "SUPY AI local checkpoint"}
