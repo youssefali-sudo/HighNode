@@ -4,7 +4,7 @@ This is a native Android client for the **SUPY AI engine API**. It does not bund
 
 ## Build
 
-The repository workflow builds a debug APK on pushes that change `android/**`.
+The repository workflow builds a debug APK on pushes that change `android/**`. The browser UI has been retired; Android is a native client and connects directly to the first-party SUPY engine API.
 
 For a local build with JDK 17 and Android SDK installed:
 
