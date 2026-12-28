@@ -1,23 +1,25 @@
-# Local training
+# SUPY AI training
 
-Training is local-input-only: model and tokenizer paths must already exist.
-The tiny CPU smoke workflow validates the end-to-end mechanics; it is not a
-quality benchmark and its synthetic corpus is not suitable for real training.
+The repository currently has two distinct model configurations:
 
-Before a real run, prepare licensed data and run the preflight:
+- `supy-base.json`: a research target in the 1.5B–3B parameter range. It is a configuration, not a trained checkpoint.
+- `supy-tiny-smoke.json`: a tiny CPU model used to verify that tokenizer creation, model initialization, optimization, validation, and checkpoint export work end to end.
 
-```bash
-python scripts/prepare_dataset.py --input corpus/approved.jsonl --output-dir build/data --approved-license CC0-1.0
-python -m training.readiness --model-config configs/model/supy-base.json --train-file build/data/train.jsonl --validation-file build/data/validation.jsonl --min-parameters 1500000000 --max-parameters 3000000000
-```
+The GitHub Actions smoke run trains the tiny model for 20 epochs on the four synthetic CC0-1.0 examples in `training/smoke/train.jsonl`, with two separate validation examples. This intentionally tiny corpus is only pipeline test data. Repeated training on it will overfit and does not create a broadly useful assistant.
 
-Then train using the local model and tokenizer artifacts:
+## Run locally
+
+Install the training extra, then build a tokenizer from an approved local corpus, make the model vocabulary match the tokenizer, initialize the selected model config, and run `training/train.py`. See the commands below for the actual-data preflight:
 
 ```bash
-python training/train.py --model artifacts/model-init --tokenizer artifacts/tokenizer --train-file build/data/train.jsonl --validation-file build/data/validation.jsonl --output artifacts/supy-checkpoint --epochs 1 --batch-size 1 --gradient-accumulation-steps 8 --max-length 1024 --seed 42
+python -m training.readiness \
+  --model-config configs/model/supy-base.json \
+  --train-file build/data/train.jsonl \
+  --validation-file build/data/validation.jsonl \
+  --min-parameters 1500000000 \
+  --max-parameters 3000000000
 ```
 
-The preflight checks JSONL schema, expected split labels, exact content
-overlap between training and validation, file hashes and parameter count.
-It cannot establish dataset legality, representativeness or quality. A
-passing report is not evidence of training or model capability.
+Do not run the 1.5B–3B configuration on a free CPU CI runner: it is likely to exceed available RAM/time and is not a responsible way to claim training. Real training requires a large, documented, properly licensed corpus and accelerator resources sized for the model. No external pretrained weights or remote model downloads are used by this project.
+
+Every checkpoint must retain its training manifest, tokenizer provenance, dataset hashes, validation results, and evaluation report. A successful smoke workflow is not a production release or evidence of language capability.

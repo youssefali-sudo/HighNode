@@ -6,8 +6,8 @@ on:
     branches: [main]
     paths:
       - "training/train.py"
+      - "training/smoke/**"
       - "tokenizer/train_tokenizer.py"
-      - "data/examples/sample.jsonl"
       - "configs/model/supy-tiny-smoke.json"
       - ".github/workflows/tiny-training.yml"
 
@@ -17,7 +17,7 @@ permissions:
 jobs:
   train-tiny-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,52 +29,66 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install "torch>=2.2" "transformers>=4.45" "tokenizers>=0.20" "safetensors>=0.4" "datasets>=3.0" "accelerate>=0.34"
           python -m pip install --no-deps -e .
-      - name: Prepare local synthetic smoke corpus
+      - name: Validate split integrity
+        run: |
+          python scripts/validate_dataset.py --input training/smoke/train.jsonl
+          python scripts/validate_dataset.py --input training/smoke/validation.jsonl
+          python -m training.readiness --model-config configs/model/supy-tiny-smoke.json --train-file training/smoke/train.jsonl --validation-file training/smoke/validation.jsonl --min-parameters 1 --max-parameters 1000000 --output artifacts/readiness.json
+      - name: Train byte-level tokenizer from local synthetic corpus
+        run: |
+          python tokenizer/train_tokenizer.py --input training/smoke/corpus.txt --output artifacts/tokenizer --vocab-size 263 --min-frequency 1
+      - name: Match tiny model vocabulary to tokenizer
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
-          rows = [json.loads(line) for line in Path("data/examples/sample.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
-          texts = []
-          for row in rows:
-              for message in row["messages"]:
-                  texts.append(message["content"])
-          Path("artifacts").mkdir(exist_ok=True)
-          Path("artifacts/smoke-corpus.txt").write_text("\n".join(texts) + "\n", encoding="utf-8")
-          print(f"Prepared {len(rows)} synthetic records")
+          from transformers import AutoTokenizer
+          tokenizer = AutoTokenizer.from_pretrained("artifacts/tokenizer", local_files_only=True)
+          config = json.loads(Path("configs/model/supy-tiny-smoke.json").read_text())
+          config["vocab_size"] = len(tokenizer)
+          Path("artifacts/supy-tiny-smoke.json").write_text(json.dumps(config, indent=2))
+          print("Tokenizer/model vocabulary:", len(tokenizer))
           PY
-      - name: Train byte-level tokenizer from local sample
-        run: |
-          python tokenizer/train_tokenizer.py --input artifacts/smoke-corpus.txt --output artifacts/tokenizer --vocab-size 263 --min-frequency 1
       - name: Initialize tiny model
         run: |
-          python model/build_model.py --config configs/model/supy-tiny-smoke.json --output artifacts/initial-model --seed 42
-      - name: Run one-epoch CPU smoke training
+          python model/build_model.py --config artifacts/supy-tiny-smoke.json --output artifacts/initial-model --seed 42
+      - name: Train tiny model on all approved local smoke examples
         run: |
-          python training/train.py --model artifacts/initial-model --tokenizer artifacts/tokenizer --train-file data/examples/sample.jsonl --output artifacts/supy-tiny-smoke-trained --epochs 1 --batch-size 1 --max-length 128 --learning-rate 0.0001 --seed 42
-      - name: Verify trained checkpoint and run manifest
+          python training/train.py             --model artifacts/initial-model             --tokenizer artifacts/tokenizer             --train-file training/smoke/train.jsonl             --validation-file training/smoke/validation.jsonl             --output artifacts/supy-tiny-smoke-trained             --epochs 20             --batch-size 1             --gradient-accumulation-steps 1             --max-length 128             --learning-rate 0.0001             --weight-decay 0.01             --seed 42
+      - name: Verify checkpoint and training metrics
         run: |
           python - <<'PY'
-          import json, math
+          import json
           from pathlib import Path
           from safetensors.torch import load_file
           root = Path("artifacts/supy-tiny-smoke-trained")
           manifest = json.loads((root / "supy_training_run.json").read_text())
           assert manifest["status"] == "tiny_smoke_training_only"
-          assert manifest["train_records"] == 1
+          assert manifest["train_records"] == 4
+          assert manifest["validation_records"] == 2
           assert manifest["train_metrics"].get("train_loss") is not None
+          assert manifest["train_metrics"].get("train_loss") >= 0
           weights = list(root.glob("*.safetensors"))
           assert weights, "No safetensors checkpoint produced"
           tensors = load_file(str(weights[0]))
           assert tensors and all(bool(t.isfinite().all()) for t in tensors.values())
-          print(json.dumps({"status":manifest["status"],"train_loss":manifest["train_metrics"]["train_loss"],"records":manifest["train_records"],"weight_files":[p.name for p in weights]}, indent=2))
+          print(json.dumps({
+            "status": manifest["status"],
+            "epochs": manifest["epochs"],
+            "train_loss": manifest["train_metrics"]["train_loss"],
+            "eval_metrics": manifest["train_metrics"].get("eval_loss"),
+            "train_records": manifest["train_records"],
+            "validation_records": manifest["validation_records"],
+            "weights": [p.name for p in weights]
+          }, ensure_ascii=False, indent=2))
           PY
       - name: Upload tiny smoke-trained checkpoint
         uses: actions/upload-artifact@v4
         with:
-          name: supy-ai-tiny-smoke-trained
+          name: supy-ai-tiny-smoke-trained-not-for-production
           path: |
             artifacts/supy-tiny-smoke-trained/
             artifacts/tokenizer/
+            artifacts/readiness.json
           if-no-files-found: error
           retention-days: 30
