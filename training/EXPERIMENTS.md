@@ -77,7 +77,7 @@ The checkpoint is finite and downloadable, but its measured output quality is no
 - Training: 8 CPU epochs on the fixed synthetic bilingual arithmetic dataset; assistant-only loss enabled.
 - Train loss: 1.13178; final validation loss reported by the trainer at epoch 8: 0.68196.
 - Held-out test: 120 cases; accepted answers **25 / 120 = 20.83%**; normalized exact match **20.83%**; mean reference token F1 **0.208333**.
-- Language slices: Arabic 13 / 29 = 44.83%; English 0 / 91 = 0%.
+- Language slices: Arabic 14 / 60 = 23.33% (95% Wilson CI: 14.44%–35.44%); English 11 / 60 = 18.33% (95% Wilson CI: 10.56%–29.92%). Overall 95% Wilson CI: 14.53%–28.95%.
 
 The aggregate is highly imbalanced by language and must not be interpreted as bilingual competence. The test set is small and synthetic. This result is below the earlier baseline and should remain visible rather than being replaced by a more favorable run.
 
