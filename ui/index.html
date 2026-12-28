@@ -50,7 +50,7 @@
           </div>
           <p class="capability-disclaimer">هذه وحدات تعريفية للنسخة البحثية؛ لا يتم التحكم في الهاتف أو المنزل ولا تنفيذ فحص أمني من هذه الصفحة حاليًا.</p>
         </section>
-        <div class="connect-note" id="connectNote">نواة SUPY المستقلة هي المحرك الأساسي. اضبط عنوان خادمها ومفتاحها من الإعدادات؛ ويمكن اختيار OpenAI كمساعد احتياطي منفصل عند تعذر النواة.</div>
+        <div class="connect-note" id="connectNote">نواة SUPY المستقلة هي المحرك الوحيد. اضبط عنوان خادمها ومفتاحها من الإعدادات؛ لا يعتمد النظام على واجهات نماذج خارجية.</div>
       </div>
       <div class="messages" id="messages" aria-live="polite"></div>
     </section>
@@ -58,7 +58,7 @@
       <form class="composer" id="composer">
         <textarea id="prompt" rows="1" maxlength="20000" placeholder="اكتب رسالتك إلى SUPY AI..." aria-label="رسالتك"></textarea>
         <div class="composer-bottom">
-          <div class="composer-hint"><span>↵</span> للإرسال · Shift + ↵ لسطر جديد</div><label class="web-toggle"><input id="webSearch" type="checkbox"> بحث الإنترنت</label><label class="web-toggle auxiliary-toggle"><input id="auxiliaryHelper" type="checkbox"> مساعد OpenAI عند تعذر النواة</label>
+          <div class="composer-hint"><span>↵</span> للإرسال · Shift + ↵ لسطر جديد</div><label class="web-toggle"><input id="webSearch" type="checkbox"> بحث الإنترنت</label>
           <button class="send-btn" id="sendBtn" type="submit" aria-label="إرسال">↑</button>
         </div>
       </form>
@@ -71,7 +71,7 @@
     <div class="dialog-head"><div><small>CONNECTION</small><h2>إعدادات الاتصال</h2></div><button class="icon-btn" value="cancel" aria-label="إغلاق">×</button></div>
     <label>عنوان API<input id="apiUrl" type="url" placeholder="http://127.0.0.1:8000" value="http://127.0.0.1:8000"></label>
     <label>مفتاح نواة SUPY API<input id="apiKey" type="password" autocomplete="off" placeholder="SUPY_AI_API_KEY"></label>
-    <p class="security-note">هذا المفتاح خاص بخادم نواة SUPY. مفتاح OpenAI محفوظ على الخادم فقط ولا يظهر في المتصفح. المساعد الإضافي يظل مغلقًا حتى إعداد تسجيل دخول وحدود استخدام آمنة.</p>
+    <p class="security-note">هذا المفتاح خاص بخادم نواة SUPY المستقلة. لا تُدخل مفاتيح خدمات خارجية هنا.</p>
     <div class="dialog-actions"><button class="save-btn" id="saveSettings" value="default">حفظ الإعدادات</button><button class="cancel-btn" value="cancel">إلغاء</button></div>
   </form>
 </dialog>
