@@ -34,6 +34,37 @@ This score is weak and does not establish reliable arithmetic, conversation, Ara
 
 The workflow's green status means the pipeline ran and produced a finite checkpoint; it does not mean the model passed its quality test. This result is a regression in the measured task and must remain visible in the project record.
 
+
+## EXP-003: expanded multi-domain assistant-only run
+
+**Status:** workflow completed successfully; model quality failed the held-out gate.
+
+- Run: [GitHub Actions run 52264275260](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52264275260).
+- Artifact: [supy-ai-multidomain-research-checkpoint](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52264275260/artifacts/18038086658) (temporary artifact; 78.9 MB).
+- Commit: `2470e58a4c0d787121109e7fec4e45f36c8af1b1`.
+- Parameters: 3,082,496; random initialization.
+- Training: 10 CPU epochs, 4,176 synthetic bilingual records; 528 validation records.
+- Objective: assistant-only loss enabled.
+- Assistant targets: 9,026 training tokens and 1,164 validation tokens; zero examples without target tokens.
+- Train loss: 0.83567; validation loss: 0.92411.
+- Held-out test: 520 cases; accepted-answer rate **0%**, normalized exact match **0%**, mean reference token F1 **0%**.
+
+This confirms that target masking and coverage checks execute, but the model did not learn the measured bounded tasks adequately.
+
+## EXP-004: extended synthetic arithmetic with target coverage checks
+
+**Status:** workflow completed successfully; model quality failed the held-out gate.
+
+- Run: [GitHub Actions run 52264281085](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52264281085).
+- Artifact: [supy-ai-arithmetic-research-checkpoint](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52264281085/artifacts/18036709354) (temporary artifact; 75.7 MB).
+- Commit: `b15fd5b8d76fcb4c6f8dd5e1d3ad7b50747a9b09`.
+- Parameters: 2,955,008; random initialization.
+- Training: 8 CPU epochs, 1,162 synthetic training records; 138 validation records.
+- Train loss: 1.10529.
+- Held-out test: 120 cases; accepted-answer rate **0%**, normalized exact match **0%**, mean reference token F1 **0%**.
+
+The checkpoint is finite and downloadable, but its measured output quality is not acceptable for assistant use.
+
 ## Interpretation
 
 The experiments prove that the repository can generate deterministic data, train a small model from random initialization, save safetensors weights and run a held-out evaluation. They also show that successful training infrastructure does not guarantee useful output. The synthetic task is too narrow to represent natural language or assistant quality.
