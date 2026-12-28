@@ -17,7 +17,7 @@
 - [x] Generate and validate a deterministic bilingual synthetic suite across arithmetic, Boolean logic, string transforms and Python-output tasks
 - [x] Complete five-epoch 3.08M multi-domain CPU research training and held-out evaluation (12.38% exact match; research baseline only)
 - [ ] Build a diverse, reviewed Arabic/Egyptian/English/code corpus
-- [ ] Reproducible 1.5B–3B pretraining
+- [x] Add and analytically validate a ~10.093B dense GQA architecture blueprint (not trained)\n- [ ] Build distributed GPU training backend with checkpoint recovery and hardware preflight\n- [ ] Qualify GPU compute and large approved pretraining corpus\n- [ ] Reproducible 10B pretraining
 - [ ] Instruction and safety tuning
 - [x] Local evaluation harness with exact-match, category and latency reporting scaffold\n- [x] Multi-domain CPU research-training workflow and per-category held-out evaluation pipeline
 - [ ] Quality, privacy and performance report

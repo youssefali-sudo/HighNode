@@ -1,10 +1,10 @@
 # SUPY AI Model Card — Research status
 
-**Status:** No production or general-purpose SUPY AI model has been released.
+**Status:** No production or general-purpose SUPY AI model has been released. A ~10.093B dense architecture blueprint exists, but it has not been instantiated as a trained checkpoint.
 
 ## Intended direction
 
-- Architecture: decoder-only Transformer, with a long-term research target of 1.5B–3B parameters.
+- Architecture: decoder-only Transformer. A dense ~10.093B GQA blueprint is documented; it is an untrained target specification.
 - Target languages: Arabic (including Egyptian Arabic) and English.
 - Target tasks: conversation, programming, reasoning-oriented workflows and structured output.
 
@@ -20,7 +20,7 @@ See [training/EXPERIMENTS.md](training/EXPERIMENTS.md) for run links, settings a
 
 ## Not established
 
-No evidence currently establishes reliable general conversation, Arabic fluency, Egyptian dialect competence, coding ability, broad reasoning, factual reliability, safety robustness, commercial-model parity, or performance on real-world user prompts.
+No evidence currently establishes that the 10B blueprint has been trained, or reliable general conversation, Arabic fluency, Egyptian dialect competence, coding ability, broad reasoning, factual reliability, safety robustness, commercial-model parity, or performance on real-world user prompts.
 
 ## Data and training
 

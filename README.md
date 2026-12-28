@@ -33,7 +33,7 @@ SUPY AI is a standalone project. Integration with SUPY OS is optional and isolat
 | Capability | Current state |
 |---|---|
 | Independent project/repository | Foundation initialized |
-| Model architecture | Configurable decoder-only Transformer; parameter estimator and shape checks |
+| Model architecture | Configurable decoder-only Transformer; 10.093B dense architecture blueprint added (not trained) |
 | Dataset pipeline | JSONL validation, license allow-list, exact deduplication, deterministic splits, provenance, plus a 4-category bilingual synthetic research suite |
 | Tokenizer | Byte-level BPE trainer, chat template, corpus hash manifest and quality evaluation utility |
 | Training | Reproducible CPU workflows; 3.08M-parameter multi-domain synthetic experiment completed |
@@ -43,7 +43,7 @@ SUPY AI is a standalone project. Integration with SUPY OS is optional and isolat
 | UI | Static browser client; self-hosted testing interface, not a managed public service |
 | Quantization / GGUF / ONNX | Planned; conversion and parity validation not implemented |
 | SUPY OS bridge | Optional contract only; no privileged OS actions |
-| Trained SUPY weights | 3.08M narrow-domain synthetic research artifact; not a general assistant |
+| Trained SUPY weights | 3.08M narrow-domain synthetic research artifact; 10B target is architecture-only, not trained |
 
 ## Product vision — independent, Arabic-first intelligence
 
@@ -96,7 +96,7 @@ SUPY AI
 └── tests/                Offline unit and contract tests
 ```
 
-See [architecture](docs/ARCHITECTURE.md), [dataset governance](data/README.md) and [model card](MODEL_CARD.md).
+See [architecture](docs/ARCHITECTURE.md), [10B dense blueprint](docs/SUPY_10B_BLUEPRINT.md), [10B training gates](training/10B_TRAINING_PLAN.md), [dataset governance](data/README.md) and [model card](MODEL_CARD.md).
 
 ## Quick start
 
@@ -185,4 +185,4 @@ Page enrichment attempts to extract readable text from up to three search-result
 
 ### Expanded synthetic training data
 
-The generator covers bilingual exact-answer arithmetic (addition, subtraction, multiplication, integer division, modulo, comparisons, and small powers), Boolean logic, string transforms, and Python print-expression outputs. These CC0 synthetic tasks are pipeline/debugging material only; they are not a substitute for licensed natural-language pretraining data. The 1.8B configuration remains an untrained target specification.
+The generator covers bilingual exact-answer arithmetic (addition, subtraction, multiplication, integer division, modulo, comparisons, and small powers), Boolean logic, string transforms, and Python print-expression outputs. These CC0 synthetic tasks are pipeline/debugging material only; they are not a substitute for licensed natural-language pretraining data. The former 1.8B configuration remains an untrained research specification. A separate 10.093B dense blueprint is now documented in [SUPY_10B_BLUEPRINT.md](docs/SUPY_10B_BLUEPRINT.md); it is architecture-only, not a trained checkpoint.

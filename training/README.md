@@ -1,9 +1,9 @@
 # SUPY AI training
 
-The repository currently has two distinct model configurations:
+The repository currently has three distinct model configurations:
 
 - `supy-base.json`: a research target in the 1.5B–3B parameter range. It is a configuration, not a trained checkpoint.
-- `supy-tiny-smoke.json`: a tiny CPU model used to verify that tokenizer creation, model initialization, optimization, validation, and checkpoint export work end to end.
+- `supy-tiny-smoke.json`: a tiny CPU model used to verify that tokenizer creation, model initialization, optimization, validation, and checkpoint export work end to end.\n- `supy-10b-dense.json`: a ~10.093B dense GQA architecture blueprint only. Do not allocate it on free CPU CI or low-memory devices; it is not trained. See [`10B_TRAINING_PLAN.md`](10B_TRAINING_PLAN.md).
 
 The GitHub Actions smoke run trains the tiny model for 20 epochs on the four synthetic CC0-1.0 examples in `training/smoke/train.jsonl`, with two separate validation examples. This intentionally tiny corpus is only pipeline test data. Repeated training on it will overfit and does not create a broadly useful assistant.
 
