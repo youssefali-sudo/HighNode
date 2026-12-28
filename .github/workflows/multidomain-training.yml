@@ -2,6 +2,12 @@ name: SUPY AI Multi-Domain CPU Research Training
 
 on:
   workflow_dispatch:
+    inputs:
+      training_seed:
+        description: "Random initialization/training seed (dataset split stays fixed at 42)"
+        required: true
+        default: "43"
+        type: string
   push:
     branches: [main]
     paths:
@@ -20,6 +26,9 @@ jobs:
   train:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      TRAINING_SEED: ${{ inputs.training_seed || '42' }}
+      DATA_SEED: "42"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,8 +40,20 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install "torch>=2.2" "transformers>=4.45,<5" "tokenizers>=0.20" "safetensors>=0.4" "datasets>=3.0" "accelerate>=0.34"
           python -m pip install --no-deps -e .
+      - name: Validate reproducibility seed
+        run: |
+          python - <<'PY'
+          import os
+          seed = os.environ["TRAINING_SEED"]
+          if not seed.isascii() or not seed.isdecimal():
+              raise SystemExit("TRAINING_SEED must be a non-negative integer")
+          if int(seed) > 2147483647:
+              raise SystemExit("TRAINING_SEED must be <= 2147483647")
+          print(f"Training seed: {int(seed)}")
+          print(f"Fixed dataset seed: {os.environ['DATA_SEED']}")
+          PY
       - name: Generate bilingual multi-domain dataset
-        run: python scripts/generate_synthetic_multidomain.py --output-dir artifacts/dataset --seed 42
+        run: python scripts/generate_synthetic_multidomain.py --output-dir artifacts/dataset --seed "$DATA_SEED"
       - name: Validate and check split readiness
         run: |
           for split in train validation test; do
@@ -54,10 +75,10 @@ jobs:
           Path("artifacts/model-config.json").write_text(json.dumps(config, indent=2) + "\n")
           print("Tokenizer vocabulary:", len(tokenizer))
           PY
-          python model/build_model.py --config artifacts/model-config.json --output artifacts/model-init --seed 42
+          python model/build_model.py --config artifacts/model-config.json --output artifacts/model-init --seed "$TRAINING_SEED"
       - name: Train from random initialization on CPU
         run: |
-          python training/train.py --model artifacts/model-init --tokenizer artifacts/tokenizer --train-file artifacts/dataset/train.jsonl --validation-file artifacts/dataset/validation.jsonl --output artifacts/supy-multidomain-checkpoint --epochs 10 --batch-size 16 --gradient-accumulation-steps 1 --max-length 96 --learning-rate 0.0003 --weight-decay 0.01 --warmup-ratio 0.03 --lr-scheduler-type cosine --max-grad-norm 1.0 --seed 42 --assistant-only-loss
+          python training/train.py --model artifacts/model-init --tokenizer artifacts/tokenizer --train-file artifacts/dataset/train.jsonl --validation-file artifacts/dataset/validation.jsonl --output artifacts/supy-multidomain-checkpoint --epochs 10 --batch-size 16 --gradient-accumulation-steps 1 --max-length 96 --learning-rate 0.0003 --weight-decay 0.01 --warmup-ratio 0.03 --lr-scheduler-type cosine --max-grad-norm 1.0 --seed "$TRAINING_SEED" --assistant-only-loss
       - name: Evaluate held-out multilingual and multi-domain test split
         run: |
           python scripts/evaluate_local.py --checkpoint artifacts/supy-multidomain-checkpoint --input artifacts/dataset/evaluation.jsonl --output artifacts/evaluation-report.json --max-new-tokens 16
@@ -89,6 +110,8 @@ jobs:
             "status": "trained_from_random_initialization_on_synthetic_multidomain_data",
             "parameter_count": sum(t.numel() for t in tensors.values()),
             "epochs": training["epochs"],
+            "training_seed": training["seed"],
+            "dataset_seed": generation["seed"],
             "train_records": training["train_records"],
             "validation_records": training["validation_records"],
             "train_loss": training["train_metrics"].get("train_loss"),
