@@ -76,7 +76,7 @@ jobs:
           assert cfg["model_type"] == "llama"
           assert cfg["vocab_size"] == 512
           assert run["status"] == "trained_from_random_initialization"
-          with safe_open("publish/model.safetensors", framework="pt", device="cpu") as f:
+          with safe_open("publish/model.safetensors", framework="np", device="cpu") as f:
               keys = list(f.keys())
               assert keys, "empty safetensors file"
               print(f"Validated checkpoint: {len(keys)} tensors")
