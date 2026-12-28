@@ -18,12 +18,12 @@ runtime = LocalModelRuntime(
 
 def provider_mode() -> str:
     mode = os.getenv("SUPY_AI_PROVIDER", "local").strip().lower()
-    return mode if mode in {"local", "external"} else "invalid"
+    return mode if mode in {"local", "external", "openai"} else "invalid"
 
 
 def provider_ready() -> bool:
     mode = provider_mode()
-    return runtime.loaded if mode == "local" else (mode == "external" and external_provider_configured())
+    return runtime.loaded if mode == "local" else (mode in {"external", "openai"} and external_provider_configured())
 
 
 @asynccontextmanager
@@ -155,7 +155,7 @@ def chat_completions(req: ChatRequest, authorization: str | None = Header(defaul
         validate_chat_messages(messages)
         if mode == "external":
             result = generate_external_chat(messages, req.max_tokens, req.temperature, req.top_p)
-            model_name = os.getenv("SUPY_AI_EXTERNAL_MODEL", "external")
+            model_name = os.getenv("OPENAI_MODEL", "openai") if mode == "openai" else os.getenv("SUPY_AI_EXTERNAL_MODEL", "external")
         else:
             if not runtime.loaded:
                 raise HTTPException(status_code=503, detail="local_model_not_loaded")
