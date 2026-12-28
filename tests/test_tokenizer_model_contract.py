@@ -11,7 +11,7 @@ class TokenizerModelContractTests(unittest.TestCase):
         self.assertIn("[USER]\n", CHAT_TEMPLATE)
         self.assertIn("[ASSISTANT]\n", CHAT_TEMPLATE)
         self.assertIn("{{ eos_token }}\n", CHAT_TEMPLATE)
-        self.assertIn("[ASSISTANT]\\n{% endif %}", CHAT_TEMPLATE)
+        self.assertIn("[ASSISTANT]\n{% endif %}", CHAT_TEMPLATE)
 
     def test_model_configs_match_supys_reserved_token_order(self):
         expected = {
