@@ -25,7 +25,7 @@ An independent language-model research project with a first-party model stack, n
 | <img src="https://img.shields.io/badge/ANDROID-APK-2563EB?style=flat-square" alt="Android"/> | <img src="https://img.shields.io/badge/WINDOWS-DESKTOP-64748B?style=flat-square" alt="Windows"/> | <img src="https://img.shields.io/badge/DOCKER-ENGINE-0EA5E9?style=flat-square" alt="Docker"/> |
 |---|---|---|
 | Native Android client | Portable Windows x64 client | Self-hosted inference API |
-| [Open latest APK build](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52252902879) | [Open latest Windows build](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52252908394) | [Deployment guide](docs/CLOUD_DEPLOYMENT.md) |
+| [Open latest APK build](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52253300227) | [Open latest Windows build](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52252908394) | [Deployment guide](docs/CLOUD_DEPLOYMENT.md) |
 
 <sub>Android and Windows links open GitHub Actions. Download the artifact from the run page. These are debug/test builds, not signed store releases.</sub>
 
@@ -58,7 +58,7 @@ A 3.08M-parameter model was trained from random initialization on a small synthe
 
 ### Android APK
 
-1. Open the [latest Android Actions run](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52252902879).
+1. Open the [latest Android Actions run](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52253300227).
 2. Find **Artifacts** and download `supy-ai-android-debug`.
 3. Extract the archive and install the APK on a compatible Android device.
 4. Configure the client with an available SUPY engine endpoint.
