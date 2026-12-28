@@ -7,6 +7,7 @@ ROLE_MARKERS = {
 
 
 def build_chat_example(messages, eos_token=""):
+    """Render the exact SUPY chat wire format and mark assistant targets."""
     if not isinstance(messages, list) or not messages:
         raise ValueError("messages_must_be_nonempty_list")
     parts = []
@@ -23,14 +24,15 @@ def build_chat_example(messages, eos_token=""):
         parts.append(prefix)
         cursor += len(prefix)
         parts.append(content)
-        if role == "assistant":
-            assistant_spans.append((cursor, cursor + len(content)))
         cursor += len(content)
+        if role == "assistant" and eos_token:
+            parts.append(eos_token)
+            assistant_spans.append((cursor - len(content), cursor + len(eos_token)))
+            cursor += len(eos_token)
+        elif role == "assistant":
+            assistant_spans.append((cursor - len(content), cursor))
         parts.append("\n")
         cursor += 1
-    if eos_token and assistant_spans:
-        parts.append(eos_token)
-        assistant_spans.append((cursor, cursor + len(eos_token)))
     if not assistant_spans:
         raise ValueError("conversation_has_no_assistant_response")
     return {"text": "".join(parts), "assistant_spans": assistant_spans}
