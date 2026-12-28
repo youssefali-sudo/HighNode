@@ -186,3 +186,8 @@ Page enrichment attempts to extract readable text from up to three search-result
 ### Expanded synthetic training data
 
 The generator covers bilingual exact-answer arithmetic (addition, subtraction, multiplication, integer division, modulo, comparisons, and small powers), Boolean logic, string transforms, and Python print-expression outputs. These CC0 synthetic tasks are pipeline/debugging material only; they are not a substitute for licensed natural-language pretraining data. The former 1.8B configuration remains an untrained research specification. A separate 10.093B dense blueprint is now documented in [SUPY_10B_BLUEPRINT.md](docs/SUPY_10B_BLUEPRINT.md); it is architecture-only, not a trained checkpoint.
+
+
+## Cloud inference preparation
+
+The repository now includes a Dockerized inference service with checkpoint auto-loading, GPU device selection, a readiness endpoint, and a private-volume deployment template. See [Cloud deployment and training preparation](docs/CLOUD_DEPLOYMENT.md). This is deployment source code only: no GPU host or cloud billing has been provisioned, no model weights are included, and distributed 10B training is still a separate engineering milestone.

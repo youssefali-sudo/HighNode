@@ -28,37 +28,28 @@ def validate_chat_messages(messages):
         else:
             seen_non_system = True
             if role == previous_role:
-                raise ValueError("conversation_roles_must_alternate")
+                raise ValueError(f"conversation_roles_must_alternate")
             previous_role = role
     if messages[-1]["role"] != "user":
         raise ValueError("last_message_must_be_user")
 
 
 def format_chat_prompt(messages, tokenizer):
-    """Render a validated conversation using a tokenizer template or safe fallback."""
     validate_chat_messages(messages)
     if getattr(tokenizer, "chat_template", None):
-        return tokenizer.apply_chat_template(
-            messages, tokenize=False, add_generation_prompt=True
-        )
+        return tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
     markers = {"system": "[SYSTEM]", "user": "[USER]", "assistant": "[ASSISTANT]"}
-    return "".join(
-        f"{markers[item['role']]}\n{item['content']}\n"
-        for item in messages
-    ) + "[ASSISTANT]\n"
+    return "".join(f"{markers[item['role']]}\n{item['content']}\n" for item in messages) + "[ASSISTANT]\n"
 
 
 def validate_generation_request(prompt, max_new_tokens, temperature, top_p):
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("prompt_must_be_nonempty")
-    if (not isinstance(max_new_tokens, int) or isinstance(max_new_tokens, bool)
-            or not 1 <= max_new_tokens <= 2048):
+    if not isinstance(max_new_tokens, int) or isinstance(max_new_tokens, bool) or not 1 <= max_new_tokens <= 2048:
         raise ValueError("max_new_tokens_out_of_range")
-    if (not isinstance(temperature, (int, float)) or isinstance(temperature, bool)
-            or not math.isfinite(temperature) or not 0 <= temperature <= 2):
+    if not isinstance(temperature, (int, float)) or isinstance(temperature, bool) or not math.isfinite(temperature) or not 0 <= temperature <= 2:
         raise ValueError("temperature_out_of_range")
-    if (not isinstance(top_p, (int, float)) or isinstance(top_p, bool)
-            or not math.isfinite(top_p) or not 0 < top_p <= 1):
+    if not isinstance(top_p, (int, float)) or isinstance(top_p, bool) or not math.isfinite(top_p) or not 0 < top_p <= 1:
         raise ValueError("top_p_out_of_range")
 
 
@@ -69,11 +60,16 @@ class LocalModelRuntime:
         self._model = None
         self._tokenizer = None
         self._lock = RLock()
+        self._resolved_device = None
 
     @property
     def loaded(self):
         with self._lock:
             return self._model is not None and self._tokenizer is not None
+
+    @property
+    def resolved_device(self):
+        return self._resolved_device
 
     def load(self):
         with self._lock:
@@ -82,9 +78,15 @@ class LocalModelRuntime:
             if not self.checkpoint.is_dir():
                 raise FileNotFoundError(f"Local checkpoint missing: {self.checkpoint}")
             try:
+                import torch
                 from transformers import AutoModelForCausalLM, AutoTokenizer
             except ImportError as exc:
                 raise RuntimeError("Install inference extras") from exc
+            target_device = self.device
+            if target_device == "auto":
+                target_device = "cuda" if torch.cuda.is_available() else "cpu"
+            if target_device.startswith("cuda") and not torch.cuda.is_available():
+                raise RuntimeError("cuda_requested_but_unavailable")
             tokenizer = AutoTokenizer.from_pretrained(
                 str(self.checkpoint), local_files_only=True, trust_remote_code=False
             )
@@ -93,12 +95,12 @@ class LocalModelRuntime:
                 local_files_only=True,
                 trust_remote_code=False,
                 torch_dtype="auto",
+                device_map={"": target_device},
             )
-            if self.device != "auto":
-                model.to(self.device)
             model.eval()
             self._tokenizer = tokenizer
             self._model = model
+            self._resolved_device = target_device
 
     def generate_messages(self, messages, max_new_tokens=256, temperature=0.7, top_p=0.9):
         validate_chat_messages(messages)
@@ -120,16 +122,11 @@ class LocalModelRuntime:
             inputs = self._tokenizer(prompt, return_tensors="pt", add_special_tokens=add_special_tokens)
             input_length = inputs["input_ids"].shape[1]
             context_limit = getattr(self._model.config, "max_position_embeddings", None)
-            if isinstance(context_limit, int) and context_limit > 0:
-                if input_length + max_new_tokens > context_limit:
-                    raise ValueError("context_window_exceeded")
+            if isinstance(context_limit, int) and context_limit > 0 and input_length + max_new_tokens > context_limit:
+                raise ValueError("context_window_exceeded")
             device = next(self._model.parameters()).device
             inputs = {key: value.to(device) for key, value in inputs.items()}
-            generation_args = {
-                **inputs,
-                "max_new_tokens": max_new_tokens,
-                "do_sample": temperature > 0,
-            }
+            generation_args = {**inputs, "max_new_tokens": max_new_tokens, "do_sample": temperature > 0}
             if temperature > 0:
                 generation_args["temperature"] = temperature
                 generation_args["top_p"] = top_p
@@ -142,6 +139,4 @@ class LocalModelRuntime:
                 generation_args["eos_token_id"] = self._tokenizer.eos_token_id
             with torch.inference_mode():
                 output = self._model.generate(**generation_args)
-            return self._tokenizer.decode(
-                output[0][input_length:], skip_special_tokens=True
-            )
+            return self._tokenizer.decode(output[0][input_length:], skip_special_tokens=True)

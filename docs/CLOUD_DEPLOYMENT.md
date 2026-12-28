@@ -1,0 +1,88 @@
+# Cloud deployment and training preparation
+
+## What this deploys
+
+This is a containerized **inference API** for a SUPY checkpoint that already exists on disk. It does not create a cloud account, rent a GPU, train weights, or download model files. The checkpoint is mounted read-only from private persistent storage. The API refuses to run inference until the local checkpoint loads.
+
+The current 10B configuration is an architecture blueprint only. The current trainer is single-process and does not implement FSDP/DeepSpeed, tensor parallelism, optimizer sharding, or multi-node recovery. **Do not launch 10B training with the current trainer.** The GPU deployment below is for inference and smaller validated experiments only.
+
+## Required host
+
+- A Linux x86_64 GPU VM with an NVIDIA GPU supported by the installed PyTorch build.
+- Docker Engine and Docker Compose v2.
+- NVIDIA driver and NVIDIA Container Toolkit.
+- Persistent private disk containing a compatible SUPY checkpoint and tokenizer.
+- A DNS name and HTTPS reverse proxy/load balancer for public access.
+
+The 10B blueprint has about 10.09B parameters. Weight memory alone is roughly 20.2 GB in BF16/FP16 or 40.4 GB in FP32, before runtime overhead and KV cache. Actual requirements depend on context length, batch size, kernels and quantization. The current runtime does not provide a validated 10B quantized serving path.
+
+## Configure and start
+
+1. Build or obtain a checkpoint through the documented SUPY training pipeline. Keep its tokenizer, config.json, safetensors, and training manifest together.
+2. Put the checkpoint on a private persistent volume on the GPU host. Never commit weights or credentials to Git.
+3. Set environment variables in the host's secret manager or shell. Generate a long random API key; do not put it in the repository, Docker image, Android APK, or a shared public config.
+
+Example host environment:
+
+```bash
+export SUPY_AI_API_KEY='replace-with-a-long-random-secret'
+export SUPY_AI_CHECKPOINT_HOST_PATH='/srv/supy/checkpoints/active'
+export SUPY_AI_DEVICE='cuda'
+export SUPY_AI_CORS_ORIGINS='https://your-approved-client.example'
+```
+
+4. Start the service:
+
+```bash
+docker compose up --build -d
+docker compose logs -f supy-api
+```
+
+5. Check local readiness on the host:
+
+```bash
+curl -fsS http://127.0.0.1:8000/health
+curl -fsS http://127.0.0.1:8000/readyz
+```
+
+6. Put a TLS reverse proxy in front of port 8000. Keep port 8000 private, restrict ingress, enable request/time limits and rate limiting, and forward the Authorization header. Do not expose the raw container port directly to the internet.
+
+## API check
+
+```bash
+curl -fsS http://127.0.0.1:8000/v1/chat/completions \
+  -H "Authorization: Bearer $SUPY_AI_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"messages":[{"role":"user","content":"عرّف نفسك باختصار"}],"max_tokens":80}'
+```
+
+The response is generated only by the mounted local SUPY checkpoint. There is no third-party model fallback. A successful health check is not a quality benchmark; evaluate the checkpoint on held-out Arabic, Egyptian Arabic, English, coding, reasoning, factuality and safety suites before inviting users.
+
+## Training path and current blockers
+
+The supported training entry point is training/train.py. It loads local model/tokenizer paths only and records data hashes and run metadata. Before any real run:
+
+- Prepare licensed, human-reviewed train/validation/test JSONL files; keep test data isolated.
+- Train the SUPY tokenizer on the training split and match its vocabulary size to the model config.
+- Run python -m training.readiness with the chosen config and data.
+- Run a tiny smoke experiment first, then profile an intermediate model on the target GPU.
+- Preserve checkpoints, tokenizer files, dataset manifests, hardware/software inventory, logs and evaluation reports on persistent storage.
+
+The existing trainer does not yet implement mixed-precision policy controls, gradient checkpointing, FSDP/DeepSpeed, tensor parallelism, optimizer-state sharding, preemption-safe distributed resume, or a multi-node launcher. Those are mandatory engineering gates before attempting the 10B target. A single GPU VM does not make the 10B plan trainable by itself.
+
+## Operational safety
+
+- Use one worker per GPU for this initial runtime; the runtime serializes generation with a process-local lock.
+- Keep model files mounted read-only and run the container as its unprivileged user.
+- Store API credentials in a secret manager. Rotate credentials after any suspected exposure.
+- Restrict CORS to exact client origins; CORS is not authentication.
+- Add a gateway-level rate limit, request-size cap, TLS, access logs with secrets redacted, monitoring and backups before public beta.
+- Web search is optional and sends the search query to its configured external search provider. Leave it disabled unless that data flow is acceptable.
+- Generated text is untrusted; this API does not execute generated code or grant the model host/OS privileges.
+
+## Status
+
+Containerized inference scaffold: implemented in source.
+Cloud GPU host, checkpoint storage, TLS, secrets and billing: operator-provided; not provisioned by this repository.
+10B distributed training: not implemented.
+Production public service: not approved until security, load, privacy and model-quality gates pass.
