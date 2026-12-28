@@ -3,7 +3,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from inference.runtime import LocalModelRuntime, validate_generation_request
+from inference.runtime import (
+    LocalModelRuntime,
+    format_chat_prompt,
+    validate_generation_request,
+)
+from training.assistant_mask import build_chat_example
 
 
 class RuntimeContracts(unittest.TestCase):
@@ -32,6 +37,33 @@ class RuntimeContracts(unittest.TestCase):
             with self.subTest(args=args):
                 with self.assertRaises(ValueError):
                     validate_generation_request(*args)
+
+    def test_inference_prompt_is_exact_training_prefix(self):
+        class FallbackTokenizer:
+            chat_template = None
+
+        prompt_messages = [
+            {"role": "system", "content": "Be concise."},
+            {"role": "user", "content": "ما عاصمة مصر؟"},
+        ]
+        training_messages = prompt_messages + [
+            {"role": "assistant", "content": "القاهرة."}
+        ]
+        prompt = format_chat_prompt(prompt_messages, FallbackTokenizer())
+        rendered = build_chat_example(training_messages, eos_token="[EOS]")
+        assistant_start = rendered["assistant_spans"][0][0]
+        self.assertEqual(prompt, rendered["text"][:assistant_start])
+        self.assertTrue(prompt.endswith("[ASSISTANT]\n"))
+
+    def test_inference_rejects_non_alternating_messages(self):
+        class FallbackTokenizer:
+            chat_template = None
+
+        with self.assertRaisesRegex(ValueError, "conversation_roles_must_alternate"):
+            format_chat_prompt([
+                {"role": "user", "content": "first"},
+                {"role": "user", "content": "second"},
+            ], FallbackTokenizer())
 
 
 if __name__ == "__main__":
