@@ -31,3 +31,20 @@ The split proportions are approximate (90/5/5), especially for small corpora.
 This is exact-duplicate prevention, not semantic deduplication or a guarantee
 against benchmark contamination. Review data quality, privacy, consent and
 license compatibility before training.
+
+
+## Quality profiling
+
+After validation and preparation, inspect a local split without uploading its
+contents:
+
+```bash
+python -m supy_ai.data.quality --input build/dataset/train.jsonl --output build/dataset/quality-train.json
+python -m supy_ai.data.quality --input build/dataset/validation.jsonl --output build/dataset/quality-validation.json
+```
+
+The report summarizes declared language, source, license, category, conversation
+length, exact duplicates, and a coarse Unicode script profile. The script profile
+is only a heuristic (Arabic/Latin/mixed/other), not language identification.
+It cannot verify factual correctness, permission, consent, or suitability.
+Human review and provenance approval remain mandatory.
