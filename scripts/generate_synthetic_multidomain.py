@@ -150,7 +150,7 @@ def main():
             category_counts[split_name][key] = category_counts[split_name].get(key, 0) + 1
 
     report = {
-        "generator": "supy_multidomain_v2",
+        "generator": "supy_multidomain_v3",
         "seed": args.seed,
         "license": "CC0-1.0",
         "source": "deterministic rules and fixed vocabulary in this repository",
