@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111f">
 <meta name="description" content="SUPY AI — مشروع ذكاء اصطناعي مستقل، تطبيقات Android وWindows ومحرك استدلال ذاتي الاستضافة.">
-<title>SUPY AI — Built Beyond Limits</title>
+<title>SUPY AI — Your AI, Your Tools</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -25,27 +25,49 @@ footer{border-top:1px solid var(--line);padding:25px 0;color:#72869e;font-size:1
 @media(max-width:850px){.metrics{margin-top:0}.host-note{align-items:flex-start;flex-direction:column}.links{display:none}.menu{display:block}.hero{grid-template-columns:1fr;padding-top:55px;text-align:center}.hero-copy{display:flex;flex-direction:column;align-items:center}.hero p{font-size:14px}.hero-visual{min-height:390px}.section-head{display:block}.section-head p{margin-top:12px}.download-grid,.feature-grid{grid-template-columns:1fr 1fr}.contact{display:block}.contact-actions{margin-top:22px}}
 @media(max-width:560px){.metrics{gap:8px}.metric{padding:13px 7px}.metric span{font-size:9px}.wrap{width:min(100% - 28px,1160px)}.nav{height:66px}.brand img{width:36px;height:36px}.brand span{font-size:16px}.hero{min-height:0;padding:48px 0 35px}.hero h1{font-size:48px}.hero p{font-size:13px}.hero-visual{min-height:330px}.emblem{width:235px}.download-grid,.feature-grid,.status{grid-template-columns:1fr}.download-card{min-height:225px}.section{padding:50px 0}.section h2{font-size:30px}.foot{flex-direction:column;text-align:center}.contact{padding:25px}.contact h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+
+/* OpenClaw-inspired presentation, with SUPY's own visual identity */
+.hero{grid-template-columns:1fr;min-height:0;padding:54px 0 40px;text-align:center;gap:8px}
+.hero-copy{align-items:center;display:flex;flex-direction:column}
+.hero-copy>p{max-width:760px}
+.hero-visual{grid-row:1;min-height:330px;width:100%;margin-bottom:8px}
+.emblem{width:min(250px,58vw)}
+.halo{width:min(350px,78vw)}
+.orbit{width:min(400px,88vw)}
+.hero h1{font-size:clamp(44px,7vw,82px);letter-spacing:-.045em}
+.hero-meta{justify-content:center}
+.download-card{background:linear-gradient(145deg,#111d2c,#0a111c)}
+:root{--bg:#070b11;--panel:#111b28;--panel2:#172333;--blue:#65b9ff;--cyan:#a4dcff;--silver:#e1e9f2;--line:rgba(174,196,220,.15)}
+.brand img{width:46px;height:46px}
+@media(max-width:560px){.hero{padding-top:35px}.hero-visual{min-height:285px}.emblem{width:210px}.halo{width:285px}.orbit{width:330px}}
 </style>
 </head>
 <body>
 <div id="stars"></div>
 <header class="topbar"><div class="wrap nav">
 <a class="brand" href="#home" aria-label="SUPY AI"><img src="/assets/branding/supy-ai-mark.svg" alt=""><span>SUPY AI</span></a>
-<nav class="links"><a href="#downloads" data-ar="التحميلات" data-en="Downloads">التحميلات</a><a href="#vision" data-ar="الرؤية" data-en="Vision">الرؤية</a><a href="#status" data-ar="حالة المشروع" data-en="Project status">حالة المشروع</a><a href="#contact" data-ar="تواصل" data-en="Contact">تواصل</a></nav>
+<nav class="links"><a href="#capabilities" data-ar="الإمكانات" data-en="Capabilities">الإمكانات</a><a href="#downloads" data-ar="التحميلات" data-en="Downloads">التحميلات</a><a href="#vision" data-ar="الرؤية" data-en="Vision">الرؤية</a><a href="#status" data-ar="حالة المشروع" data-en="Project status">حالة المشروع</a><a href="#contact" data-ar="تواصل" data-en="Contact">تواصل</a></nav>
 <div class="nav-actions"><button class="lang" id="lang" type="button">EN / عربي</button><button class="menu" type="button" onclick="document.querySelector('#downloads').scrollIntoView({behavior:'smooth'})">☰</button></div>
 </div></header>
 <main>
 <section class="wrap hero" id="home">
 <div class="hero-copy">
-<div class="eyebrow"><i class="dot"></i><span data-ar="مشروع ذكاء اصطناعي مستقل قيد التطوير" data-en="Independent AI project in active development">مشروع ذكاء اصطناعي مستقل قيد التطوير</span></div>
-<h1><span class="gradient english">SUPY AI</span><br><span data-ar="ذكاء يُبنى من الصفر." data-en="Intelligence, built forward.">ذكاء يُبنى من الصفر.</span></h1>
-<p data-ar="منظومة مستقلة للأبحاث والنماذج والتطبيقات الأصلية. نطوّر النواة، ونبني تجارب Android وWindows، ونوفر مسار تشغيل ذاتي عبر Docker — خطوة هندسية في كل مرة." data-en="An independent stack for model research, native applications and self-hosted inference. Building the core, shaping Android and Windows experiences, and preparing a Docker deployment path — one engineering step at a time.">منظومة مستقلة للأبحاث والنماذج والتطبيقات الأصلية. نطوّر النواة، ونبني تجارب Android وWindows، ونوفر مسار تشغيل ذاتي عبر Docker — خطوة هندسية في كل مرة.</p>
-<div class="actions"><a class="btn primary" href="#downloads"><span data-ar="استكشف التحميلات" data-en="Explore downloads">استكشف التحميلات</span><span class="arrow">↙</span></a><a class="btn secondary" href="https://github.com/youssefali-sudo/SUPY-AI" target="_blank" rel="noreferrer"><span data-ar="شاهد المشروع على GitHub" data-en="Explore on GitHub">شاهد المشروع على GitHub</span><span class="arrow">↗</span></a></div>
+<div class="eyebrow"><i class="dot"></i><span data-ar="مشروع ذكاء اصطناعي مستقل مفتوح التطوير" data-en="Independent AI project in active development">مشروع ذكاء اصطناعي مستقل قيد التطوير</span></div>
+<h1><span class="gradient english">SUPY AI</span><br><span data-ar="مساعدك. أدواتك. تحكّمك." data-en="Your AI. Your tools. Your control.">ذكاء يُبنى من الصفر.</span></h1>
+<p data-ar="SUPY AI مشروع مفتوح لبناء مساعد ذكي متعدد الأدوات. نطوّر النموذج والنواة والتطبيقات، ونجهّز مسارًا يتيح للمستخدم تشغيل خدماته والتحكم في صلاحياتها — مع توضيح ما يعمل الآن وما يزال قيد التطوير." data-en="An open project building an AI assistant with tools, model research and native apps. We are developing the core and a self-hosted path, while clearly separating working features from what is still in progress.">منظومة مستقلة للأبحاث والنماذج والتطبيقات الأصلية. نطوّر النواة، ونبني تجارب Android وWindows، ونوفر مسار تشغيل ذاتي عبر Docker — خطوة هندسية في كل مرة.</p>
+<div class="actions"><a class="btn primary" href="#downloads"><span data-ar="استكشف التحميلات" data-en="Explore downloads">استكشف التحميلات</span><span class="arrow">↙</span></a><a class="btn secondary" href="https://github.com/youssefali-sudo/SUPY-AI" target="_blank" rel="noreferrer"><span data-ar="استكشف الكود على GitHub" data-en="Explore the code on GitHub">شاهد المشروع على GitHub</span><span class="arrow">↗</span></a></div>
 <div class="hero-meta"><span>✦ <span data-ar="نواة مستقلة قيد البحث" data-en="Independent core research">نواة مستقلة قيد البحث</span></span><span>◈ <span data-ar="تطبيقات أصلية" data-en="Native clients">تطبيقات أصلية</span></span><span>⌁ <span data-ar="استضافة ذاتية" data-en="Self-hosted path">استضافة ذاتية</span></span></div>
 </div>
-<div class="hero-visual" aria-label="SUPY AI emblem"><div class="halo"></div><div class="orbit"></div><img class="emblem" src="/assets/branding/supy-ai-mark.svg" alt="شعار حصان SUPY AI"><div class="visual-label">INDEPENDENT INTELLIGENCE</div></div>
+<div class="hero-visual" aria-label="SUPY AI emblem"><div class="halo"></div><div class="orbit"></div><img class="emblem" src="/assets/branding/supy-ai-mark.svg" alt="شعار غزال SUPY AI"><div class="visual-label">INDEPENDENT INTELLIGENCE</div></div>
 </section>
 <section class="wrap metrics reveal" aria-label="Project metrics"><div class="metric"><strong class="counting" data-count="2">0</strong><span data-ar="منصات تطبيقات" data-en="Client platforms">منصات تطبيقات</span></div><div class="metric"><strong class="counting" data-count="1">0</strong><span data-ar="مسار تشغيل Docker" data-en="Docker deployment path">مسار تشغيل Docker</span></div><div class="metric"><strong class="counting" data-count="0">0</strong><span data-ar="خوادم عامة متاحة حاليًا" data-en="Public inference servers live">خوادم عامة متاحة حاليًا</span></div></section>
+<section class="section wrap" id="capabilities">
+<div class="section-head reveal"><div><div class="kicker">ONE ASSISTANT · MANY WORKFLOWS</div><h2 data-ar="مساعد يفهم المهمة، مش مجرد محادثة." data-en="An assistant beyond the chat box.">مساعد يفهم المهمة، مش مجرد محادثة.</h2></div><p data-ar="دي اتجاهات المنتج التي نبني نحوها. كل قدرة ستُعرض كمتاحة فقط بعد تنفيذها واختبارها فعليًا." data-en="These are product directions, not claims of shipped features. Each capability will be marked available only after implementation and testing.">دي اتجاهات المنتج التي نبني نحوها. كل قدرة ستُعرض كمتاحة فقط بعد تنفيذها واختبارها فعليًا.</p></div>
+<div class="download-grid">
+<article class="download-card reveal"><div class="card-top"><div class="iconbox">⌘</div><span class="tag">IN DEVELOPMENT</span></div><h3 data-ar="مساعد البرمجة" data-en="Coding companion">مساعد البرمجة</h3><p data-ar="فهم ملفات المشروع، اقتراح التعديلات، ومساعدة المطور في بناء واختبار الكود." data-en="Understand project files, propose changes and help developers build and test code.">فهم ملفات المشروع، اقتراح التعديلات، ومساعدة المطور في بناء واختبار الكود.</p><span class="card-link" data-ar="ضمن خارطة التطوير" data-en="On the roadmap">ضمن خارطة التطوير</span></article>
+<article class="download-card reveal"><div class="card-top"><div class="iconbox">◉</div><span class="tag">IN DEVELOPMENT</span></div><h3 data-ar="تكاملات وأدوات" data-en="Connected tools">تكاملات وأدوات</h3><p data-ar="تصميم نظام إضافات وصلاحيات يربط الخدمات بعد موافقة المستخدم." data-en="A permission-based integration system that connects services with user approval.">تصميم نظام إضافات وصلاحيات يربط الخدمات بعد موافقة المستخدم.</p><span class="card-link" data-ar="ضمن خارطة التطوير" data-en="On the roadmap">ضمن خارطة التطوير</span></article>
+<article class="download-card reveal"><div class="card-top"><div class="iconbox">⌁</div><span class="tag">RESEARCH</span></div><h3 data-ar="نموذج SUPY الأصلي" data-en="The SUPY model">نموذج SUPY الأصلي</h3><p data-ar="أبحاث تدريب مستقلة بالعربية والإنجليزية. الأوزان الحالية تجريبية صغيرة وليست مساعدًا عامًا بعد." data-en="Independent Arabic and English training research. Current weights are small experiments, not a general assistant.">أبحاث تدريب مستقلة بالعربية والإنجليزية. الأوزان الحالية تجريبية صغيرة وليست مساعدًا عامًا بعد.</p><a class="card-link" href="https://huggingface.co/Aayg5frs/SUPY-AI" target="_blank" rel="noreferrer">Hugging Face ↗</a></article>
+</div></section>
 <section class="section wrap" id="downloads">
 <div class="section-head reveal"><div><div class="kicker">GET STARTED / SUPY ECOSYSTEM</div><h2 data-ar="وجهتك إلى SUPY AI" data-en="Choose your SUPY experience">وجهتك إلى SUPY AI</h2></div><p data-ar="اختر المنصة المناسبة. روابط التحميل تفتح صفحة الإصدار والبناء على GitHub." data-en="Choose your platform. Build links open the release workflow on GitHub.">اختر المنصة المناسبة. روابط التحميل تفتح صفحة الإصدار والبناء على GitHub.</p></div>
 <div class="download-grid">
