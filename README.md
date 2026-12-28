@@ -12,7 +12,7 @@
 [![Stage](https://img.shields.io/badge/STAGE-RESEARCH-64748B?style=for-the-badge&labelColor=091426)](#project-status)
 [![License](https://img.shields.io/badge/CODE-GPL--3.0-CBD5E1?style=for-the-badge&labelColor=091426)](LICENSE)
 
-[**Download & announcement board**](ANNOUNCEMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Report an issue](https://github.com/youssefali-sudo/SUPY-AI/issues)
+[**Open animated announcement page**](index.html) · [Download & build notes](ANNOUNCEMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Report an issue](https://github.com/youssefali-sudo/SUPY-AI/issues)
 
 </div>
 
@@ -43,7 +43,8 @@ A 3.08M-parameter model was trained from random initialization on a small synthe
 | Docker inference | Container build workflow; requires compatible local checkpoint |
 | Public hosted engine | Not provisioned |
 | Trained 10B model | Not available; architecture blueprint only |
-| Browser UI / web app | Removed; native clients are the product focus |
+| Browser chat app | Removed; native clients remain the product focus |
+| Announcement website | Static promotional landing page only; no browser chat or inference UI |
 
 ## Important before installing
 
