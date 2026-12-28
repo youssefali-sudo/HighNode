@@ -20,3 +20,8 @@ python scripts/validate_dataset.py --input artifacts/multidomain/test.jsonl
 The `SUPY AI Multi-Domain CPU Research Training` workflow creates a fresh approximately 3M-parameter model, trains five CPU epochs from random initialization, and evaluates only on the held-out test split. It trains on the full prompt/answer sequence (not assistant-only loss), because the earlier assistant-only-loss arithmetic run scored 0/120. This is an experiment choice, not a claim that full-sequence loss is universally superior.
 
 The workflow publishes a temporary checkpoint artifact and per-category metrics. The result remains research-only and must not be represented as general assistant capability.
+
+
+## First multi-domain baseline (2026-12-28)
+
+The five-epoch CPU run trained a 3,082,496-parameter model from random initialization on 1,636 synthetic bilingual training records, with 202 validation records. On 210 held-out cases it achieved 26 exact matches (12.38%). Category-level scores are in the run artifact; Boolean logic has only three test cases per language, so that slice is especially noisy. This establishes a reproducible training/evaluation pipeline, not assistant quality. The next experiment should improve task coverage and dataset diversity, inspect actual prediction errors, and compare controlled training settings without tuning on the held-out test set.

@@ -174,6 +174,7 @@ def main():
         data_collator=collator,
     )
     train_result = trainer.train()
+    final_eval_metrics = trainer.evaluate() if eval_dataset is not None else {}
     trainer.model.config.use_cache = True
     trainer.save_model(args.output)
     tokenizer.save_pretrained(args.output)
@@ -204,6 +205,7 @@ def main():
         "assistant_only_loss": args.assistant_only_loss,
         "assistant_target_coverage": target_coverage,
         "train_metrics": train_result.metrics,
+        "final_eval_metrics": final_eval_metrics,
         "status": "trained_from_random_initialization",
         "note": "Training completion only confirms an optimization run and saved checkpoint. Capability claims require held-out evaluation on representative, independently reviewed data.",
     }

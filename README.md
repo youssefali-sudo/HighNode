@@ -28,7 +28,7 @@ SUPY AI is a standalone project. Integration with SUPY OS is optional and isolat
 
 ## Project status
 
-> **Honest status (2026-12-28):** The repository has a working engineering foundation and reproducible CPU research-training workflows. A 2.96M-parameter model trained from random initialization on generated bilingual arithmetic data. The first baseline scored 25.83% exact match (31/120); a later assistant-only-loss run scored 0% (0/120). A new bilingual synthetic suite now covers arithmetic, Boolean logic, string transforms and small Python-output tasks (1,636 train / 202 validation / 210 test records); a five-epoch CPU research run is in progress. These are narrow synthetic experiments, not evidence of a useful general assistant. Checkpoints are temporary GitHub Actions artifacts, not stable model releases. There is no 1.5B–3B trained model, no validated general-purpose assistant, and no production inference service. See [the experiment log](training/EXPERIMENTS.md).
+> **Honest status (2026-12-28):** The repository has a working engineering foundation and reproducible CPU research-training workflows. A 3.08M-parameter model was trained from random initialization for five epochs on 1,636 generated bilingual multi-domain examples and evaluated on 210 held-out cases. It achieved 26 exact matches (12.38%). Category results are uneven and the Boolean test subset is very small, so this score is only a pipeline baseline—not evidence of useful general assistant capability. Earlier arithmetic experiments scored 25.83% (31/120) and 0% (0/120) with assistant-only loss. The checkpoint is a temporary GitHub Actions artifact, not a stable model release. There is no 1.5B–3B trained model, no validated general-purpose assistant, and no production inference service. See [the experiment log](training/EXPERIMENTS.md).
 
 | Capability | Current state |
 |---|---|
@@ -36,14 +36,14 @@ SUPY AI is a standalone project. Integration with SUPY OS is optional and isolat
 | Model architecture | Configurable decoder-only Transformer; parameter estimator and shape checks |
 | Dataset pipeline | JSONL validation, license allow-list, exact deduplication, deterministic splits, provenance, plus a 4-category bilingual synthetic research suite |
 | Tokenizer | Byte-level BPE trainer, chat template, corpus hash manifest and quality evaluation utility |
-| Training | Reproducible CPU workflows; multi-domain 3M-parameter research run currently executing |
+| Training | Reproducible CPU workflows; 3.08M-parameter multi-domain synthetic experiment completed |
 | Inference | Local-checkpoint-only runtime; no automatic model downloads |
 | Evaluation | Local harness with exact-match, category and latency reports |
 | API | Optional authenticated local FastAPI service; not a hosted production API |
 | UI | Static browser client; self-hosted testing interface, not a managed public service |
 | Quantization / GGUF / ONNX | Planned; conversion and parity validation not implemented |
 | SUPY OS bridge | Optional contract only; no privileged OS actions |
-| Trained SUPY weights | 2.96M narrow-domain research artifacts only; not a general assistant |
+| Trained SUPY weights | 3.08M narrow-domain synthetic research artifact; not a general assistant |
 
 ## Product vision — independent, Arabic-first intelligence
 
