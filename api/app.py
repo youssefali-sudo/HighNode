@@ -1,4 +1,4 @@
-"""Authenticated SUPY AI inference API with explicit local or external routing."""
+"""Authenticated SUPY AI inference API for the native SUPY model only."""
 import os
 import secrets
 from contextlib import asynccontextmanager
@@ -8,7 +8,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from inference.runtime import LocalModelRuntime, validate_chat_messages
-from api.external_provider import ExternalProviderError, external_provider_configured, generate_external_chat
 
 runtime = LocalModelRuntime(
     os.getenv("SUPY_AI_CHECKPOINT", "./artifacts/supy-checkpoint"),
@@ -18,12 +17,12 @@ runtime = LocalModelRuntime(
 
 def provider_mode() -> str:
     mode = os.getenv("SUPY_AI_PROVIDER", "local").strip().lower()
-    return mode if mode in {"local", "external", "openai"} else "invalid"
+    return mode if mode == "local" else "invalid"
 
 
 def provider_ready() -> bool:
     mode = provider_mode()
-    return runtime.loaded if mode == "local" else (mode in {"external", "openai"} and external_provider_configured())
+    return runtime.loaded if mode == "local" else False
 
 
 @asynccontextmanager
@@ -108,7 +107,6 @@ def health():
         "status": "ready" if provider_ready() else "provider_not_ready",
         "provider": mode,
         "model_loaded": runtime.loaded,
-        "external_provider_configured": external_provider_configured(),
     }
 
 
@@ -153,16 +151,10 @@ def chat_completions(req: ChatRequest, authorization: str | None = Header(defaul
         raise HTTPException(status_code=503, detail="invalid_provider_mode")
     try:
         validate_chat_messages(messages)
-        if mode == "external":
-            result = generate_external_chat(messages, req.max_tokens, req.temperature, req.top_p)
-            model_name = os.getenv("OPENAI_MODEL", "openai") if mode == "openai" else os.getenv("SUPY_AI_EXTERNAL_MODEL", "external")
-        else:
-            if not runtime.loaded:
-                raise HTTPException(status_code=503, detail="local_model_not_loaded")
-            result = runtime.generate_messages(messages, req.max_tokens, req.temperature, req.top_p)
-            model_name = "SUPY AI local checkpoint"
-    except ExternalProviderError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
+        if not runtime.loaded:
+            raise HTTPException(status_code=503, detail="local_model_not_loaded")
+        result = runtime.generate_messages(messages, req.max_tokens, req.temperature, req.top_p)
+        model_name = "SUPY AI native checkpoint"
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
