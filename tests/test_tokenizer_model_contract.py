@@ -7,10 +7,10 @@ from tokenizer.train_tokenizer import CHAT_TEMPLATE, SPECIAL_TOKENS
 
 class TokenizerModelContractTests(unittest.TestCase):
     def test_chat_template_matches_training_role_marker_format(self):
-        self.assertIn("[SYSTEM]\\n", CHAT_TEMPLATE)
-        self.assertIn("[USER]\\n", CHAT_TEMPLATE)
-        self.assertIn("[ASSISTANT]\\n", CHAT_TEMPLATE)
-        self.assertIn("{{ eos_token }}\\n", CHAT_TEMPLATE)
+        self.assertIn("[SYSTEM]\n", CHAT_TEMPLATE)
+        self.assertIn("[USER]\n", CHAT_TEMPLATE)
+        self.assertIn("[ASSISTANT]\n", CHAT_TEMPLATE)
+        self.assertIn("{{ eos_token }}\n", CHAT_TEMPLATE)
 
     def test_model_configs_match_supys_reserved_token_order(self):
         expected = {
