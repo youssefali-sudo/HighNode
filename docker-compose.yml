@@ -9,14 +9,14 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     environment:
-      SUPY_AI_API_KEY: \${SUPY_AI_API_KEY:?Set SUPY_AI_API_KEY in the host environment}
+      SUPY_AI_API_KEY: ${SUPY_AI_API_KEY:?Set SUPY_AI_API_KEY in the host environment}
       SUPY_AI_CHECKPOINT: /opt/supy/checkpoint
-      SUPY_AI_DEVICE: \${SUPY_AI_DEVICE:-cuda}
+      SUPY_AI_DEVICE: ${SUPY_AI_DEVICE:-cuda}
       SUPY_AI_AUTO_LOAD: "true"
       SUPY_AI_REQUIRE_MODEL: "true"
-      SUPY_AI_CORS_ORIGINS: \${SUPY_AI_CORS_ORIGINS:-}
+      SUPY_AI_CORS_ORIGINS: ${SUPY_AI_CORS_ORIGINS:-}
     volumes:
-      - \${SUPY_AI_CHECKPOINT_HOST_PATH:?Set SUPY_AI_CHECKPOINT_HOST_PATH}:/opt/supy/checkpoint:ro
+      - ${SUPY_AI_CHECKPOINT_HOST_PATH:?Set SUPY_AI_CHECKPOINT_HOST_PATH}:/opt/supy/checkpoint:ro
     deploy:
       resources:
         reservations:
