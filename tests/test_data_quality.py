@@ -25,9 +25,9 @@ class DatasetQualityTests(unittest.TestCase):
 
     def test_report_counts_duplicates_languages_and_categories(self):
         rows = [
-            record("مرحبا", "أهلا", category="conversation"),
-            record("hello", "hi", language="en", category="conversation"),
-            record("مرحبا", "أهلا", category="conversation"),
+            record("مرحبا", "أهلا", category="arithmetic"),
+            record("hello", "hi", language="en", category="arithmetic"),
+            record("مرحبا", "أهلا", category="arithmetic"),
         ]
         report = analyze_records(rows)
         self.assertEqual(report["records"], 3)
