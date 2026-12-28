@@ -74,6 +74,12 @@ jobs:
           assert training["train_records"] > 500
           assert training["validation_records"] > 50
           assert training["epochs"] == 8
+          assert training["assistant_only_loss"] is True
+          coverage = training.get("assistant_target_coverage") or {}
+          assert coverage.get("train", {}).get("assistant_target_tokens", 0) > 0
+          assert coverage.get("validation", {}).get("assistant_target_tokens", 0) > 0
+          assert coverage.get("train", {}).get("zero_target_examples", 1) == 0
+          assert coverage.get("validation", {}).get("zero_target_examples", 1) == 0
           assert training["train_metrics"].get("train_loss") is not None
           assert evaluation["cases"] == generation["evaluation_cases"]
           weights = list(root.glob("*.safetensors"))
