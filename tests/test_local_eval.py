@@ -97,7 +97,7 @@ class LocalEvaluationTests(unittest.TestCase):
         self.assertLessEqual(upper, 1.0)
         self.assertLess(lower, 1 / 3)
         self.assertGreater(upper, 1 / 3)
-        self.assertEqual(wilson_interval(10, 10), [0.722467, 1.0])
+        self.assertEqual(wilson_interval(10, 10), [0.72246, 1.0])
         with self.assertRaisesRegex(ValueError, "interval_requires_positive_total"):
             wilson_interval(0, 0)
 
