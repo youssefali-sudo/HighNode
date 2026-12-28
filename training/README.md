@@ -23,3 +23,8 @@ python -m training.readiness \
 Do not run the 1.5B–3B configuration on a free CPU CI runner: it is likely to exceed available RAM/time and is not a responsible way to claim training. Real training requires a large, documented, properly licensed corpus and accelerator resources sized for the model. No external pretrained weights or remote model downloads are used by this project.
 
 Every checkpoint must retain its training manifest, tokenizer provenance, dataset hashes, validation results, and evaluation report. A successful smoke workflow is not a production release or evidence of language capability.
+
+
+## Optimizer controls
+
+The training CLI records and exposes warmup ratio, learning-rate scheduler (`linear`, `cosine`, or `cosine_with_restarts`), and maximum gradient norm. The multi-domain CPU experiment uses a short 3% warmup, cosine decay, and gradient clipping at 1.0. These are reproducible baseline settings, not proven optimal hyperparameters. Compare changes on validation data only and keep the test split untouched until final evaluation.

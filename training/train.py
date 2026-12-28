@@ -48,6 +48,9 @@ def main():
     parser.add_argument("--max-length", type=int, default=1024)
     parser.add_argument("--learning-rate", type=float, default=5e-5)
     parser.add_argument("--weight-decay", type=float, default=0.01)
+    parser.add_argument("--warmup-ratio", type=float, default=0.03)
+    parser.add_argument("--lr-scheduler-type", choices=("linear", "cosine", "cosine_with_restarts"), default="cosine")
+    parser.add_argument("--max-grad-norm", type=float, default=1.0)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--assistant-only-loss", action="store_true", help="Train loss only on assistant response tokens")
     args = parser.parse_args()
@@ -59,7 +62,8 @@ def main():
         parser.error(f"Validation file missing: {args.validation_file}")
     if (args.epochs <= 0 or args.batch_size < 1 or
             args.gradient_accumulation_steps < 1 or args.max_length < 8 or
-            args.learning_rate <= 0 or args.weight_decay < 0):
+            args.learning_rate <= 0 or args.weight_decay < 0 or
+            not 0 <= args.warmup_ratio < 1 or args.max_grad_norm <= 0):
         parser.error("Invalid training parameters")
 
     try:
@@ -146,6 +150,9 @@ def main():
         "gradient_accumulation_steps": args.gradient_accumulation_steps,
         "learning_rate": args.learning_rate,
         "weight_decay": args.weight_decay,
+        "warmup_ratio": args.warmup_ratio,
+        "lr_scheduler_type": args.lr_scheduler_type,
+        "max_grad_norm": args.max_grad_norm,
         "seed": args.seed,
         "data_seed": args.seed,
         "save_strategy": "epoch",

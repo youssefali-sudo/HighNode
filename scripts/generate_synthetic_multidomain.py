@@ -141,13 +141,21 @@ def main():
         "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in evaluation),
         encoding="utf-8",
     )
+    category_counts = {}
+    for split_name, rows in splits.items():
+        category_counts[split_name] = {}
+        for row in rows:
+            key = f"{row['language']}_{row['category']}"
+            category_counts[split_name][key] = category_counts[split_name].get(key, 0) + 1
+
     report = {
-        "generator": "supy_multidomain_v1",
+        "generator": "supy_multidomain_v2",
         "seed": args.seed,
         "license": "CC0-1.0",
         "source": "deterministic rules and fixed vocabulary in this repository",
         "task_groups": len(task_groups()),
         "records_by_split": counts,
+        "records_by_language_category": category_counts,
         "evaluation_cases": len(evaluation),
         "languages": ["ar", "en"],
         "categories": ["arithmetic", "boolean_logic", "string_transform", "python_output"],
