@@ -65,6 +65,23 @@ This confirms that target masking and coverage checks execute, but the model did
 
 The checkpoint is finite and downloadable, but its measured output quality is not acceptable for assistant use.
 
+
+## EXP-006: assistant-only arithmetic pipeline with confidence reporting
+
+**Status:** workflow completed successfully; measured task quality remains weak.
+
+- Run: [GitHub Actions run 52269287854](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52269287854).
+- Artifact: [supy-ai-arithmetic-research-checkpoint](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52269287854/artifacts/18038407857) (temporary artifact; 75.7 MB).
+- Commit used by run: `9bc30516a02a91a003895dd4fdc6e9dd47cc3c7d`.
+- Parameters: 2,955,008; random initialization, seed 42.
+- Training: 8 CPU epochs on the fixed synthetic bilingual arithmetic dataset; assistant-only loss enabled.
+- Train loss: 1.13178; final validation loss reported by the trainer at epoch 8: 0.68196.
+- Held-out test: 120 cases; accepted answers **25 / 120 = 20.83%**; normalized exact match **20.83%**; mean reference token F1 **0.208333**.
+- Language slices: Arabic 13 / 29 = 44.83%; English 0 / 91 = 0%.
+
+The aggregate is highly imbalanced by language and must not be interpreted as bilingual competence. The test set is small and synthetic. This result is below the earlier baseline and should remain visible rather than being replaced by a more favorable run.
+
+
 ## Interpretation
 
 The experiments prove that the repository can generate deterministic data, train a small model from random initialization, save safetensors weights and run a held-out evaluation. They also show that successful training infrastructure does not guarantee useful output. The synthetic task is too narrow to represent natural language or assistant quality.
