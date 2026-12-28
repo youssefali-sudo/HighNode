@@ -12,8 +12,10 @@ license = "GPL-3.0-or-later"
 dependencies = []
 
 [project.optional-dependencies]
-training = ["torch>=2.2", "transformers>=4.45", "tokenizers>=0.20", "safetensors>=0.4", "datasets>=3.0", "accelerate>=0.34"]
-inference = ["torch>=2.2", "transformers>=4.45", "safetensors>=0.4", "accelerate>=0.34"]
+# TrainingArguments in Transformers 5.x changed incompatibly with this Trainer setup.
+# Keep the reproducible training stack on the supported 4.x API until v5 migration is tested.
+training = ["torch>=2.2", "transformers>=4.45,<5", "tokenizers>=0.20", "safetensors>=0.4", "datasets>=3.0", "accelerate>=0.34"]
+inference = ["torch>=2.2", "transformers>=4.45,<5", "safetensors>=0.4", "accelerate>=0.34"]
 api = ["fastapi>=0.115", "uvicorn[standard]>=0.30"]
 web = ["ddgs>=9.0.0", "httpx>=0.27"]
 dev = ["pytest>=8.0", "ruff>=0.6"]
