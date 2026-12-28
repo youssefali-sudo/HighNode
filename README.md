@@ -1,200 +1,126 @@
 <div align="center">
 
-<img src="assets/branding/supy-ai-mark.svg" alt="SUPY AI" width="132"/>
+<img src="assets/branding/supy-ai-mark.svg" alt="SUPY AI" width="124"/>
 
 # SUPY AI
 
-### Independent Language Model · Intelligence Engine · Arabic-First
+### Independent Language Model · Native Apps · Arabic-First
 
 [![Project](https://img.shields.io/badge/PROJECT-INDEPENDENT%20LLM-00F5A0?style=for-the-badge&labelColor=090A0F)](https://github.com/youssefali-sudo/SUPY-AI)
 [![Stage](https://img.shields.io/badge/STAGE-RESEARCH-7B2CBF?style=for-the-badge&labelColor=090A0F)](#project-status)
 [![License](https://img.shields.io/badge/CODE-GPL--3.0-00D9F5?style=for-the-badge&labelColor=090A0F)](LICENSE)
-[![CI](https://github.com/youssefali-sudo/SUPY-AI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/youssefali-sudo/SUPY-AI/actions/workflows/ci.yml)
-[![Security](https://github.com/youssefali-sudo/SUPY-AI/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/youssefali-sudo/SUPY-AI/actions/workflows/security.yml)
 
-**SUPY AI is an independently engineered language-model research project.**
+**SUPY AI is an independently engineered language-model project. The supported client targets are Android, Windows and Docker-hosted inference.**
 
-[Architecture](docs/ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Publication guide](docs/PUBLICATION_GUIDE.md) · [Release readiness](docs/RELEASE_READINESS.md)
+[Architecture](docs/ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 </div>
 
 ---
 
-## The mission
-
-Build a SUPY-owned language model with its own tokenizer, training data pipeline, model checkpoints, evaluation process and inference runtime. Arabic (including Egyptian Arabic), English, programming and structured task output are first-class goals.
-
-SUPY AI is a standalone project. Integration with SUPY OS is optional and isolated behind a future bridge contract.
-
 ## Project status
 
-> **Publication status (2026-12-28):** The repository is being prepared for a versioned source/research preview. See [the publication guide](docs/PUBLICATION_GUIDE.md) and [release readiness](docs/RELEASE_READINESS.md). This is not a hosted assistant release or a trained 10B model.\n\n**Honest status (2026-12-28):** The repository has a working engineering foundation and reproducible CPU research-training workflows. A 3.08M-parameter model was trained from random initialization for five epochs on 1,636 generated bilingual multi-domain examples and evaluated on 210 held-out cases. It achieved 26 exact matches (12.38%). Category results are uneven and the Boolean test subset is very small, so this score is only a pipeline baseline—not evidence of useful general assistant capability. Earlier arithmetic experiments scored 25.83% (31/120) and 0% (0/120) with assistant-only loss. The checkpoint is a temporary GitHub Actions artifact, not a stable model release. There is no 1.5B–3B trained model, no validated general-purpose assistant, and no production inference service. See [the experiment log](training/EXPERIMENTS.md).
+SUPY AI is a research-stage independent model project. The repository includes a native Android client, a Windows desktop client, a Dockerized inference API, tokenizer/training experiments and evaluation tooling.
 
-| Capability | Current state |
+A 3.08M-parameter model was trained from random initialization on a small synthetic bilingual dataset. Its measured results are a narrow pipeline baseline, not evidence of a capable general assistant. The 10.093B configuration is an architecture blueprint only; it is not trained. No production inference server or generally capable checkpoint is currently provided.
+
+| Component | Status |
 |---|---|
-| Independent project/repository | Foundation initialized |
-| Model architecture | Configurable decoder-only Transformer; 10.093B dense architecture blueprint added (not trained) |
-| Dataset pipeline | JSONL validation, license allow-list, exact deduplication, deterministic splits, provenance, plus a 4-category bilingual synthetic research suite |
-| Tokenizer | Byte-level BPE trainer, chat template, corpus hash manifest and quality evaluation utility |
-| Training | Reproducible CPU workflows; 3.08M-parameter multi-domain synthetic experiment completed |
-| Inference | Local-checkpoint-only runtime; no automatic model downloads |
-| Evaluation | Local harness with exact-match, category and latency reports |
-| API | Authenticated FastAPI service for native local checkpoints only; not hosted by default |
-| UI | Static browser client; self-hosted testing interface, not a managed public service |
-| Quantization / GGUF / ONNX | Planned; conversion and parity validation not implemented |
-| SUPY OS bridge | Optional contract only; no privileged OS actions |
-| Trained SUPY weights | 3.08M narrow-domain synthetic research artifact; 10B target is architecture-only, not trained |
+| SUPY model and tokenizer research | Active; small synthetic experiments only |
+| Android APK | Debug APK build workflow; connects to a separately hosted SUPY engine |
+| Windows desktop | Portable unsigned x64 executable workflow; connects to SUPY engine |
+| Docker inference | Container and Compose configuration; requires compatible local checkpoint |
+| Public hosted engine | Not provisioned |
+| Trained 10B model | Not available; architecture blueprint only |
+| Browser UI / web app | Removed; native clients are the product focus |
 
-## Product vision — independent, Arabic-first intelligence
+## Product direction
 
-SUPY AI aims to become a capable assistant in the broad category of modern language models: useful multi-turn chat, strong Arabic and English understanding, programming assistance, structured outputs, reasoning-oriented tasks and efficient inference.
+- **Android:** native mobile client for the SUPY engine.
+- **Windows:** native desktop client for the same first-party engine API.
+- **Docker:** self-hosted inference API running only SUPY-owned local checkpoints.
+- **Core model:** independent tokenizer, data preparation, training, evaluation and inference runtime.
 
-**This is a long-term target, not a claim of current parity with DeepSeek, Claude or any other model.** SUPY AI will build and validate its own tokenizer, training corpus, model weights, post-training process and runtime.
+No external commercial model API is used as a fallback. The clients do not bundle model weights. They connect to an operator-managed SUPY engine; until a compatible trained checkpoint and server are available, chat inference cannot produce useful answers.
 
-### Target capabilities
+## Build the clients
 
-| Area | SUPY AI target |
-|---|---|
-| Conversation | Multi-turn assistant with context management |
-| Arabic | Modern Standard Arabic and Egyptian Arabic |
-| Multilingual | Arabic and English, with a documented path to more languages |
-| Coding | Explain, generate, review and debug code |
-| Reasoning | Math and structured problem workflows |
-| Output control | Reliable JSON / schema-constrained output |
-| Tool use | Permissioned tools behind an explicit policy layer; never arbitrary host execution |
-| Efficiency | Measured memory, latency and throughput; quantization after quality checks |
-| Deployment | Local inference first, then independently operated server/web deployment |
-| Trust | Dataset provenance, safety evaluation, reproducible releases and model cards |
+### Android APK
 
-### Gates before a model release
+See [Android build guide](android/README.md). GitHub Actions builds an installable debug APK and publishes it as an artifact. It is not a Play Store-signed release.
 
-1. Curate and document legally usable Arabic, Egyptian Arabic, English, code and reasoning datasets.
-2. Train and evaluate the SUPY tokenizer on representative, reviewed data.
-3. Demonstrate stable loss reduction, checkpoint reload and local inference on a tiny model.
-4. Scale pretraining only when data quality, compute and reproducibility are ready.
-5. Complete instruction tuning, safety tuning and conversation-format validation.
-6. Publish Arabic/English, coding, reasoning, factuality, safety, latency and memory evaluations.
-7. Implement and test quantization/conversion parity before packaging.
-8. Keep optional SUPY OS integration behind a separately authenticated broker.
+### Windows
 
-A strong assistant is measured by reproducible evidence, not repository size or guessed completion percentages.
+See [Windows desktop guide](desktop/README.md). GitHub Actions builds a portable x64 `SUPY-AI.exe`. It is currently unsigned.
 
-## Architecture
+### Docker engine
 
-```text
-SUPY AI
-├── data/                 JSONL schema, validation and dataset preparation
-├── tokenizer/            SUPY tokenizer training and metadata
-├── model/                Decoder-only Transformer configuration and model
-├── training/             Reproducible local training entry point
-├── inference/            Local checkpoint loading and generation
-├── api/                  Optional HTTP API
-├── ui/                   Cyber-Core web interface\n├── android/              Native Android client for the remote SUPY engine
-├── integration/supy-os/  Optional, non-privileged bridge contract
-├── evaluation/           Quality, safety and performance evaluation
-├── configs/              Model, tokenizer and runtime configurations
-└── tests/                Offline unit and contract tests
+Requirements: Docker Engine with Compose plugin, a compatible SUPY checkpoint, and a secret API key.
+
+1. Prepare a host directory containing a compatible checkpoint.
+2. Set the required environment variables in your shell or a protected environment file.
+3. Start the service:
+
+```bash
+export SUPY_AI_API_KEY='replace-with-a-long-random-secret'
+export SUPY_AI_CHECKPOINT_HOST_PATH='/absolute/path/to/supy-checkpoint'
+export SUPY_AI_DEVICE='auto'
+docker compose up --build -d
+docker compose logs -f supy-api
 ```
 
-See [Android client build and connection guide](android/README.md), [architecture](docs/ARCHITECTURE.md), [10B dense blueprint](docs/SUPY_10B_BLUEPRINT.md), [10B training gates](training/10B_TRAINING_PLAN.md), [dataset governance](data/README.md) and [model card](MODEL_CARD.md).
+The API is bound to localhost by default at `127.0.0.1:8000`. For remote access, put it behind HTTPS and an authenticated gateway; do not expose an unauthenticated port directly to the internet. See [cloud deployment](docs/CLOUD_DEPLOYMENT.md).
 
-## Quick start
+For NVIDIA GPU use, install the NVIDIA Container Toolkit and pass GPU access to Docker according to the host's Docker configuration. CPU inference can be selected with `SUPY_AI_DEVICE=cpu`; `auto` chooses an available supported device.
 
-Python 3.11+ is recommended. Dependency-light checks need no model weights:
+## Development checks
+
+Python 3.11+:
 
 ```bash
 python -m pip install -e ".[dev]"
 python -m unittest discover -s tests -v
-python scripts/validate_dataset.py --input data/examples/sample.jsonl
-python scripts/prepare_dataset.py --input data/examples/sample.jsonl --output-dir build/sample-dataset --approved-license CC0-1.0
-python scripts/inspect_model_config.py --config configs/model/supy-base.json --min-parameters 1500000000 --max-parameters 3000000000
+python -m compileall -q api inference supy_ai web_research
 ```
 
-Install the optional ML stack on a compatible machine:
+Training dependencies are optional and should be installed only on a suitable machine:
 
 ```bash
 python -m pip install -e ".[training]"
 ```
 
-Train a tokenizer only after preparing a representative, approved local corpus. Evaluate only an already available local checkpoint:
+## Repository map
 
-```bash
-python tokenizer/train_tokenizer.py --input corpus/approved.txt --output artifacts/tokenizer
-python scripts/evaluate_tokenizer.py --tokenizer artifacts/tokenizer --input corpus/arabic-review.txt --output reports/tokenizer.json
-python scripts/evaluate_local.py --checkpoint artifacts/supy-checkpoint --input evaluation/my-cases.jsonl --output reports/model.json
+```text
+SUPY-AI/
+├── android/              Native Android application
+├── desktop/              Windows desktop client
+├── api/                  Authenticated SUPY inference API
+├── inference/            Local checkpoint runtime
+├── supy_ai/              Model implementation and configuration
+├── model/ tokenizer/     Model and tokenizer research
+├── training/ data/       Training experiments and dataset pipeline
+├── evaluation/           Model evaluation utilities
+├── Dockerfile            Inference container
+├── docker-compose.yml    Self-hosted deployment
+└── tests/                Offline unit and contract tests
 ```
 
-The SUPY-owned model runtime accepts local checkpoint paths only and never fetches model weights from a third-party hub. The API serves only SUPY-owned local checkpoints; no external model-provider fallback is included. See [getting started](docs/GETTING_STARTED.md) and [cloud deployment](docs/CLOUD_DEPLOYMENT.md).
+## Engineering rules
 
-## Cyber-Core identity
+1. No external model-provider fallback.
+2. No claim of model sovereignty without SUPY-owned weights and provenance.
+3. No model-generated command executes directly on the host or operating system.
+4. No dataset enters training without schema, license and quality review.
+5. Every model release must publish evaluation scope and limitations.
+6. A successful build is not proof of model quality or production readiness.
 
-| Token | Value | Meaning |
-|---|---|---|
-| Obsidian Void | `#090A0F` | Primary background |
-| Cyber Emerald | `#00F5A0` | Primary signal |
-| Electric Violet | `#7B2CBF` | Deep processing |
-| Hyper Cyan | `#00D9F5` | Active interaction |
-| Plasma Crimson | `#FF2A6D` | Warning / safety |
+## License
 
-## Non-negotiable engineering rules
-
-1. No claim of model sovereignty without SUPY-owned weights and provenance records.
-2. No hidden remote model fallback or external inference dependency.
-3. No dataset enters training without schema, license and quality review.
-4. No model-generated command executes directly on the host or SUPY OS.
-5. OS integration must pass through a separately authenticated and authorized platform broker.
-6. Keep model, tokenizer, dataset and code licenses explicit and separate.
-7. Every release must publish evaluation scope, limitations and reproducibility metadata.
-8. A successful CI run is not proof of model quality or production security.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions are welcome in dataset engineering, Arabic evaluation, tokenizer research, model optimization, inference and UI.
-
----
+Source code: GPL-3.0-or-later. Dataset and model artifact terms are documented separately.
 
 <div align="center">
 
 **SUPY AI — Intelligence, engineered independently.**
 
-Built under the SUPY project · [Repository](https://github.com/youssefali-sudo/SUPY-AI)
-
 </div>
-
-## Polyglot engineering stack
-
-| Language | Responsibility | Status |
-|---|---|---|
-| Python | Data governance, tokenizer research, training orchestration, evaluation | Active |
-| C++17 | Deterministic CPU sampling reference and future optimized inference kernels | Initial reference implementation |
-| Rust | Untrusted-intent policy gate for future broker integration | Initial policy crate |
-| CUDA C++ | Future GPU kernels after correctness baselines and suitable CI hardware | Planned |
-| TypeScript | Future web client and typed streaming protocol | Planned |
-| CMake / Cargo | Native build and Rust test orchestration | Active |
-
-The C++ sampler is a reference contract, not a full Transformer inference engine. The Rust crate is not an OS authorization system; a trusted host broker must still authenticate users, enforce capabilities and collect consent.
-
-
-## Optional web research
-
-Install the optional search extra with `pip install -e '.[api,web]'`. Set `SUPY_AI_API_KEY` as usual, start the API, then enable **بحث الإنترنت** in the chat UI. `POST /v1/research` provides bounded HTTPS search results; `POST /v1/chat/completions` accepts `web_search: true` and returns a `sources` array alongside the model response. Search excerpts are untrusted evidence, not instructions or training data. The optional provider currently returns search-engine result snippets; it does not crawl arbitrary pages or automatically train model weights.
-
-
-Page enrichment attempts to extract readable text from up to three search-result pages. It accepts HTTPS HTML/XHTML only, disables redirects, checks DNS answers for public addresses, caps responses at 1 MB, and uses short timeouts. Extraction is best-effort and does not execute JavaScript. Extracted text is untrusted evidence, not training data or instructions.
-
-
-### Expanded synthetic training data
-
-The generator covers bilingual exact-answer arithmetic (addition, subtraction, multiplication, integer division, modulo, comparisons, and small powers), Boolean logic, string transforms, and Python print-expression outputs. These CC0 synthetic tasks are pipeline/debugging material only; they are not a substitute for licensed natural-language pretraining data. The former 1.8B configuration remains an untrained research specification. A separate 10.093B dense blueprint is now documented in [SUPY_10B_BLUEPRINT.md](docs/SUPY_10B_BLUEPRINT.md); it is architecture-only, not a trained checkpoint.
-
-
-## Cloud inference preparation
-
-The repository now includes a Dockerized inference service with checkpoint auto-loading, GPU device selection, a readiness endpoint, and a private-volume deployment template. See [Cloud deployment and training preparation](docs/CLOUD_DEPLOYMENT.md). This is deployment source code only: no GPU host or cloud billing has been provisioned, no model weights are included, and distributed 10B training is still a separate engineering milestone.
-
-
-## Distributed training (experimental)
-
-Single-node multi-GPU torchrun/FSDP scaffolding and resumable checkpoints are documented in [Cloud deployment and training preparation](docs/CLOUD_DEPLOYMENT.md). This is not yet a distributed 10B training implementation.
-
-
