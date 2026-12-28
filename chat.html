@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050914"><title>SUPY AI — جرّب المحرك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050914;--panel:#0a1728;--line:#39cfff35;--text:#eafaff;--muted:#93adbf;--cyan:#63f4ff;--blue:#2589ff;--violet:#8e78ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#0b2a49,#070d1b 48%,#03060e);color:var(--text);font-family:Cairo,sans-serif}
+a{color:inherit;text-decoration:none}.wrap{width:min(900px,calc(100% - 28px));margin:auto}.top{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.brand{display:flex;gap:12px;align-items:center;font:700 18px 'Space Grotesk';letter-spacing:.12em}.brand img{width:42px;height:42px;filter:drop-shadow(0 0 14px #00cfff77)}.back{border:1px solid var(--line);padding:9px 14px;border-radius:12px;color:#b8f5ff;font-size:12px}
+header{text-align:center;padding:34px 0 22px}h1{font-size:clamp(30px,6vw,48px);margin:8px 0;background:linear-gradient(100deg,#f3ffff,#5af1ff,#438bff,#a99aff);background-clip:text;color:transparent}header p{color:var(--muted);font-size:13px;line-height:1.9;margin:0}.tag{display:inline-flex;border:1px solid #4bdfff55;background:#1acfff10;color:#a5f5ff;padding:6px 12px;border-radius:99px;font:700 10px 'Space Grotesk';letter-spacing:.1em}
+.panel{border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#0d2035ed,#07111fef);box-shadow:0 25px 80px #0006;overflow:hidden}.bar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);font-size:12px}.status{color:#ffd78a}.status.ready{color:#72f5c2}.status:before{content:'●';font-size:9px;margin-left:8px}
+.messages{height:min(52vh,510px);min-height:300px;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}.msg{max-width:88%;padding:12px 15px;border-radius:17px;line-height:1.9;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.msg.user{align-self:flex-start;background:linear-gradient(120deg,#123e65,#164e75);border:1px solid #4bdfff35;border-bottom-left-radius:5px}.msg.assistant{align-self:flex-end;background:#111f33;border:1px solid #8a78ff35;border-bottom-right-radius:5px}.msg.system{align-self:center;max-width:100%;color:#91a9bb;font-size:11px;text-align:center;background:#07111d;border:1px dashed #ffffff20}
+.composer{padding:14px;border-top:1px solid var(--line);display:flex;gap:10px}.composer textarea{resize:vertical;min-height:54px;max-height:130px;flex:1;border:1px solid #45dfff45;border-radius:15px;background:#050d19;color:var(--text);padding:13px;font:13px Cairo;outline:none}.composer textarea:focus{border-color:#60edff}.send{border:0;border-radius:14px;padding:0 22px;background:linear-gradient(120deg,#00a9d5,#356dff);color:#04111c;font:800 13px Cairo;cursor:pointer}.send:disabled{opacity:.45;cursor:not-allowed}.hint{padding:0 17px 15px;color:#829bb0;font-size:10px;line-height:1.8}.foot{text-align:center;color:#7791a6;font-size:10px;padding:20px 0 35px}
+@media(max-width:560px){.messages{height:52vh;min-height:270px}.composer{padding:10px}.send{padding:0 14px}.msg{max-width:94%}}
+</style></head>
+<body><div class="wrap">
+<nav class="top"><a class="brand" href="/"><img src="/assets/branding/supy-ai-mark.svg" alt="">SUPY AI</a><a class="back" href="/">العودة للموقع ↗</a></nav>
+<header><span class="tag">SUPY EXPERIMENTAL ENGINE</span><h1>جرّب محرك SUPY AI</h1><p>واجهة تجريبية متصلة بمحرك Hugging Face. النموذج الحالي صغير وبحثي، وقد تكون إجاباته محدودة أو غير دقيقة.</p></header>
+<section class="panel">
+<div class="bar"><strong>SUPY AI · Research Preview</strong><span id="status" class="status">جاري فحص المحرك…</span></div>
+<div class="messages" id="messages" aria-live="polite"><div class="msg system">أهلًا بك في تجربة SUPY AI. اكتب سؤالًا قصيرًا للبدء.</div></div>
+<form id="form" class="composer"><textarea id="prompt" maxlength="600" placeholder="اكتب رسالتك هنا…" required></textarea><button id="send" class="send" type="submit">إرسال</button></form>
+<div class="hint">تنبيه: لا ترسل كلمات مرور أو بيانات شخصية. المحرك تجريبي وغير مناسب للاعتماد على إجاباته في القرارات المهمة.</div>
+</section>
+<div class="foot">SUPY AI · Interface hosted on Vercel · Experimental inference on Hugging Face</div>
+</div>
+<script>
+const API='https://aayg5frs-supy-ai-website.hf.space';
+const statusEl=document.getElementById('status'),list=document.getElementById('messages'),form=document.getElementById('form'),input=document.getElementById('prompt'),send=document.getElementById('send');
+const history=[];
+function add(text,role){const el=document.createElement('div');el.className='msg '+role;el.textContent=text;list.appendChild(el);list.scrollTop=list.scrollHeight;return el}
+async function check(){try{const r=await fetch(API+'/health',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();if(d.ok){statusEl.textContent='المحرك متصل';statusEl.classList.add('ready')}else{statusEl.textContent='المحرك لم يحمّل النموذج';}}catch(e){statusEl.textContent='المحرك غير متاح حاليًا';}}
+form.addEventListener('submit',async e=>{e.preventDefault();const text=input.value.trim();if(!text||send.disabled)return;add(text,'user');history.push({role:'user',content:text});input.value='';send.disabled=true;send.textContent='…';const waiting=add('SUPY بيجهّز الرد…','assistant');try{const response=await fetch(API+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-6),max_tokens:24,temperature:0})});const data=await response.json();if(!response.ok)throw new Error(data.detail||('HTTP '+response.status));const answer=data.choices?.[0]?.message?.content||'لم يرجع النموذج نصًا.';waiting.textContent=answer;history.push({role:'assistant',content:answer});}catch(err){waiting.textContent='تعذّر الاتصال بالمحرك: '+err.message+'\nحالة المحرك قد تكون قيد التشغيل أو إعادة البناء.';waiting.classList.add('system')}finally{send.disabled=false;send.textContent='إرسال';input.focus();}});
+check();
+</script></body></html>
