@@ -101,3 +101,24 @@ The trainer now accepts a multi-process `torchrun` launch and Hugging Face Train
 The training script now records world size, FSDP configuration, and resume source in its run manifest. Trainer checkpoints retain optimizer/scheduler state for resumable runs. Only rank zero writes the final tokenizer and manifest.
 
 **Important limits:** the current code still loads the starting model before Trainer applies FSDP wrapping. That can duplicate model-loading memory on every rank and is not a safe 10B initialization path. Multi-node training, meta-device initialization, distributed checkpoint loading, fault-tolerant node recovery, and a validated 10B memory plan are not implemented. Do not use the launcher for the 10B blueprint. Validate first with a small model, then profile memory and throughput on the target hardware.
+
+
+## Optional external API bridge (temporary serving during training)
+
+The API supports two explicit modes. The default is `SUPY_AI_PROVIDER=local`, which serves only a mounted SUPY checkpoint. To route chat requests to an operator-supplied OpenAI-compatible service while SUPY training continues, set `SUPY_AI_PROVIDER=external`. This does not import the provider's weights into SUPY or make its responses SUPY-generated.
+
+Configure these values in the host's secret manager or deployment environment:
+
+```bash
+SUPY_AI_PROVIDER=external
+SUPY_AI_EXTERNAL_BASE_URL=https://provider.example/v1
+SUPY_AI_EXTERNAL_API_KEY=<secret>
+SUPY_AI_EXTERNAL_MODEL=<provider-model-id>
+SUPY_AI_API_KEY=<separate-secret-for-your-SUPY-client>
+```
+
+The base URL should be the provider's OpenAI-compatible API base (the adapter appends `/chat/completions`), or the full `/chat/completions` endpoint. Public endpoints must use HTTPS. The SUPY client authenticates to this service with `SUPY_AI_API_KEY`; the adapter authenticates upstream with `SUPY_AI_EXTERNAL_API_KEY`. Never place either key in the repository, browser JavaScript, Android APK, README, or client-side configuration.
+
+In external mode, `/v1/chat/completions` uses the configured external provider. `/v1/generate` remains local-only and returns a conflict response in external mode. There is no silent local/remote fallback: changing providers requires an explicit environment setting. `/health` reports the selected mode and whether its configuration is present, without revealing credentials. Keep rate limits, request-size limits, TLS, logging redaction, privacy notices and provider billing controls in place before exposing the service publicly.
+
+If your provider is not OpenAI-compatible, do not send its credentials yet; add a dedicated adapter after confirming its documented request/response format.
