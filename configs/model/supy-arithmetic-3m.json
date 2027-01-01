@@ -1,5 +1,5 @@
 {
-  "model_name": "SUPY AI Arithmetic Research 3M",
+  "model_name": "HighNode Tiny Arithmetic Research Baseline (3M)",
   "model_type": "llama",
   "vocab_size": 263,
   "hidden_size": 256,
