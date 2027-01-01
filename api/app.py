@@ -1,4 +1,4 @@
-"""Authenticated SUPY AI inference API for the native SUPY model only."""
+"""Authenticated SUPY AI API with consent-gated local/online inference."""
 import os
 import secrets
 from dataclasses import asdict
@@ -70,7 +70,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="SUPY AI Inference API", version="0.4.0", lifespan=lifespan)
+app = FastAPI(title="SUPY AI Hybrid Inference API", version="0.5.0", lifespan=lifespan)
 cors_origins = [
     origin.strip()
     for origin in os.getenv("SUPY_AI_CORS_ORIGINS", "http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:5173,http://localhost:5173").split(",")
