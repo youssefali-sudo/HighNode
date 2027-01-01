@@ -24,7 +24,7 @@ The tokenizer vocabulary size must match the model embedding size. Build a tiny
 random model for a smoke test after matching its config vocabulary to the
 trained tokenizer:
 
-    python model/build_model.py --config configs/model/supy-tiny-smoke.json --output artifacts/model-init
+    python model/build_model.py --config configs/model/highnode-tiny-smoke.json --output artifacts/model-init
 
 Random initialization is not an assistant model. Train with local model,
 tokenizer and validated JSONL paths using training/train.py. No model download
