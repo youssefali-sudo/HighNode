@@ -1,6 +1,6 @@
 # SUPY AI — Unified Product Architecture
 
-**Status: product specification with partial shared-core implementation. The hybrid router and initial SUSU666/SESU444 libraries exist; the full web/native interfaces and embedded offline runtime are not yet implemented.**
+**Status: product specification with partial shared-core implementation. The hybrid router, initial SUSU666/SESU444 libraries, and a read-only Developer Studio repository workspace exist; the full web/native interfaces and embedded offline runtime are not yet implemented.**
 
 ## Product definition
 
@@ -27,7 +27,7 @@ These are product surfaces, not two unrelated models. Both use the same capabili
 ### B. Developer Studio
 
 - Code-focused chat and project workspaces.
-- Repository-aware context and file navigation.
+- Repository-aware context and file navigation (initial read-only local workspace indexer implemented).
 - Code explanation, generation, refactoring, test planning, and debugging assistance.
 - A controlled tool interface for Git providers and developer services, only after explicit user authorization.
 - API playground, model/runtime configuration, prompt and evaluation workspaces.
