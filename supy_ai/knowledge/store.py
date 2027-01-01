@@ -19,33 +19,29 @@ class SearchHit:
     score: float
 
 
-def _clean(value: str) -> str:
-    return re.sub(r"\s+", " ", value).strip()
-
-
 def _chunks(text: str, size: int, overlap: int) -> Iterable[tuple[int, int, str]]:
     if size < 100 or overlap < 0 or overlap >= size:
         raise ValueError("invalid_chunk_configuration")
     start = 0
-    length = len(text)
-    while start < length:
-        end = min(length, start + size)
-        if end < length:
+    while start < len(text):
+        end = min(len(text), start + size)
+        if end < len(text):
             boundary = text.rfind("\n", start + size // 2, end)
             if boundary > start:
                 end = boundary
-        piece = text[start:end].strip()
+        raw = text[start:end]
+        piece = raw.strip()
         if piece:
-            left_trim = len(text[start:end]) - len(text[start:end].lstrip())
-            right_trim = len(text[start:end]) - len(text[start:end].rstrip())
+            left_trim = len(raw) - len(raw.lstrip())
+            right_trim = len(raw) - len(raw.rstrip())
             yield start + left_trim, end - right_trim, piece
-        if end >= length:
+        if end >= len(text):
             break
         start = max(start + 1, end - overlap)
 
 
 class KnowledgeStore:
-    """Persistent local index. The SQLite file remains entirely on the caller's device."""
+    """Persistent local index. The SQLite file stays on the caller's device."""
 
     def __init__(self, database: str | Path = "supy_knowledge.sqlite3") -> None:
         self.database = str(database)
@@ -84,32 +80,27 @@ class KnowledgeStore:
             """)
             db.execute("""
                 CREATE VIRTUAL TABLE IF NOT EXISTS chunk_search
-                USING fts5(text, title, section, source_id UNINDEXED, content='chunks', content_rowid='id')
+                USING fts5(text, title, section, source_id UNINDEXED,
+                           content='chunks', content_rowid='id')
             """)
             db.execute("""
                 CREATE TRIGGER IF NOT EXISTS chunks_ai AFTER INSERT ON chunks BEGIN
                     INSERT INTO chunk_search(rowid, text, title, section, source_id)
-                    SELECT new.id, new.text, new.title, new.section, new.source_id
-                    FROM documents d WHERE d.source_id = new.source_id;
+                    VALUES (new.id, new.text, new.title, new.section, new.source_id);
                 END
             """)
             db.execute("""
                 CREATE TRIGGER IF NOT EXISTS chunks_ad AFTER DELETE ON chunks BEGIN
                     INSERT INTO chunk_search(chunk_search, rowid, text, title, section, source_id)
-                    VALUES ('delete', old.id, old.text,
-                        old.title,
-                        old.section, old.source_id);
+                    VALUES ('delete', old.id, old.text, old.title, old.section, old.source_id);
                 END
             """)
             db.execute("""
                 CREATE TRIGGER IF NOT EXISTS chunks_au AFTER UPDATE ON chunks BEGIN
                     INSERT INTO chunk_search(chunk_search, rowid, text, title, section, source_id)
-                    VALUES ('delete', old.id, old.text,
-                        COALESCE((SELECT title FROM documents WHERE source_id = old.source_id), ''),
-                        old.section, old.source_id);
+                    VALUES ('delete', old.id, old.text, old.title, old.section, old.source_id);
                     INSERT INTO chunk_search(rowid, text, title, section, source_id)
-                    SELECT new.id, new.text, d.title, new.section, new.source_id
-                    FROM documents d WHERE d.source_id = new.source_id;
+                    VALUES (new.id, new.text, new.title, new.section, new.source_id);
                 END
             """)
 
@@ -124,11 +115,13 @@ class KnowledgeStore:
         chunk_size: int = 900,
         overlap: int = 120,
     ) -> dict[str, object]:
-        """Index extracted text and return stable source metadata."""
+        """Index extracted text and return its SUSU666 source identity."""
         if not isinstance(text, str) or not text.strip():
             raise ValueError("document_text_is_empty")
-        if not title.strip() or not source_name.strip():
-            raise ValueError("title_and_source_name_are_required")
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError("title_is_required")
+        if not isinstance(source_name, str) or not source_name.strip():
+            raise ValueError("source_name_is_required")
 
         checksum = sha256(text.encode("utf-8")).hexdigest()
         identity = source_id or sha256(source_name.encode("utf-8")).hexdigest()[:24]
@@ -145,9 +138,9 @@ class KnowledgeStore:
             for index, (start, end, piece) in enumerate(parts, start=1):
                 address = f"SUSU666:DOC:{identity}:SEC:{index:06d}:CHAR:{start}-{end}:TEXT:V1"
                 db.execute(
-                    """INSERT INTO chunks(source_id,section,start_offset,end_offset,address,text)
-                       VALUES(?,?,?,?,?,?)""",
-                    (identity, f"section-{index}", start, end, address, piece),
+                    """INSERT INTO chunks(source_id,title,section,start_offset,end_offset,address,text)
+                       VALUES(?,?,?,?,?,?,?)""",
+                    (identity, title.strip(), f"section-{index}", start, end, address, piece),
                 )
 
         return {
@@ -159,7 +152,7 @@ class KnowledgeStore:
         }
 
     def search(self, query: str, *, limit: int = 8) -> list[SearchHit]:
-        """Search indexed text with FTS5 BM25; query tokens are safely quoted."""
+        """Search with FTS5 BM25; user terms are quoted before query parsing."""
         if not isinstance(query, str) or not query.strip():
             return []
         if not 1 <= limit <= 50:
@@ -184,14 +177,8 @@ class KnowledgeStore:
             ).fetchall()
 
         return [
-            SearchHit(
-                address=row["address"],
-                source_id=row["source_id"],
-                title=row["title"],
-                section=row["section"],
-                text=row["text"],
-                score=float(row["score"]),
-            )
+            SearchHit(row["address"], row["source_id"], row["title"],
+                      row["section"], row["text"], float(row["score"]))
             for row in rows
         ]
 
