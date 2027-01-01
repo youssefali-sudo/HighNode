@@ -2,7 +2,7 @@
 
 **Status: initial local implementation available; advanced retrieval remains in progress.**
 
-SUSU666 is the local-first, domain-general knowledge indexing and retrieval subsystem for SUPY AI. It is not limited to cooking or programming.
+SUSU666 is the local-first, domain-general knowledge indexing and retrieval subsystem for HighNode. It is not limited to cooking or programming.
 
 ## Scope
 
