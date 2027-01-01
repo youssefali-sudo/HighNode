@@ -1,10 +1,10 @@
-# SUPY AI — Local-First Architecture
+# HighNode — Local-First Architecture
 
 **Status: architecture proposal / migration plan. Not yet implemented in the Android or Windows clients.**
 
 ## Product decision
 
-SUPY AI is moving toward a local-first product. The user's device should be able to open the app, search its own knowledge library, protect local data, and run a compatible SUPY model without depending on a vendor-operated inference server.
+HighNode is moving toward a local-first product. The user's device should be able to open the app, search its own knowledge library, protect local data, and run a compatible HighNode model without depending on a vendor-operated inference server.
 
 A server is not required for the target offline workflow. Network features are optional and must be clearly separated from core functionality.
 
