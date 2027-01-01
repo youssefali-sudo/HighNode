@@ -130,8 +130,26 @@ class KnowledgeStore:
         with self._connect() as db:
             db.execute("BEGIN")
             previous = db.execute(
-                "SELECT revision FROM documents WHERE source_id = ?", (identity,)
+                "SELECT revision, checksum, title, source_name, language FROM documents WHERE source_id = ?", (identity,)
             ).fetchone()
+            if previous and (
+                previous["checksum"] == checksum
+                and previous["title"] == title.strip()
+                and previous["source_name"] == source_name.strip()
+                and previous["language"] == language
+            ):
+                count = db.execute(
+                    "SELECT COUNT(*) FROM chunks WHERE source_id = ?", (identity,)
+                ).fetchone()[0]
+                return {
+                    "source_id": identity,
+                    "title": title.strip(),
+                    "checksum": checksum,
+                    "chunks": int(count),
+                    "revision": int(previous["revision"]),
+                    "unchanged": True,
+                    "address_prefix": f"SUSU666:DOC:{identity}",
+                }
             revision = (int(previous["revision"]) + 1) if previous else 1
             db.execute("DELETE FROM documents WHERE source_id = ?", (identity,))
             db.execute(
@@ -153,6 +171,7 @@ class KnowledgeStore:
             "checksum": checksum,
             "chunks": len(parts),
             "revision": revision,
+            "unchanged": False,
             "address_prefix": f"SUSU666:DOC:{identity}",
         }
 
