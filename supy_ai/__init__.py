@@ -1,2 +1,2 @@
-"""SUPY AI independent language-model project."""
+"""HighNode independent language-model project."""
 __version__="0.1.0"
