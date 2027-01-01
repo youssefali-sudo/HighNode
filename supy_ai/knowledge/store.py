@@ -1,7 +1,7 @@
 """SUSU666: local SQLite catalog and full-text retrieval."""
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 import re
@@ -74,6 +74,7 @@ class KnowledgeStore:
                 CREATE TABLE IF NOT EXISTS chunks (
                     id INTEGER PRIMARY KEY,
                     source_id TEXT NOT NULL REFERENCES documents(source_id) ON DELETE CASCADE,
+                    title TEXT NOT NULL,
                     section TEXT NOT NULL,
                     start_offset INTEGER NOT NULL,
                     end_offset INTEGER NOT NULL,
@@ -88,7 +89,7 @@ class KnowledgeStore:
             db.execute("""
                 CREATE TRIGGER IF NOT EXISTS chunks_ai AFTER INSERT ON chunks BEGIN
                     INSERT INTO chunk_search(rowid, text, title, section, source_id)
-                    SELECT new.id, new.text, d.title, new.section, new.source_id
+                    SELECT new.id, new.text, new.title, new.section, new.source_id
                     FROM documents d WHERE d.source_id = new.source_id;
                 END
             """)
@@ -96,7 +97,7 @@ class KnowledgeStore:
                 CREATE TRIGGER IF NOT EXISTS chunks_ad AFTER DELETE ON chunks BEGIN
                     INSERT INTO chunk_search(chunk_search, rowid, text, title, section, source_id)
                     VALUES ('delete', old.id, old.text,
-                        COALESCE((SELECT title FROM documents WHERE source_id = old.source_id), ''),
+                        old.title,
                         old.section, old.source_id);
                 END
             """)
