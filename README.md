@@ -47,6 +47,10 @@ Both share the same hybrid intelligence core. Read [Product Architecture](docs/P
 
 The target product is designed to run core chat, knowledge retrieval, and local data protection on the user's device without a mandatory SUPY-operated server. This is a migration target, not a feature claim for the current builds: Android and Windows clients still call a separate SUPY API today. See [Local-First Architecture](docs/LOCAL_FIRST_ARCHITECTURE.md), [SUSU666](docs/SUSU666_SPEC.md), and [SESU444](docs/SESU444_SECURITY_SPEC.md).
 
+## SUPY 1 — next-generation model program
+
+SUPY 1 is the research program for a much stronger Arabic-first general model across reasoning, mathematics, science, coding, and multilingual tasks. Its goal is to compete with leading models, but no superiority claim is made until independent, reproducible benchmarks support it. Read the [SUPY 1 master plan](training/SUPY_1_MASTER_PLAN.md).
+
 ## Project status
 
 SUPY AI is a research-stage independent model project. The repository includes a native Android client, a Windows desktop client, a Dockerized inference API, tokenizer/training experiments and evaluation tooling.
