@@ -9,6 +9,7 @@ The first Developer Studio backend primitive is a bounded, read-only local repos
 - Search code passages without mixing results from other indexed workspaces.
 - Read an individual eligible file by a relative path under the selected root.
 - Enforce file-count, per-file byte, and total indexed-byte limits.
+- Skip unchanged files on repeated indexing and report them separately instead of creating needless new source revisions.
 
 ## Safety boundaries
 
