@@ -1,10 +1,10 @@
-# SUPY AI hybrid routing
+# HighNode hybrid routing
 
 The first shared Python routing layer is implemented in `supy_ai/hybrid.py` and is used by `POST /v1/chat/completions`.
 
 ## Modes
 
-- `local`: use the native SUPY checkpoint only. No online fallback.
+- `local`: use the native HighNode checkpoint only. No online fallback.
 - `mode` can be selected per chat request (`local`, `online`, or `auto`); if omitted, the API uses `SUPY_AI_PROVIDER`.
 - `online`: use the configured OpenAI-compatible endpoint, but only when the request includes `allow_remote_data: true`.
 - `auto`: try local first. If local is unavailable or fails with a runtime error, use the configured online endpoint only when the request includes `allow_remote_data: true`.
