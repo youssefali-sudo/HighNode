@@ -40,10 +40,10 @@ class ChatKnowledgePipelineTests(unittest.TestCase):
         self.router_patch.start()
         store = app_module.get_knowledge_store()
         store.index_text(
-            "SQLite indexing enables fast local lookup for stored knowledge passages.",
-            title="SQLite indexing guide",
-            source_name="fixture/sqlite-guide.txt",
-            source_id="fixture-sqlite-guide",
+            "Chlorophyll produces oxygen through photosynthesis in green plants.",
+            title="Photosynthesis guide",
+            source_name="fixture/photosynthesis-guide.txt",
+            source_id="fixture-photosynthesis-guide",
             language="en",
         )
         self.client = TestClient(app_module.app)
@@ -65,12 +65,12 @@ class ChatKnowledgePipelineTests(unittest.TestCase):
             headers=self.headers,
             json={
                 "mode": "local",
-                "messages": [{"role": "user", "content": "find information about SQLite indexing"}],
+                "messages": [{"role": "user", "content": "find chlorophyll produces oxygen"}],
             },
         )
         self.assertEqual(response.status_code, 200)
         self.assertIn("SUSU666:", self.router.messages[0]["content"])
-        self.assertIn("SQLite indexing enables fast local lookup", self.router.messages[0]["content"])
+        self.assertIn("Chlorophyll produces oxygen through photosynthesis", self.router.messages[0]["content"])
         self.assertGreaterEqual(len(response.json()["knowledge_sources"]), 1)
         self.assertEqual(response.json()["choices"][0]["message"]["content"], "HighNode test response")
 
