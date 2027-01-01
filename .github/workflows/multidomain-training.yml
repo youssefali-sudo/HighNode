@@ -1,4 +1,4 @@
-name: SUPY AI Multi-Domain CPU Research Training
+name: HighNode Multi-Domain CPU Research Training
 
 on:
   workflow_dispatch:
