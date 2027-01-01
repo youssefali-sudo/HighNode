@@ -12,7 +12,7 @@
 [![Stage](https://img.shields.io/badge/STAGE-RESEARCH-64748B?style=for-the-badge&labelColor=091426)](#project-status)
 [![License](https://img.shields.io/badge/CODE-GPL--3.0-CBD5E1?style=for-the-badge&labelColor=091426)](LICENSE)
 
-[**Open animated announcement page**](index.html) · [Download & build notes](ANNOUNCEMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Hugging Face model card](huggingface/README.md) · [Hugging Face upload guide](huggingface/UPLOAD_GUIDE.md) · [Roadmap](ROADMAP.md) · [Report an issue](https://github.com/youssefali-sudo/SUPY-AI/issues)
+[**Open animated announcement page**](index.html) · [Download & build notes](ANNOUNCEMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Local-first migration](docs/LOCAL_FIRST_ARCHITECTURE.md) · [SUSU666 retrieval spec](docs/SUSU666_SPEC.md) · [SESU444 security spec](docs/SESU444_SECURITY_SPEC.md) · [Hugging Face model card](huggingface/README.md) · [Roadmap](ROADMAP.md) · [Report an issue](https://github.com/youssefali-sudo/SUPY-AI/issues)
 
 </div>
 
@@ -20,7 +20,7 @@
 
 ## SUPY AI — one core, three ways to run it
 
-An independent language-model research project with a first-party model stack, native clients and a self-hosted inference service.
+An independent language-model research project moving toward a local-first native runtime, with SUSU666 universal retrieval and SESU444 local security. Optional self-hosting remains available during migration.
 
 | <img src="https://img.shields.io/badge/ANDROID-APK-2563EB?style=flat-square" alt="Android"/> | <img src="https://img.shields.io/badge/WINDOWS-DESKTOP-64748B?style=flat-square" alt="Windows"/> | <img src="https://img.shields.io/badge/DOCKER-ENGINE-0EA5E9?style=flat-square" alt="Docker"/> |
 |---|---|---|
@@ -28,6 +28,10 @@ An independent language-model research project with a first-party model stack, n
 | [Open latest APK build](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52253300227) | [Open latest Windows build](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52252908394) | [Deployment guide](docs/CLOUD_DEPLOYMENT.md) |
 
 <sub>Android and Windows links open GitHub Actions. Download the artifact from the run page. These are debug/test builds, not signed store releases.</sub>
+
+## Local-first direction
+
+The target product is designed to run core chat, knowledge retrieval, and local data protection on the user's device without a mandatory SUPY-operated server. This is a migration target, not a feature claim for the current builds: Android and Windows clients still call a separate SUPY API today. See [Local-First Architecture](docs/LOCAL_FIRST_ARCHITECTURE.md), [SUSU666](docs/SUSU666_SPEC.md), and [SESU444](docs/SESU444_SECURITY_SPEC.md).
 
 ## Project status
 
