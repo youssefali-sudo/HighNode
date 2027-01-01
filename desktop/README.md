@@ -1,6 +1,6 @@
-# SUPY AI Windows Desktop
+# HighNode Windows Desktop
 
-Native Windows desktop client for the first-party SUPY AI API, with explicit Local / Auto / Online routing selection and separate consent controls for remote chat text and local knowledge excerpts.
+Native Windows desktop client for the first-party HighNode API, with explicit Local / Auto / Online routing selection and separate consent controls for remote chat text and local knowledge excerpts.
 
 ## Run
 Install Python 3.11+, then run:
@@ -9,7 +9,7 @@ py -3.11 -m pip install pyinstaller keyring
 py -3.11 desktop/main.py
 ```
 
-Default engine URL: `http://127.0.0.1:8000`. Remote endpoints require HTTPS. The API token is stored in Windows Credential Manager through Python keyring; the API URL is stored in `%APPDATA%\SUPY AI\settings.json`.
+Default engine URL: `http://127.0.0.1:8000`. Remote endpoints require HTTPS. The API token is stored in Windows Credential Manager through Python keyring; the API URL is stored in `%APPDATA%\HighNode\settings.json`.
 
 ## Build
 GitHub Actions workflow `.github/workflows/windows-desktop.yml` builds a portable x64 `SUPY-AI.exe` and uploads artifact `supy-ai-windows-x64`. This first build is unsigned and is not a Microsoft Store installer.
