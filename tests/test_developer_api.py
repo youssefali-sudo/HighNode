@@ -21,10 +21,10 @@ class DeveloperApiTests(unittest.TestCase):
         (self.root / ".env").write_text("TOKEN=never-index-this", encoding="utf-8")
         self.database = Path(self.temp.name) / "knowledge.sqlite3"
         self.environment = patch.dict(os.environ, {
-            "SUPY_AI_API_KEY": "test-developer-api-key",
-            "SUPY_AI_WORKSPACE_ROOT": str(self.root),
-            "SUPY_AI_KNOWLEDGE_DB": str(self.database),
-            "SUPY_AI_AUTO_LOAD": "false",
+            "HighNode_AI_API_KEY": "test-developer-api-key",
+            "HighNode_AI_WORKSPACE_ROOT": str(self.root),
+            "HighNode_AI_KNOWLEDGE_DB": str(self.database),
+            "HighNode_AI_AUTO_LOAD": "false",
         })
         self.environment.start()
         app_module._developer_workspace = None
