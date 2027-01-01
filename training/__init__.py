@@ -1,1 +1,1 @@
-"""SUPY AI local training entry points."""
+"""HighNode local training entry points."""
