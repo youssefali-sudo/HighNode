@@ -21,7 +21,7 @@ SUPY_AI_ONLINE_API_KEY=your-provider-secret
 SUPY_AI_ONLINE_MODEL=provider-model-name
 ```
 
-The adapter requires HTTPS for non-loopback hosts. Loopback HTTP is allowed for local development. The configured key is held by the API process and is not returned to clients.
+The adapter requires HTTPS for non-loopback hosts. Loopback HTTP is allowed for local development. The configured key is held by the API process and is not returned to clients. Set `include_knowledge: true` to retrieve local SUSU666 passages for the request. By default, those passages are sent only to the local model. Sending them to the online provider requires both `allow_remote_data: true` and the separate `allow_remote_knowledge: true` flag.
 
 ## Request example
 
@@ -39,7 +39,9 @@ When the user explicitly agrees that the message may leave the device, the clien
 ```json
 {
   "messages": [{"role": "user", "content": "Explain this topic"}],
-  "allow_remote_data": true
+  "allow_remote_data": true,
+  "include_knowledge": true,
+  "allow_remote_knowledge": false
 }
 ```
 
