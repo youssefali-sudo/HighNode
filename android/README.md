@@ -17,14 +17,14 @@ Output: `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Connect to the engine
 
-1. Deploy the SUPY API on a machine that has a compatible local checkpoint loaded.
+1. Deploy the HighNode API on a machine that has a compatible local checkpoint loaded.
 2. Put it behind HTTPS with a trusted TLS certificate and a suitable authenticated gateway.
 3. Open the app, choose **الإعدادات**, enter the HTTPS base URL (without a trailing slash) and a personal API key.
 4. Save and test. The app checks `GET /health`; chat uses `POST /v1/chat/completions`.
 5. Choose Local, Auto, or Online in the chat controls. Auto tries local first. Online sending requires the explicit remote-data consent checkbox; local SUSU666 excerpts have a separate remote-sharing checkbox.
 6. Keep the server API key private. Do not embed a shared privileged key in this APK or publish it in source code.
 
-The API currently expects `SUPY_AI_API_KEY` on the server and the request contract in `api/app.py`. The app stores the user's token encrypted with AES-GCM backed by Android Keystore. Chat history stays in memory and is cleared when the app process ends; it is not silently uploaded to a third-party chat service.
+The API currently expects `HighNode_AI_API_KEY` on the server and the request contract in `api/app.py`. The app stores the user's token encrypted with AES-GCM backed by Android Keystore. Chat history stays in memory and is cleared when the app process ends; it is not silently uploaded to a third-party chat service.
 
 ## Current limitations
 
