@@ -6,7 +6,9 @@ resources. PDF support is optional and uses pypdf when installed.
 from __future__ import annotations
 
 from html.parser import HTMLParser
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from posixpath import normpath
+from urllib.parse import unquote
 from zipfile import ZipFile
 import xml.etree.ElementTree as ET
 
@@ -58,6 +60,60 @@ def read_document(path: str | Path) -> str:
             if text.strip():
                 paragraphs.append(text)
         return "\n".join(paragraphs)
+
+    if suffix == ".epub":
+        with ZipFile(source) as archive:
+            container = ET.fromstring(archive.read("META-INF/container.xml"))
+            rootfile = container.find(".//{urn:oasis:names:tc:opendocument:xmlns:container}rootfile")
+            if rootfile is None or not rootfile.attrib.get("full-path"):
+                raise ValueError("epub_package_not_found")
+            package_path = rootfile.attrib["full-path"]
+            package_parts = PurePosixPath(package_path)
+            if package_parts.is_absolute() or ".." in package_parts.parts:
+                raise ValueError("unsafe_epub_package_path")
+            package = ET.fromstring(archive.read(package_path))
+            ns = {"opf": "http://www.idpf.org/2007/opf"}
+            manifest = {
+                item.attrib["id"]: item.attrib["href"]
+                for item in package.findall(".//opf:manifest/opf:item", ns)
+                if item.attrib.get("id") and item.attrib.get("href")
+            }
+            base = package_parts.parent
+            passages = []
+            for itemref in package.findall(".//opf:spine/opf:itemref", ns):
+                href = manifest.get(itemref.attrib.get("idref", ""))
+                if not href:
+                    continue
+                relative = PurePosixPath(unquote(href))
+                joined = PurePosixPath(normpath(str(base / relative)))
+                if joined.is_absolute() or ".." in joined.parts:
+                    raise ValueError("unsafe_epub_content_path")
+                try:
+                    markup = archive.read(str(joined)).decode("utf-8-sig", errors="replace")
+                except KeyError:
+                    continue
+                parser = _TextHTMLParser()
+                parser.feed(markup)
+                passages.append("\n".join(parser.parts))
+            return "\n".join(passages)
+
+    if suffix == ".xlsx":
+        try:
+            from openpyxl import load_workbook
+        except ImportError as exc:
+            raise RuntimeError("XLSX support requires the optional 'openpyxl' package") from exc
+        workbook = load_workbook(source, read_only=True, data_only=True)
+        try:
+            passages = []
+            for sheet in workbook.worksheets:
+                passages.append("# " + sheet.title)
+                for row in sheet.iter_rows(values_only=True):
+                    cells = [str(value) for value in row if value is not None]
+                    if cells:
+                        passages.append(" | ".join(cells))
+            return "\n".join(passages)
+        finally:
+            workbook.close()
 
     if suffix == ".pdf":
         try:
