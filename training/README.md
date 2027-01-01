@@ -1,11 +1,11 @@
 # HighNode training
 
-The long-term model program is **HighNode n-1**. Its staged data, tokenizer, pretraining, post-training, evaluation, and release gates are documented in [HighNode n-1 Master Plan](SUPY_1_MASTER_PLAN.md). Do not skip the data and benchmark gates to jump directly to a larger random model.
+The long-term model program is **HighNode n-1**. Its staged data, tokenizer, pretraining, post-training, evaluation, and release gates are documented in [HighNode n-1 Master Plan](HighNode_1_MASTER_PLAN.md). Do not skip the data and benchmark gates to jump directly to a larger random model.
 
 The repository currently has three distinct model configurations:
 
-- `supy-base.json`: a research target in the 1.5B–3B parameter range. It is a configuration, not a trained checkpoint.
-- `supy-tiny-smoke.json`: a tiny CPU model used to verify that tokenizer creation, model initialization, optimization, validation, and checkpoint export work end to end.\n- `supy-10b-dense.json`: a ~10.093B dense GQA architecture blueprint only. Do not allocate it on free CPU CI or low-memory devices; it is not trained. See [`10B_TRAINING_PLAN.md`](10B_TRAINING_PLAN.md).
+- `highnode-base.json`: a research target in the 1.5B–3B parameter range. It is a configuration, not a trained checkpoint.
+- `highnode-tiny-smoke.json`: a tiny CPU model used to verify that tokenizer creation, model initialization, optimization, validation, and checkpoint export work end to end.\n- `highnode-10b-dense.json`: a ~10.093B dense GQA architecture blueprint only. Do not allocate it on free CPU CI or low-memory devices; it is not trained. See [`10B_TRAINING_PLAN.md`](10B_TRAINING_PLAN.md).
 
 The GitHub Actions smoke run trains the tiny model for 20 epochs on the four synthetic CC0-1.0 examples in `training/smoke/train.jsonl`, with two separate validation examples. This intentionally tiny corpus is only pipeline test data. Repeated training on it will overfit and does not create a broadly useful assistant.
 
@@ -15,7 +15,7 @@ Install the training extra, then build a tokenizer from an approved local corpus
 
 ```bash
 python -m training.readiness \
-  --model-config configs/model/supy-base.json \
+  --model-config configs/model/highnode-base.json \
   --train-file build/data/train.jsonl \
   --validation-file build/data/validation.jsonl \
   --min-parameters 1500000000 \
@@ -38,7 +38,7 @@ Before selecting a model or hardware, run:
 
 ```bash
 python scripts/estimate_model_memory.py \
-  --config configs/model/supy-10b-dense.json \
+  --config configs/model/highnode-10b-dense.json \
   --sequence-length 2048 \
   --batch-size 1 \
   --dtype bf16 \
