@@ -17,9 +17,9 @@ python scripts/validate_dataset.py --input artifacts/multidomain/test.jsonl
 
 ## Training protocol
 
-The CPU research workflow initializes a fresh approximately 3M-parameter model from random weights, trains its tokenizer on the training split only, and evaluates on the held-out test split. The earlier assistant-only experiment produced 0/520 exact matches; a subsequent full-sequence run was used as a comparison. The newest workflow now explicitly enables assistant-only loss and validates target coverage before training. Its run is still in progress at the time of this update, so no result is claimed yet.
+The CPU research workflow initializes a fresh approximately 3M-parameter model from random weights, trains its tokenizer on the training split only, and evaluates on the held-out test split. Run 37 (GitHub Actions run `53218376906`) completed successfully with assistant-only loss: 4,176 training records, 528 validation records, 10 epochs, train loss 0.832220, validation loss 0.916673, and 280/520 normalized exact matches (53.846%) on the synthetic test set. The checkpoint has 3,082,496 parameters. The reproducibility record is [`HIGHNODE_N1_CPU_RUN_37.md`](reports/HIGHNODE_N1_CPU_RUN_37.md).
 
-This remains a controlled synthetic experiment, not natural-language pretraining. Do not tune hyperparameters against the held-out test split; use validation loss for experiment selection and preserve test data for final comparison.
+Earlier 0/520 and other experiment results remain historical comparisons; they are not the latest run. This remains a controlled synthetic experiment, not natural-language pretraining. The test set is narrow and shares task templates/operators with training, so the score must not be read as generalization to open-ended language. Do not tune hyperparameters against the held-out test split; use validation loss for experiment selection and preserve test data for final comparison.
 
 ## Recorded experiment: expanded dataset, assistant-only loss
 
@@ -31,7 +31,7 @@ An earlier five-epoch CPU run trained the same approximate model size from rando
 
 ## Current follow-up
 
-See [`MULTILINGUAL_CORPUS_PLAN.md`](MULTILINGUAL_CORPUS_PLAN.md) for the source-approval, privacy, language-coverage, deduplication, split-isolation, and release-manifest gates required before introducing real-world multilingual data. No external corpus is claimed as collected or approved.
+Run 37 is a completed pipeline checkpoint, not a release candidate. The next experiment must first improve the benchmark: add independently authored natural-language prompts, hold out task templates and value ranges, report Arabic and English separately, and manually review errors. Do not simply increase epochs on the same synthetic set. See [`MULTILINGUAL_CORPUS_PLAN.md`](MULTILINGUAL_CORPUS_PLAN.md) for source approval, privacy, language coverage, deduplication, split isolation, and release-manifest gates. No external corpus is claimed as collected or approved.
 
 ## Interpretation
 
