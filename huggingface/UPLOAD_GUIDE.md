@@ -1,4 +1,4 @@
-# Publish SUPY AI Tiny on Hugging Face
+# Publish HighNode Tiny on Hugging Face
 
 This folder documents the model-card metadata and the manual upload path. The GitHub integration used for this preparation does not have a Hugging Face account connection, so it cannot create or upload to a Hub repository on your behalf.
 

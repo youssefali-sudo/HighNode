@@ -20,6 +20,8 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Spinner;
+import android.widget.ArrayAdapter;
 import android.widget.TextView;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -55,6 +57,10 @@ public final class MainActivity extends Activity {
     private TextView status;
     private EditText composer;
     private CheckBox webSearch;
+    private CheckBox remoteConsent;
+    private CheckBox includeKnowledge;
+    private CheckBox remoteKnowledgeConsent;
+    private Spinner modeSpinner;
     private Button sendButton;
     private String apiBase = "";
     private String apiToken = "";
@@ -113,7 +119,7 @@ public final class MainActivity extends Activity {
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
         top.setOrientation(LinearLayout.HORIZONTAL);
-        TextView brand = label("SUPY AI", 22, GREEN);
+        TextView brand = label("HighNode", 22, GREEN);
         brand.setTypeface(Typeface.DEFAULT_BOLD);
         top.addView(brand, new LinearLayout.LayoutParams(0, dp(54), 1));
         Button newChat = button("محادثة جديدة", false);
@@ -122,7 +128,7 @@ public final class MainActivity extends Activity {
         top.addView(settings);
         root.addView(top);
 
-        status = label("محرك SUPY غير متصل", 12, MUTED);
+        status = label("محرك HighNode غير متصل", 12, MUTED);
         status.setPadding(dp(4), dp(4), dp(4), dp(12));
         root.addView(status);
 
@@ -134,7 +140,7 @@ public final class MainActivity extends Activity {
         scroll.addView(messageColumn);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
-        TextView welcome = label("مرحباً بك في SUPY AI\nاتصل بمحرك SUPY عبر عنوان HTTPS ومفتاح API الخاص بك.\n\nهذا التطبيق واجهة اتصال؛ الاستدلال يتم على خادم المحرك المتصل.", 16, TEXT);
+        TextView welcome = label("مرحباً بك في HighNode\nاتصل بمحرك HighNode عبر عنوان HTTPS ومفتاح API الخاص بك.\n\nهذا التطبيق واجهة اتصال؛ الاستدلال يتم على خادم المحرك المتصل.", 16, TEXT);
         welcome.setGravity(Gravity.CENTER);
         welcome.setPadding(dp(18), dp(28), dp(18), dp(28));
         messageColumn.addView(welcome, new LinearLayout.LayoutParams(-1, -2));
@@ -145,6 +151,35 @@ public final class MainActivity extends Activity {
         webSearch.setButtonTintList(android.content.res.ColorStateList.valueOf(GREEN));
         root.addView(webSearch);
 
+        TextView modeLabel = label("وضع الاستدلال", 11, MUTED);
+        modeLabel.setPadding(dp(4), dp(6), dp(4), 0);
+        root.addView(modeLabel);
+        modeSpinner = new Spinner(this);
+        String[] modes = {"محلي فقط", "تلقائي (محلي أولاً)", "عبر الإنترنت"};
+        ArrayAdapter<String> modeAdapter = new ArrayAdapter<>(this,
+            android.R.layout.simple_spinner_item, modes);
+        modeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        modeSpinner.setAdapter(modeAdapter);
+        root.addView(modeSpinner);
+
+        remoteConsent = new CheckBox(this);
+        remoteConsent.setText("أوافق على إرسال نص المحادثة إلى مزود ذكاء اصطناعي خارجي عند الحاجة");
+        remoteConsent.setTextColor(MUTED);
+        remoteConsent.setButtonTintList(android.content.res.ColorStateList.valueOf(GREEN));
+        root.addView(remoteConsent);
+
+        includeKnowledge = new CheckBox(this);
+        includeKnowledge.setText("استخدم مقتطفات مكتبتي المحلية SUSU666");
+        includeKnowledge.setTextColor(MUTED);
+        includeKnowledge.setButtonTintList(android.content.res.ColorStateList.valueOf(GREEN));
+        root.addView(includeKnowledge);
+
+        remoteKnowledgeConsent = new CheckBox(this);
+        remoteKnowledgeConsent.setText("أوافق بشكل منفصل على إرسال مقتطفات المكتبة إلى المزود الخارجي");
+        remoteKnowledgeConsent.setTextColor(MUTED);
+        remoteKnowledgeConsent.setButtonTintList(android.content.res.ColorStateList.valueOf(GREEN));
+        root.addView(remoteKnowledgeConsent);
+
         LinearLayout compose = new LinearLayout(this);
         compose.setGravity(Gravity.CENTER_VERTICAL);
         compose.setOrientation(LinearLayout.HORIZONTAL);
@@ -153,7 +188,7 @@ public final class MainActivity extends Activity {
         composer = new EditText(this);
         composer.setTextColor(TEXT);
         composer.setHintTextColor(MUTED);
-        composer.setHint("اكتب رسالتك إلى SUPY AI...");
+        composer.setHint("اكتب رسالتك إلى HighNode...");
         composer.setTextSize(15);
         composer.setMinLines(1);
         composer.setMaxLines(4);
@@ -264,7 +299,7 @@ public final class MainActivity extends Activity {
         token.setTextColor(TEXT);
         token.setHintTextColor(MUTED);
         token.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        panel.addView(label("رابط محرك SUPY (HTTPS)", 13, MUTED));
+        panel.addView(label("رابط محرك HighNode (HTTPS)", 13, MUTED));
         panel.addView(base);
         panel.addView(label("مفتاح API الشخصي", 13, MUTED));
         panel.addView(token);
@@ -308,7 +343,8 @@ public final class MainActivity extends Activity {
                 String body = readBody(connection, code);
                 JSONObject json = new JSONObject(body);
                 boolean loaded = json.optBoolean("model_loaded", false);
-                setStatus(code == 200 && loaded ? "المحرك متصل والنموذج محمّل" : "الخادم متاح لكن النموذج غير محمّل", code == 200 && loaded);
+                boolean ready = "ready".equals(json.optString("status")) || loaded;
+                setStatus(code == 200 && ready ? "محرك HighNode جاهز" : "الخادم متاح لكن لا يوجد مزود جاهز", code == 200 && ready);
             } catch (Exception ex) { setStatus("تعذر الوصول للمحرك. راجع الرابط والشبكة.", false); }
             finally { if (connection != null) connection.disconnect(); }
         });
@@ -339,7 +375,7 @@ public final class MainActivity extends Activity {
         addBubble("user", prompt);
         busy = true;
         sendButton.setEnabled(false);
-        setStatus("يرسل الطلب إلى محرك SUPY…", false);
+        setStatus("يرسل الطلب إلى محرك HighNode…", false);
         final String requestBase = apiBase;
         final String requestToken = apiToken;
         final JSONObject payload = new JSONObject();
@@ -347,6 +383,12 @@ public final class MainActivity extends Activity {
             JSONArray history = new JSONArray();
             for (JSONObject message : messages) history.put(message);
             payload.put("messages", history);
+            String selectedMode = modeSpinner.getSelectedItemPosition() == 1 ? "auto"
+                : modeSpinner.getSelectedItemPosition() == 2 ? "online" : "local";
+            payload.put("mode", selectedMode);
+            payload.put("allow_remote_data", remoteConsent.isChecked());
+            payload.put("include_knowledge", includeKnowledge.isChecked());
+            payload.put("allow_remote_knowledge", remoteKnowledgeConsent.isChecked());
             payload.put("max_tokens", 512);
             payload.put("temperature", 0.7);
             payload.put("top_p", 0.9);
@@ -382,7 +424,7 @@ public final class MainActivity extends Activity {
                     .getJSONObject("message").getString("content");
                 messages.add(new JSONObject().put("role", "assistant").put("content", answer));
                 runOnUiThread(() -> addBubble("assistant", answer));
-                setStatus("متصل بمحرك SUPY", true);
+                setStatus("متصل بمحرك HighNode", true);
             } catch (Exception ex) {
                 String error = ex.getMessage() == null ? "تعذر الاتصال" : ex.getMessage();
                 runOnUiThread(() -> addBubble("assistant", "تعذر إكمال الطلب: " + error));

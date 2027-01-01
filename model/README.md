@@ -1,4 +1,4 @@
-# SUPY model checkpoints
+# HighNode model checkpoints
 
 The tiny smoke config has a deterministic initialization path:
 
@@ -12,11 +12,11 @@ This produces a Hugging Face-compatible local checkpoint with
 `supy_checkpoint_manifest.json`. It is a random initialization, **not trained
 weights** and not a useful chat model.
 
-The GitHub Actions workflow `SUPY AI Tiny Initial Weights` builds and validates
+The GitHub Actions workflow `HighNode Tiny Initial Weights` builds and validates
 the tiny initialization checkpoint, then publishes it as a 30-day workflow
 artifact. It does not commit binary weights to Git history.
 
 The 1.8B-class configuration is deliberately not built in CI: its parameter
 memory and compute requirements are far beyond a tiny smoke test. Do not
 confuse a parameter-count target or randomly initialized tensors with a
-trained SUPY model.
+trained HighNode model.

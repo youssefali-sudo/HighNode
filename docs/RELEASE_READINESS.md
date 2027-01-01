@@ -1,4 +1,4 @@
-# SUPY AI release readiness
+# HighNode release readiness
 
 **Assessment date:** 2026-12-28  
 **Decision:** ready for a labelled public source/research preview once the exact tagged release workflow passes. Not ready for a hosted public assistant/API or model-weight release.

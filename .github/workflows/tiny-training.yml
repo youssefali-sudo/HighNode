@@ -1,4 +1,4 @@
-name: SUPY AI Tiny Smoke Training
+name: HighNode Tiny Smoke Training
 
 on:
   workflow_dispatch:

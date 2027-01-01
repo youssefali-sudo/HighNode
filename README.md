@@ -1,158 +1,173 @@
 <div align="center">
 
-<img src="assets/branding/supy-ai-mark.svg" alt="SUPY AI Arabian Horse Emblem" width="132"/>
+<img src="assets/branding/supy-ai-mark.svg" alt="HighNode network emblem" width="132"/>
 
-# SUPY AI
+# HighNode
 
-### Independent Intelligence · Native Apps · Self-hosted Engine
+### Independent AI Ecosystem · HighNode n-1 · Developer Studio
 
-**Built independently. Growing deliberately.**
+**One intelligence platform. Two experiences. Local-first by design.**
 
-[![Project](https://img.shields.io/badge/PROJECT-INDEPENDENT%20LLM-2563EB?style=for-the-badge&labelColor=091426)](https://github.com/youssefali-sudo/SUPY-AI)
-[![Stage](https://img.shields.io/badge/STAGE-RESEARCH-64748B?style=for-the-badge&labelColor=091426)](#project-status)
-[![License](https://img.shields.io/badge/CODE-GPL--3.0-CBD5E1?style=for-the-badge&labelColor=091426)](LICENSE)
+[![Project](https://img.shields.io/badge/PROJECT-HighNode-2563EB?style=for-the-badge&labelColor=091426)](https://github.com/youssefali-sudo/HighNode)
+[![Stage](https://img.shields.io/badge/STAGE-ACTIVE%20RESEARCH-64748B?style=for-the-badge&labelColor=091426)](#current-status)
+[![License](https://img.shields.io/badge/SOURCE-GPL--3.0-CBD5E1?style=for-the-badge&labelColor=091426)](LICENSE)
+[![Python](https://img.shields.io/badge/PYTHON-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![Android](https://img.shields.io/badge/ANDROID-CLIENT-3DDC84?style=flat-square&logo=android&logoColor=white)](android/)
+[![Windows](https://img.shields.io/badge/WINDOWS-CLIENT-0078D4?style=flat-square&logo=windows&logoColor=white)](desktop/)
 
-[**Open animated announcement page**](index.html) · [Download & build notes](ANNOUNCEMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Hugging Face model card](huggingface/README.md) · [Hugging Face upload guide](huggingface/UPLOAD_GUIDE.md) · [Roadmap](ROADMAP.md) · [Report an issue](https://github.com/youssefali-sudo/SUPY-AI/issues)
+[Website](index.html) · [Brand Identity](docs/BRAND_IDENTITY.md) · [Architecture](docs/PRODUCT_ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Model Research](training/SUPY_1_MASTER_PLAN.md) · [Security](docs/SESU444_SECURITY_SPEC.md) · [Knowledge Engine](docs/SUSU666_SPEC.md) · [Issues](https://github.com/youssefali-sudo/HighNode/issues)
 
 </div>
 
 ---
 
-## SUPY AI — one core, three ways to run it
+## What is HighNode?
 
-An independent language-model research project with a first-party model stack, native clients and a self-hosted inference service.
+**HighNode** is an independent AI ecosystem being developed around a shared intelligence core. It has two product experiences:
 
-| <img src="https://img.shields.io/badge/ANDROID-APK-2563EB?style=flat-square" alt="Android"/> | <img src="https://img.shields.io/badge/WINDOWS-DESKTOP-64748B?style=flat-square" alt="Windows"/> | <img src="https://img.shields.io/badge/DOCKER-ENGINE-0EA5E9?style=flat-square" alt="Docker"/> |
+- **HighNode Assistant** — an everyday AI experience for conversation, learning, writing, research, and working with files.
+- **HighNode Developer Studio** — a developer-focused workspace for repository context, code exploration, debugging workflows, and engineering tools.
+
+Both experiences are designed to share the same hybrid architecture, with local capabilities and optional online inference under explicit user control.
+
+## Meet the first model program: HighNode n-1
+
+**HighNode n-1** is the first named model research program in the HighNode ecosystem. The goal is to develop an Arabic-first, multilingual model with strong reasoning, mathematics, science, and coding capabilities.
+
+This is a research objective, not a claim that the model currently matches or exceeds leading commercial models. Any capability or performance claim must be supported by reproducible evaluation.
+
+## Core technology
+
+| Component | Purpose | Current implementation |
 |---|---|---|
-| Native Android client | Portable Windows x64 client | Self-hosted inference API |
-| [Open latest APK build](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52253300227) | [Open latest Windows build](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52252908394) | [Deployment guide](docs/CLOUD_DEPLOYMENT.md) |
+| **SUSU666** | Knowledge and retrieval subsystem | Local SQLite/FTS5 indexing and BM25 search, with supported document readers |
+| **SESU444** | Security subsystem | AES-256-GCM encryption envelopes, Argon2id key derivation helpers, and Ed25519 manifest signatures |
+| **Hybrid Router** | Local/online inference routing | Local / Online / Auto selection and separate consent controls in client interfaces |
+| **Developer Workspace** | Repository-aware tools | Bounded, read-only indexing, file browsing, and code search |
+| **Model Research** | Tokenizer, training, and evaluation | Small-scale experiments, configuration tooling, and benchmark utilities |
 
-<sub>Android and Windows links open GitHub Actions. Download the artifact from the run page. These are debug/test builds, not signed store releases.</sub>
+These are implementation components at different maturity levels. Their presence does not mean every planned platform feature is complete or independently security-audited.
 
-## Project status
+## Apps and deployment
 
-SUPY AI is a research-stage independent model project. The repository includes a native Android client, a Windows desktop client, a Dockerized inference API, tokenizer/training experiments and evaluation tooling.
+<div align="center">
 
-A 3.08M-parameter model was trained from random initialization on a small synthetic bilingual dataset. Its measured results are a narrow pipeline baseline, not evidence of a capable general assistant. The 10.093B configuration is an architecture blueprint only; it is not trained. No production inference server or generally capable checkpoint is currently provided.
+| Android | Windows | Self-hosted API |
+|:---:|:---:|:---:|
+| Native client | Portable desktop client | Docker deployment |
+| [Build workflow](https://github.com/youssefali-sudo/HighNode/actions/workflows/android-apk.yml) | [Build workflow](https://github.com/youssefali-sudo/HighNode/actions/workflows/windows-desktop.yml) | [Deployment guide](docs/CLOUD_DEPLOYMENT.md) |
 
-| Component | Status |
-|---|---|
-| SUPY model and tokenizer research | Active; small synthetic experiments only |
-| Android APK | Debug build succeeded; connects to a separately hosted SUPY engine |
-| Windows desktop | Portable unsigned x64 build succeeded; connects to SUPY engine |
-| Docker inference | Container build workflow; requires compatible local checkpoint |
-| Public hosted engine | Not provisioned |
-| Trained 10B model | Not available; architecture blueprint only |
-| Browser chat app | Removed; native clients remain the product focus |
-| Announcement website | Static promotional landing page only; no browser chat or inference UI |
+</div>
 
-## Important before installing
+**Important:** Android and Windows clients do not bundle model weights. They connect to a separately hosted HighNode inference API. There is currently no public production inference endpoint supplied by this repository. Build artifacts are development/test builds unless explicitly marked and signed as releases.
 
-- The Android and Windows clients do **not** bundle model weights.
-- Both clients require a separately hosted SUPY engine endpoint.
-- No public production inference server is currently available.
-- Docker is the self-hosting option; it requires a compatible SUPY checkpoint and a secret API key.
-- Current model experiments are research baselines, not a general-purpose assistant.
-- No external commercial model API is used as an inference fallback.
+### Run the API with Docker
 
-## Install and run
-
-### Android APK
-
-1. Open the [latest Android Actions run](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52253300227).
-2. Find **Artifacts** and download `supy-ai-android-debug`.
-3. Extract the archive and install the APK on a compatible Android device.
-4. Configure the client with an available SUPY engine endpoint.
-
-See [Android build guide](android/README.md).
-
-### Windows desktop
-
-1. Open the [latest Windows Actions run](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52252908394).
-2. Download `supy-ai-windows-x64` from **Artifacts**.
-3. Extract and run the portable executable.
-4. Configure the client with an available SUPY engine endpoint.
-
-See [Windows desktop guide](desktop/README.md). The executable is currently unsigned.
-
-### Docker inference engine
-
-Requirements: Docker Engine with Compose plugin, a compatible SUPY checkpoint, and a secret API key.
-
-1. Prepare a host directory containing a compatible checkpoint.
-2. Set the required environment variables in your shell or a protected environment file.
-3. Start the service:
+Requirements: Docker Engine with the Compose plugin, a compatible checkpoint, and a private API key.
 
 ```bash
 export SUPY_AI_API_KEY='replace-with-a-long-random-secret'
-export SUPY_AI_CHECKPOINT_HOST_PATH='/absolute/path/to/supy-checkpoint'
+export SUPY_AI_CHECKPOINT_HOST_PATH='/absolute/path/to/checkpoint'
 export SUPY_AI_DEVICE='auto'
+
 docker compose up --build -d
 docker compose logs -f supy-api
 ```
 
-The API is bound to localhost by default at `127.0.0.1:8000`. For remote access, put it behind HTTPS and an authenticated gateway; do not expose an unauthenticated port directly to the internet. See [cloud deployment](docs/CLOUD_DEPLOYMENT.md).
+The API binds to localhost by default at `127.0.0.1:8000`. For remote access, put it behind HTTPS and an authenticated gateway. Never expose an unauthenticated inference port directly to the public internet.
 
-For NVIDIA GPU use, install the NVIDIA Container Toolkit and pass GPU access to Docker according to the host's Docker configuration. CPU inference can be selected with `SUPY_AI_DEVICE=cpu`; `auto` chooses an available supported device.
+See [Cloud Deployment](docs/CLOUD_DEPLOYMENT.md) for configuration details.
 
-## Announcement & contact
+## Current status
 
-- **Downloads and build notices:** [ANNOUNCEMENT.md](ANNOUNCEMENT.md)
-- **Source repository:** [github.com/youssefali-sudo/SUPY-AI](https://github.com/youssefali-sudo/SUPY-AI)
-- **Developer profile:** [github.com/youssefali-sudo](https://github.com/youssefali-sudo)
-- **Support / bug reports / feature requests:** [GitHub Issues](https://github.com/youssefali-sudo/SUPY-AI/issues)
+HighNode is in active research and engineering development.
 
-Only verified project links are listed here. Social accounts and a public support email can be added when their exact URLs/addresses are provided.
+- A small model experiment of approximately **3.08 million parameters** was trained from random initialization on a limited synthetic bilingual dataset. It is a pipeline baseline, not a capable general-purpose assistant.
+- The **10B-class configuration is an architecture blueprint only**; it is not a trained checkpoint.
+- HighNode n-1 is a model research program. It has not yet been released as a frontier-scale trained model.
+- The Android and Windows clients are API clients; neither currently includes standalone offline model weights.
+- A successful build validates a build pipeline, not model quality, security, or production readiness.
 
-## Development checks
+| Area | Status |
+|---|---|
+| HighNode brand and product architecture | Defined |
+| HighNode Assistant / Developer Studio | Product experiences under active development |
+| SUSU666 retrieval | Initial local implementation |
+| SESU444 security helpers | Initial implementation; independent audit and platform keystore integration remain |
+| Android / Windows clients | Buildable client applications; require configured API |
+| Docker inference API | Self-hosting path; requires compatible checkpoint and configuration |
+| HighNode n-1 | Research program; no frontier-scale release |
+| Public hosted inference service | Not provided |
+
+## Local-first principles
+
+HighNode is designed to move core chat, knowledge retrieval, and data protection toward on-device operation without requiring a mandatory HighNode-operated server.
+
+The local-first roadmap is a target architecture, not a claim that all current clients already perform inference fully offline. Read [Local-First Architecture](docs/LOCAL_FIRST_ARCHITECTURE.md).
+
+Our engineering principles:
+
+1. Keep user data local by default wherever the feature supports it.
+2. Make remote inference and remote knowledge sharing explicit choices.
+3. Never execute model-generated commands directly on the host.
+4. Review dataset provenance, licensing, and quality before training.
+5. Publish evaluation scope, limitations, and reproducible results with model releases.
+6. Do not claim model superiority without independent evidence.
+
+## Repository structure
+
+```text
+HighNode/
+├── android/               Android client
+├── desktop/               Windows desktop client
+├── api/                   Authenticated inference API
+├── inference/             Checkpoint inference runtime
+├── supy_ai/               Legacy-compatible Python package
+├── model/ tokenizer/      Model and tokenizer research
+├── training/ data/        Training experiments and data pipeline
+├── evaluation/            Evaluation and comparison tools
+├── docs/                  Architecture and subsystem specifications
+├── assets/branding/       HighNode visual identity
+├── configs/               Runtime and model configurations
+├── scripts/               Engineering and research utilities
+└── tests/                 Unit and contract tests
+```
+
+The `supy_ai` Python import package and `SUPY_AI_*` environment variables are retained for compatibility with existing code and deployments. They are internal legacy identifiers, not the current product name.
+
+## Development
 
 Python 3.11+:
 
 ```bash
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[dev,security,knowledge]"
 python -m unittest discover -s tests -v
 python -m compileall -q api inference supy_ai web_research
 ```
 
-Training dependencies are optional and should be installed only on a suitable machine:
+Install training dependencies only in an environment with suitable compute:
 
 ```bash
 python -m pip install -e ".[training]"
 ```
 
-## Repository map
+## Contributing and support
 
-```text
-SUPY-AI/
-├── android/              Native Android application
-├── desktop/              Windows desktop client
-├── api/                  Authenticated SUPY inference API
-├── inference/            Local checkpoint runtime
-├── supy_ai/              Model implementation and configuration
-├── model/ tokenizer/     Model and tokenizer research
-├── training/ data/       Training experiments and dataset pipeline
-├── evaluation/           Model evaluation utilities
-├── assets/branding/      Official SUPY AI visual identity
-├── Dockerfile            Inference container
-├── docker-compose.yml    Self-hosted deployment
-└── tests/                Offline unit and contract tests
-```
+- **Source code:** [github.com/youssefali-sudo/HighNode](https://github.com/youssefali-sudo/HighNode)
+- **Bug reports and feature requests:** [GitHub Issues](https://github.com/youssefali-sudo/HighNode/issues)
+- **Development discussion:** [Pull Requests](https://github.com/youssefali-sudo/HighNode/pulls)
+- **Founder / developer:** [Youssef Ali Mahmoud](https://github.com/youssefali-sudo)
 
-## Engineering rules
-
-1. No external model-provider fallback.
-2. No claim of model sovereignty without SUPY-owned weights and provenance.
-3. No model-generated command executes directly on the host or operating system.
-4. No dataset enters training without schema, license and quality review.
-5. Every model release must publish evaluation scope and limitations.
-6. A successful build is not proof of model quality or production readiness.
+Please include reproducible steps, environment details, and relevant logs when reporting a bug. Never include API keys, passwords, private datasets, or personal information in an issue.
 
 ## License
 
-Source code: GPL-3.0-or-later. Dataset and model artifact terms are documented separately.
+Source code is licensed under **GPL-3.0-or-later**. Model weights, datasets, and other artifacts may have separate terms; check the relevant artifact documentation before use.
 
 <div align="center">
 
-**SUPY AI — Intelligence, engineered independently.**
+**HighNode — Intelligence, engineered independently.**
+
+*HighNode n-1 · SUSU666 · SESU444*
 
 </div>

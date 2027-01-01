@@ -1,4 +1,4 @@
-# Contributing to SUPY AI
+# Contributing to HighNode
 
 Keep model, data, tokenizer and runtime changes independently reviewable.
 Add tests for behavior and security boundaries. Never commit secrets, personal

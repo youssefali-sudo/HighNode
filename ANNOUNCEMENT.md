@@ -1,8 +1,8 @@
-# SUPY AI — Project Announcement
+# HighNode — Project Announcement
 
 > **An independently engineered AI project. Native clients. One first-party engine.**
 
-SUPY AI is being developed around its own model, tokenizer, training pipeline and inference runtime. The product direction is focused on Android, Windows and self-hosted Docker inference — not a browser chat website.
+HighNode is being developed around its own model, tokenizer, training pipeline and inference runtime. The product direction is focused on Android, Windows and self-hosted Docker inference — not a browser chat website.
 
 ## Get the builds
 
@@ -16,10 +16,10 @@ SUPY AI is being developed around its own model, tokenizer, training pipeline an
 
 ## Before installing
 
-- The Android and Windows clients connect to a separately hosted SUPY engine.
+- The Android and Windows clients connect to a separately hosted HighNode engine.
 - They do not contain model weights or run a complete language model locally.
 - A public production inference server is not currently provisioned.
-- Docker is the self-hosting route and requires a compatible SUPY checkpoint plus an API key.
+- Docker is the self-hosting route and requires a compatible HighNode checkpoint plus an API key.
 - The current model experiments are research baselines, not a general-purpose assistant.
 
 ## Project links
@@ -29,4 +29,4 @@ SUPY AI is being developed around its own model, tokenizer, training pipeline an
 - [Report a bug / contact the project](https://github.com/youssefali-sudo/SUPY-AI/issues)
 - [Architecture](docs/ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Security](SECURITY.md)
 
-*SUPY AI — Built independently. Growing deliberately.*
+*HighNode — Built independently. Growing deliberately.*

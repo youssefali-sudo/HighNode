@@ -1,4 +1,4 @@
-name: SUPY AI Windows Desktop
+name: HighNode Windows Desktop
 
 on:
   push:

@@ -13,11 +13,11 @@ tags:
   - bilingual
 ---
 
-# SUPY AI Tiny — Multidomain Research Checkpoint
+# HighNode Tiny — Multidomain Research Checkpoint
 
 > **Research checkpoint only. Not a general-purpose assistant.**
 
-SUPY AI Tiny is a small decoder-only language model trained from random initialization for a reproducible research experiment. It is published to make the model files, tokenizer, training provenance, and evaluation limitations inspectable.
+HighNode Tiny is a small decoder-only language model trained from random initialization for a reproducible research experiment. It is published to make the model files, tokenizer, training provenance, and evaluation limitations inspectable.
 
 ## Model facts
 

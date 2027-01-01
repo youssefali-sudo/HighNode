@@ -1,5 +1,5 @@
 {
-  "model_name": "SUPY AI 10B Dense",
+  "model_name": "HighNode 10B Dense Architecture Blueprint",
   "model_type": "llama",
   "architecture": "decoder_only_transformer",
   "architecture_variant": "dense_grouped_query_attention_swiglu",

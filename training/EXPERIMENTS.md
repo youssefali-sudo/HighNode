@@ -1,4 +1,4 @@
-# SUPY AI — Research experiment log
+# HighNode — Research experiment log
 
 All results below are narrow synthetic arithmetic experiments, not general language-model benchmarks.
 

@@ -1,4 +1,4 @@
-name: SUPY AI Extended Synthetic Training
+name: HighNode Extended Synthetic Training
 
 on:
   workflow_dispatch:

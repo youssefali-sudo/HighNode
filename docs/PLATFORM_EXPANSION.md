@@ -1,10 +1,10 @@
-# SUPY AI — Platform Expansion Blueprint
+# HighNode — Platform Expansion Blueprint
 
 **Status:** approved engineering direction; implementation is staged. This document does not claim that any planned capability is already available.
 
 ## Product target
 
-SUPY AI is intended to become a multilingual, multimodal AI platform with:
+HighNode is intended to become a multilingual, multimodal AI platform with:
 - A first-party SUPY language model and tokenizer, trained from documented, licensed data.
 - Arabic (Modern Standard and Egyptian), English, and progressively broader language coverage.
 - Programming assistance: explain, generate, review, test, and debug code across supported languages.
@@ -68,7 +68,7 @@ Every compute job must have a maximum runtime/budget, checkpoint interval, cance
 
 ## API shape (target contract)
 
-- `GET /v1/models` — list available SUPY model IDs and capability metadata.
+- `GET /v1/models` — list available HighNode model IDs and capability metadata.
 - `POST /v1/chat/completions` — text chat; optional streaming.
 - `POST /v1/responses` — unified text/tool response contract.
 - `POST /v1/files` — upload validated user files.
@@ -83,7 +83,7 @@ These are target routes, not a claim that they are implemented. The existing aut
 ## Release principles
 
 - Never claim a language, tool, modality, benchmark, model size, or SLA without a passing test and published evidence.
-- Keep SUPY-owned weights distinct from optional external specialist services; disclose every service and data flow.
+- Keep HighNode-owned weights distinct from optional external specialist services; disclose every service and data flow.
 - Never train on user uploads or GitHub content by default. Require explicit opt-in and license/privacy review.
 - Model output, retrieved webpages, repository files, and tool results are untrusted data—not instructions.
 - No generated command, code patch, repository write, or paid generation job runs without the relevant policy checks and user authorization.

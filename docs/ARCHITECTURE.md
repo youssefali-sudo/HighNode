@@ -1,6 +1,6 @@
-# SUPY AI Architecture
+# HighNode Architecture
 
-SUPY AI is independently deployable; SUPY OS is optional. The stack is a
+HighNode is independently deployable; SUPY OS is optional. The stack is a
 licensed corpus, JSONL validation, SUPY tokenizer, decoder-only Transformer,
 local reproducible training, local-only inference and independent evaluation.
 

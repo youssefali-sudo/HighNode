@@ -1,6 +1,6 @@
-# SUPY AI Model Card — Research status
+# HighNode Model Card — Research status
 
-**Status:** No production or general-purpose SUPY AI model has been released. A ~10.093B dense architecture blueprint exists, but it has not been instantiated as a trained checkpoint.
+**Status:** No production or general-purpose HighNode model has been released. A ~10.093B dense architecture blueprint exists, but it has not been instantiated as a trained checkpoint.
 
 ## Intended direction
 

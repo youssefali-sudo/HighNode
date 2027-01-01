@@ -1,4 +1,4 @@
-name: SUPY AI Security
+name: HighNode Security
 on:
   push:
     branches: [main, develop]
