@@ -98,7 +98,7 @@ def decrypt_bytes(envelope_bytes: bytes, password: str, *, associated_data: byte
         raise ValueError("invalid_envelope")
     if (
         envelope.get("format") != "SESU444"
-        or envelope.get("version") != 1
+        or type(envelope.get("version")) is not int or envelope.get("version") != 1
         or envelope.get("algorithm") != "AES-256-GCM"
         or envelope.get("kdf") != "Argon2id"
         or envelope.get("kdf_parameters") != {
