@@ -129,5 +129,5 @@ class HybridRouter:
                 if not (allow_remote_data and online_ready):
                     raise
         if allow_remote_data and online_ready:
-            return self._run(self.online, messages, max_tokens=max_tokens, temperature=temperature, top_p=top_p), self.online.name
+            return self._run(self.online, remote_payload, max_tokens=max_tokens, temperature=temperature, top_p=top_p), self.online.name
         raise RuntimeError("local_provider_not_ready_remote_consent_required")
