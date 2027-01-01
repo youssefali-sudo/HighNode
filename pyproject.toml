@@ -19,6 +19,7 @@ inference = ["torch>=2.2", "transformers>=4.45,<5", "safetensors>=0.4", "acceler
 api = ["fastapi>=0.115", "uvicorn[standard]>=0.30"]
 web = ["ddgs>=9.0.0", "httpx>=0.27"]
 knowledge = ["pypdf>=5.0"]
+security = ["cryptography>=44.0", "argon2-cffi>=23.1"]
 dev = ["pytest>=8.0", "ruff>=0.6"]
 
 [tool.setuptools.packages.find]
