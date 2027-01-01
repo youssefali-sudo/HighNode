@@ -36,7 +36,12 @@ An open-source AI ecosystem with two experiences: an everyday assistant across w
 
 Both share the same hybrid intelligence core. Read [Product Architecture](docs/PRODUCT_ARCHITECTURE.md).
 
-## Implemented local subsystems\n\n- **SUSU666 initial runtime:** local SQLite/FTS5 indexing and BM25 search for extracted text, with initial TXT/Markdown/HTML/DOCX readers and optional PDF support. See [Knowledge API](docs/LOCAL_KNOWLEDGE_API.md).\n- **SESU444 initial helpers:** AES-256-GCM + Argon2id encryption envelopes and Ed25519 manifest signatures. Platform keystore integration and independent review are still pending.\n\n## Local-first direction
+## Implemented local subsystems
+
+- **SUSU666 initial runtime:** local SQLite/FTS5 indexing and BM25 search for extracted text, with initial TXT/Markdown/HTML/DOCX readers and optional PDF support. See [Knowledge API](docs/LOCAL_KNOWLEDGE_API.md).
+- **SESU444 initial helpers:** AES-256-GCM + Argon2id encryption envelopes and Ed25519 manifest signatures. Platform keystore integration and independent review are still pending.
+
+## Local-first direction
 
 The target product is designed to run core chat, knowledge retrieval, and local data protection on the user's device without a mandatory SUPY-operated server. This is a migration target, not a feature claim for the current builds: Android and Windows clients still call a separate SUPY API today. See [Local-First Architecture](docs/LOCAL_FIRST_ARCHITECTURE.md), [SUSU666](docs/SUSU666_SPEC.md), and [SESU444](docs/SESU444_SECURITY_SPEC.md).
 
@@ -120,7 +125,7 @@ Only verified project links are listed here. Social accounts and a public suppor
 Python 3.11+:
 
 ```bash
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[dev,security,knowledge]"
 python -m unittest discover -s tests -v
 python -m compileall -q api inference supy_ai web_research
 ```
