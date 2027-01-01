@@ -1,4 +1,4 @@
-# Optional SUPY OS bridge
+# Optional HighNode OS bridge
 
 This is a proposal contract only, not an implemented D-Bus client. The model may
 propose typed intents but cannot execute them. The OS must authenticate peer
