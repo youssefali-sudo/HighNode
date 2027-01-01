@@ -18,24 +18,24 @@ The 10B blueprint has about 10.09B parameters. Weight memory alone is roughly 20
 
 ## Configure and start
 
-1. Build or obtain a checkpoint through the documented SUPY training pipeline. Keep its tokenizer, config.json, safetensors, and training manifest together.
+1. Build or obtain a checkpoint through the documented HighNode training pipeline. Keep its tokenizer, config.json, safetensors, and training manifest together.
 2. Put the checkpoint on a private persistent volume on the GPU host. Never commit weights or credentials to Git.
 3. Set environment variables in the host's secret manager or shell. Generate a long random API key; do not put it in the repository, Docker image, Android APK, or a shared public config.
 
 Example host environment:
 
 ```bash
-export SUPY_AI_API_KEY='replace-with-a-long-random-secret'
-export SUPY_AI_CHECKPOINT_HOST_PATH='/srv/supy/checkpoints/active'
-export SUPY_AI_DEVICE='cuda'
-export SUPY_AI_CORS_ORIGINS='https://your-approved-client.example'
+export HighNode_AI_API_KEY='replace-with-a-long-random-secret'
+export HighNode_AI_CHECKPOINT_HOST_PATH='/srv/highnode/checkpoints/active'
+export HighNode_AI_DEVICE='cuda'
+export HighNode_AI_CORS_ORIGINS='https://your-approved-client.example'
 ```
 
 4. Start the service:
 
 ```bash
 docker compose up --build -d
-docker compose logs -f supy-api
+docker compose logs -f highnode-api
 ```
 
 5. Check local readiness on the host:
@@ -51,7 +51,7 @@ curl -fsS http://127.0.0.1:8000/readyz
 
 ```bash
 curl -fsS http://127.0.0.1:8000/v1/chat/completions \
-  -H "Authorization: Bearer $SUPY_AI_API_KEY" \
+  -H "Authorization: Bearer $HighNode_AI_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{"messages":[{"role":"user","content":"عرّف نفسك باختصار"}],"max_tokens":80}'
 ```
@@ -63,7 +63,7 @@ The response is generated only by the mounted local HighNode checkpoint. There i
 The supported training entry point is training/train.py. It loads local model/tokenizer paths only and records data hashes and run metadata. Before any real run:
 
 - Prepare licensed, human-reviewed train/validation/test JSONL files; keep test data isolated.
-- Train the SUPY tokenizer on the training split and match its vocabulary size to the model config.
+- Train the HighNode tokenizer on the training split and match its vocabulary size to the model config.
 - Run python -m training.readiness with the chosen config and data.
 - Run a tiny smoke experiment first, then profile an intermediate model on the target GPU.
 - Preserve checkpoints, tokenizer files, dataset manifests, hardware/software inventory, logs and evaluation reports on persistent storage.
@@ -94,9 +94,9 @@ The trainer now accepts a multi-process `torchrun` launch and Hugging Face Train
 
 1. Install the training extra and a CUDA-compatible PyTorch build on the GPU host.
 2. Put the starting model, tokenizer, validated JSONL data, and output directory on local or shared persistent storage visible to every rank.
-3. Set `SUPY_MODEL_PATH`, `SUPY_TOKENIZER_PATH`, `SUPY_TRAIN_FILE`, and `SUPY_OUTPUT_DIR`.
+3. Set `HighNode_MODEL_PATH`, `HighNode_TOKENIZER_PATH`, `HighNode_TRAIN_FILE`, and `HighNode_OUTPUT_DIR`.
 4. Adjust `NPROC_PER_NODE` to the number of visible GPUs.
-5. Run `bash scripts/launch_distributed_training.sh`. The launcher enables BF16 by default (or FP16 with `SUPY_PRECISION=fp16`), gradient checkpointing, and FSDP full sharding. For a fresh run it starts without resume; set `SUPY_RESUME=1` after a checkpoint exists to resume from the latest Trainer checkpoint. Override GPU count with `NPROC_PER_NODE`.
+5. Run `bash scripts/launch_distributed_training.sh`. The launcher enables BF16 by default (or FP16 with `HighNode_PRECISION=fp16`), gradient checkpointing, and FSDP full sharding. For a fresh run it starts without resume; set `HighNode_RESUME=1` after a checkpoint exists to resume from the latest Trainer checkpoint. Override GPU count with `NPROC_PER_NODE`.
 
 The training script now records world size, FSDP configuration, and resume source in its run manifest. Trainer checkpoints retain optimizer/scheduler state for resumable runs. Only rank zero writes the final tokenizer and manifest.
 
@@ -105,19 +105,19 @@ The training script now records world size, FSDP configuration, and resume sourc
 
 ## Optional external API bridge (temporary serving during training)
 
-The API supports two explicit modes. The default is `SUPY_AI_PROVIDER=local`, which serves only a mounted HighNode checkpoint. To route chat requests to an operator-supplied OpenAI-compatible service while SUPY training continues, set `SUPY_AI_PROVIDER=external`. This does not import the provider's weights into SUPY or make its responses SUPY-generated.
+The API supports two explicit modes. The default is `HighNode_AI_PROVIDER=local`, which serves only a mounted HighNode checkpoint. To route chat requests to an operator-supplied OpenAI-compatible service while HighNode training continues, set `HighNode_AI_PROVIDER=external`. This does not import the provider's weights into HighNode or make its responses HighNode-generated.
 
 Configure these values in the host's secret manager or deployment environment:
 
 ```bash
-SUPY_AI_PROVIDER=external
-SUPY_AI_EXTERNAL_BASE_URL=https://provider.example/v1
-SUPY_AI_EXTERNAL_API_KEY=<secret>
-SUPY_AI_EXTERNAL_MODEL=<provider-model-id>
-SUPY_AI_API_KEY=<separate-secret-for-your-SUPY-client>
+HighNode_AI_PROVIDER=external
+HighNode_AI_EXTERNAL_BASE_URL=https://provider.example/v1
+HighNode_AI_EXTERNAL_API_KEY=<secret>
+HighNode_AI_EXTERNAL_MODEL=<provider-model-id>
+HighNode_AI_API_KEY=<separate-secret-for-your-HighNode-client>
 ```
 
-The base URL should be the provider's OpenAI-compatible API base (the adapter appends `/chat/completions`), or the full `/chat/completions` endpoint. Public endpoints must use HTTPS. The SUPY client authenticates to this service with `SUPY_AI_API_KEY`; the adapter authenticates upstream with `SUPY_AI_EXTERNAL_API_KEY`. Never place either key in the repository, browser JavaScript, Android APK, README, or client-side configuration.
+The base URL should be the provider's OpenAI-compatible API base (the adapter appends `/chat/completions`), or the full `/chat/completions` endpoint. Public endpoints must use HTTPS. The HighNode client authenticates to this service with `HighNode_AI_API_KEY`; the adapter authenticates upstream with `HighNode_AI_EXTERNAL_API_KEY`. Never place either key in the repository, browser JavaScript, Android APK, README, or client-side configuration.
 
 In external mode, `/v1/chat/completions` uses the configured external provider. `/v1/generate` remains local-only and returns a conflict response in external mode. There is no silent local/remote fallback: changing providers requires an explicit environment setting. `/health` reports the selected mode and whether its configuration is present, without revealing credentials. Keep rate limits, request-size limits, TLS, logging redaction, privacy notices and provider billing controls in place before exposing the service publicly.
 
@@ -129,10 +129,10 @@ If your provider is not OpenAI-compatible, do not send its credentials yet; add 
 The API also has a dedicated OpenAI mode. Set these values only in the API host's server-side environment/secret manager:
 
 ```bash
-SUPY_AI_PROVIDER=openai
+HighNode_AI_PROVIDER=openai
 OPENAI_API_KEY=<server-side-secret>
 OPENAI_MODEL=<model-enabled-for-this-account>
-SUPY_AI_API_KEY=<separate-client-to-SUPY-secret>
+HighNode_AI_API_KEY=<separate-client-to-HighNode-secret>
 ```
 
 This mode uses the official OpenAI API endpoint. The OpenAI key is never sent to the browser or included in the repository. Keep OpenAI inference strictly separate from HighNode model training: do not use API outputs as training data or to develop competing model weights. If the application serves minors, obtain required parent/guardian consent and implement age-appropriate safety, privacy, monitoring and escalation safeguards before enabling access. The repository does not contain a live key and no upstream request is made by CI.
