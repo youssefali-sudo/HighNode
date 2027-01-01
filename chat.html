@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#050914"><title>SUPY AI — جرّب المحرك</title>
+<meta name="theme-color" content="#050914"><title>HighNode — جرّب المحرك</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -16,16 +16,16 @@ header{text-align:center;padding:34px 0 22px}h1{font-size:clamp(30px,6vw,48px);m
 @media(max-width:560px){.messages{height:52vh;min-height:270px}.composer{padding:10px}.send{padding:0 14px}.msg{max-width:94%}}
 </style></head>
 <body><div class="wrap">
-<nav class="top"><a class="brand" href="/"><img src="/assets/branding/supy-deer.svg" alt="">SUPY AI</a><div style="display:flex;gap:8px"><a class="back" href="/developer.html">Developer Studio</a><a class="back" href="/">العودة للموقع ↗</a></div></nav>
-<header><span class="tag">SUPY EXPERIMENTAL ENGINE</span><h1>جرّب محرك SUPY AI</h1><p>اتصل بمحرك SUPY الخاص بك واختر بين التشغيل المحلي أو الاتصال الخارجي أو الوضع التلقائي. الإرسال الخارجي لا يتم دون موافقتك.</p></header>
+<nav class="top"><a class="brand" href="/"><img src="/assets/branding/supy-deer.svg" alt="">HighNode</a><div style="display:flex;gap:8px"><a class="back" href="/developer.html">Developer Studio</a><a class="back" href="/">العودة للموقع ↗</a></div></nav>
+<header><span class="tag">SUPY EXPERIMENTAL ENGINE</span><h1>جرّب محرك HighNode</h1><p>اتصل بمحرك SUPY الخاص بك واختر بين التشغيل المحلي أو الاتصال الخارجي أو الوضع التلقائي. الإرسال الخارجي لا يتم دون موافقتك.</p></header>
 <section class="panel settings"><div class="settings-grid"><div><label for="apiBase">رابط SUPY API</label><input id="apiBase" type="url" placeholder="https://your-supy-engine.example"></div><div><label for="apiToken">مفتاح API الشخصي</label><input id="apiToken" type="password" autocomplete="off" placeholder="API key"></div><div><label for="mode">وضع الاستدلال</label><select id="mode"><option value="local">محلي فقط</option><option value="auto">تلقائي — المحلي أولاً</option><option value="online">عبر الإنترنت</option></select></div></div><div class="checks"><label><input id="remoteConsent" type="checkbox"> أوافق على إرسال نص المحادثة لمزود خارجي عند الحاجة</label><label><input id="includeKnowledge" type="checkbox"> استخدم مكتبتي المحلية SUSU666</label><label><input id="remoteKnowledgeConsent" type="checkbox"> أوافق بشكل منفصل على إرسال مقتطفات المكتبة</label></div><div class="actions"><button id="connect">اتصال بالمحرك</button><button id="disconnect" type="button">مسح الاتصال</button></div><div class="small">مفتاح API يبقى في ذاكرة الصفحة فقط ولا يتم حفظه في التخزين المحلي. لا تضع مفتاحاً إدارياً أو مشتركاً هنا. يتطلب الاتصال البعيد HTTPS وإعداد CORS على الخادم.</div></section>
 <section class="panel">
-<div class="bar"><strong>SUPY AI · Research Preview</strong><span id="status" class="status">جاري فحص المحرك…</span></div>
-<div class="messages" id="messages" aria-live="polite"><div class="msg system">أهلًا بك في تجربة SUPY AI. اكتب سؤالًا قصيرًا للبدء.</div></div>
+<div class="bar"><strong>HighNode · Research Preview</strong><span id="status" class="status">جاري فحص المحرك…</span></div>
+<div class="messages" id="messages" aria-live="polite"><div class="msg system">أهلًا بك في تجربة HighNode. اكتب سؤالًا قصيرًا للبدء.</div></div>
 <form id="form" class="composer"><textarea id="prompt" maxlength="600" placeholder="اكتب رسالتك هنا…" required></textarea><button id="send" class="send" type="submit">إرسال</button></form>
 <div class="hint">تنبيه: لا ترسل كلمات مرور أو بيانات شخصية. المحرك تجريبي وغير مناسب للاعتماد على إجاباته في القرارات المهمة.</div>
 </section>
-<div class="foot">SUPY AI · Interface hosted on Vercel · Experimental inference on Hugging Face</div>
+<div class="foot">HighNode · Interface hosted on Vercel · Experimental inference on Hugging Face</div>
 </div>
 <script>
 let API='',API_TOKEN='',connected=false;
