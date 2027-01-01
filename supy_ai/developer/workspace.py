@@ -116,6 +116,7 @@ class DeveloperWorkspace:
     def index_repository(self) -> dict[str, object]:
         """Index eligible files; return counts without exposing skipped file contents."""
         indexed = 0
+        unchanged = 0
         skipped = 0
         total_bytes = 0
         errors: list[dict[str, str]] = []
@@ -133,14 +134,17 @@ class DeveloperWorkspace:
                     skipped += 1
                     continue
                 source_id = f"repo:{self.workspace_id}:{relative}"
-                self.store.index_text(
+                result = self.store.index_text(
                     extracted,
                     title=relative,
                     source_name=relative,
                     source_id=source_id,
                     language="code",
                 )
-                indexed += 1
+                if result.get("unchanged"):
+                    unchanged += 1
+                else:
+                    indexed += 1
                 total_bytes += size
             except (OSError, ValueError, RuntimeError) as exc:
                 skipped += 1
@@ -149,6 +153,7 @@ class DeveloperWorkspace:
         return {
             "workspace_id": self.workspace_id,
             "indexed_files": indexed,
+            "unchanged_files": unchanged,
             "skipped_files": skipped,
             "indexed_bytes": total_bytes,
             "errors": errors,
