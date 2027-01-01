@@ -1,13 +1,18 @@
 """Authenticated SUPY AI inference API for the native SUPY model only."""
 import os
 import secrets
+from dataclasses import asdict
+from pathlib import Path
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Header, HTTPException, Response
+from fastapi import FastAPI, Header, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from inference.runtime import LocalModelRuntime, validate_chat_messages
+from supy_ai.knowledge import KnowledgeStore
+
+_knowledge_store: KnowledgeStore | None = None
 
 runtime = LocalModelRuntime(
     os.getenv("SUPY_AI_CHECKPOINT", "./artifacts/supy-checkpoint"),
@@ -48,7 +53,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
     allow_credentials=False,
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
 
@@ -89,6 +94,25 @@ class GenerateRequest(BaseModel):
     class Config:
         extra = "forbid"
 
+
+class KnowledgeIndexRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2_000_000)
+    title: str = Field(min_length=1, max_length=300)
+    source_name: str = Field(min_length=1, max_length=500)
+    source_id: str | None = Field(default=None, min_length=1, max_length=128)
+    language: str = Field(default='und', min_length=2, max_length=16)
+
+    class Config:
+        extra = 'forbid'
+
+
+def get_knowledge_store() -> KnowledgeStore:
+    global _knowledge_store
+    if _knowledge_store is None:
+        database = Path(os.getenv('SUPY_AI_KNOWLEDGE_DB', './data/supy-knowledge.sqlite3'))
+        database.parent.mkdir(parents=True, exist_ok=True)
+        _knowledge_store = KnowledgeStore(database)
+    return _knowledge_store
 
 def require_api_key(authorization: str | None):
     expected_key = os.getenv("SUPY_AI_API_KEY")
@@ -192,3 +216,34 @@ def generate(req: GenerateRequest, authorization: str | None = Header(default=No
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {"text": result, "model": "SUPY AI local checkpoint"}
+
+
+@app.post('/v1/knowledge/index')
+def index_knowledge(req: KnowledgeIndexRequest, authorization: str | None = Header(default=None)):
+    require_api_key(authorization)
+    try:
+        return get_knowledge_store().index_text(req.text, title=req.title, source_name=req.source_name, source_id=req.source_id, language=req.language)
+    except (ValueError, RuntimeError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get('/v1/knowledge/search')
+def search_knowledge(q: str = Query(min_length=1, max_length=500), limit: int = Query(default=8, ge=1, le=50), authorization: str | None = Header(default=None)):
+    require_api_key(authorization)
+    hits = get_knowledge_store().search(q, limit=limit)
+    return {'query': q, 'count': len(hits), 'results': [asdict(hit) for hit in hits]}
+
+
+@app.get('/v1/knowledge/sources')
+def list_knowledge_sources(authorization: str | None = Header(default=None)):
+    require_api_key(authorization)
+    sources = get_knowledge_store().list_documents()
+    return {'count': len(sources), 'sources': sources}
+
+
+@app.delete('/v1/knowledge/sources/{source_id}')
+def remove_knowledge_source(source_id: str, authorization: str | None = Header(default=None)):
+    require_api_key(authorization)
+    if not get_knowledge_store().remove(source_id):
+        raise HTTPException(status_code=404, detail='knowledge_source_not_found')
+    return {'removed': True, 'source_id': source_id}
