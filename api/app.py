@@ -43,8 +43,8 @@ def get_hybrid_router() -> HybridRouter:
     return _hybrid_router
 
 
-def provider_ready() -> bool:
-    mode = req.mode or provider_mode()
+def provider_ready(mode: str | None = None) -> bool:
+    mode = (mode or provider_mode()).strip().lower()
     if mode == "invalid":
         return False
     try:
@@ -262,7 +262,7 @@ def chat_completions(req: ChatRequest, authorization: str | None = Header(defaul
                 ]
     remote_messages = local_messages if req.allow_remote_knowledge else base_messages
 
-    mode = provider_mode()
+    mode = req.mode or provider_mode()
     if mode == "invalid":
         raise HTTPException(status_code=503, detail="invalid_provider_mode")
     try:
