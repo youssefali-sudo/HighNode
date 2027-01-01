@@ -1,22 +1,22 @@
 services:
-  supy-api:
+  highnode-api:
     build:
       context: .
       dockerfile: Dockerfile
-    image: supy-ai-inference:local
+    image: highnode-inference:local
     restart: unless-stopped
     init: true
     ports:
       - "127.0.0.1:8000:8000"
     environment:
-      SUPY_AI_API_KEY: ${SUPY_AI_API_KEY:?Set SUPY_AI_API_KEY in the host environment}
-      SUPY_AI_CHECKPOINT: /opt/supy/checkpoint
-      SUPY_AI_DEVICE: ${SUPY_AI_DEVICE:-auto}
-      SUPY_AI_AUTO_LOAD: "true"
-      SUPY_AI_REQUIRE_MODEL: "true"
-      SUPY_AI_CORS_ORIGINS: ${SUPY_AI_CORS_ORIGINS:-}
+      HighNode_AI_API_KEY: ${HighNode_AI_API_KEY:?Set HighNode_AI_API_KEY in the host environment}
+      HighNode_AI_CHECKPOINT: /opt/highnode/checkpoint
+      HighNode_AI_DEVICE: ${HighNode_AI_DEVICE:-auto}
+      HighNode_AI_AUTO_LOAD: "true"
+      HighNode_AI_REQUIRE_MODEL: "true"
+      HighNode_AI_CORS_ORIGINS: ${HighNode_AI_CORS_ORIGINS:-}
     volumes:
-      - ${SUPY_AI_CHECKPOINT_HOST_PATH:?Set SUPY_AI_CHECKPOINT_HOST_PATH}:/opt/supy/checkpoint:ro
+      - ${HighNode_AI_CHECKPOINT_HOST_PATH:?Set HighNode_AI_CHECKPOINT_HOST_PATH}:/opt/highnode/checkpoint:ro
     deploy:
       resources:
         reservations:
