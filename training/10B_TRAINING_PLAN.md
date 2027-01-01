@@ -5,7 +5,7 @@ This document is a requirements plan, not a ready-to-run distributed training co
 ## Current blockers
 
 - No approved large-scale Arabic/Egyptian/English/code pretraining corpus.
-- No SUPY tokenizer trained and validated for the proposed 64k vocabulary.
+- No HighNode tokenizer trained and validated for the proposed 64k vocabulary.
 - Current trainer is single-process; distributed sharding and multi-node recovery are not implemented.
 - No qualified GPU cluster or measured throughput/memory profile.
 - No 10B checkpoint, pretraining run, instruction tuning, or safety tuning.
@@ -26,7 +26,7 @@ Only inspect the architecture in ordinary CI or a tablet-based workflow:
 
 ```bash
 python scripts/inspect_model_config.py \
-  --config configs/model/supy-10b-dense.json \
+  --config configs/model/highnode-10b-dense.json \
   --min-parameters 10000000000 \
   --max-parameters 10200000000
 ```
