@@ -3,10 +3,10 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    SUPY_AI_CHECKPOINT=/opt/supy/checkpoint \
-    SUPY_AI_AUTO_LOAD=true
+    HighNode_AI_CHECKPOINT=/opt/highnode/checkpoint \
+    HighNode_AI_AUTO_LOAD=true
 
-WORKDIR /opt/supy/app
+WORKDIR /opt/highnode/app
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 COPY pyproject.toml README.md ./
