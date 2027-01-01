@@ -1,4 +1,4 @@
-"""HighNode native Windows desktop client for the first-party SUPY API."""
+"""HighNode native Windows desktop client for the first-party HighNode API."""
 import json, os, queue, threading, urllib.request, urllib.error
 from pathlib import Path
 import tkinter as tk
@@ -76,7 +76,7 @@ class App(tk.Tk):
         self.chat.tag_config("body",foreground=FG,justify="right",lmargin1=10,lmargin2=10,rmargin=10)
         self.chat.tag_config("note",foreground=MUTED,justify="center")
         self.web=tk.BooleanVar(value=False)
-        tk.Checkbutton(main,text="بحث الإنترنت عبر خدمة SUPY المفعّلة على الخادم",variable=self.web,bg=BG,fg=MUTED,selectcolor=PANEL,activebackground=BG).pack(anchor="e",padx=30,pady=3)
+        tk.Checkbutton(main,text="بحث الإنترنت عبر خدمة HighNode المفعّلة على الخادم",variable=self.web,bg=BG,fg=MUTED,selectcolor=PANEL,activebackground=BG).pack(anchor="e",padx=30,pady=3)
         mode_row=tk.Frame(main,bg=BG); mode_row.pack(fill="x",padx=30,pady=3)
         tk.Label(mode_row,text="وضع الاستدلال",bg=BG,fg=MUTED).pack(side="right",padx=(8,4))
         self.mode=tk.StringVar(value="local")
@@ -94,7 +94,7 @@ class App(tk.Tk):
         self.entry=tk.Text(compose,height=3,bg=PANEL,fg=FG,insertbackground=GREEN,wrap="word",relief="flat",font=("Segoe UI",11),padx=12,pady=10)
         self.entry.pack(side="right",fill="both",expand=True); self.entry.bind("<Control-Return>",lambda e:self.send())
         self.btn(compose,"إرسال",self.send,True).pack(side="left",padx=10,pady=10)
-        tk.Label(main,text="نسخة سطح مكتب متصلة بـ SUPY Engine • لا يوجد تحويل إلى مزود نماذج خارجي",bg=BG,fg="#687384",font=("Segoe UI",8)).pack(pady=(0,10))
+        tk.Label(main,text="نسخة سطح مكتب متصلة بـ HighNode Engine • لا يوجد تحويل إلى مزود نماذج خارجي",bg=BG,fg="#687384",font=("Segoe UI",8)).pack(pady=(0,10))
 
     def add(self,role,text):
         self.chat.configure(state="normal")
