@@ -5,7 +5,7 @@
 ## Product target
 
 HighNode is intended to become a multilingual, multimodal AI platform with:
-- A first-party SUPY language model and tokenizer, trained from documented, licensed data.
+- A first-party HighNode n-1 language model and tokenizer, trained from documented, licensed data.
 - Arabic (Modern Standard and Egyptian), English, and progressively broader language coverage.
 - Programming assistance: explain, generate, review, test, and debug code across supported languages.
 - A permissioned GitHub integration for repository browsing, issue/PR workflows, and reviewed code changes.
@@ -38,13 +38,13 @@ HighNode is intended to become a multilingual, multimodal AI platform with:
    - Image understanding: upload validation, size/type limits, OCR/vision adapter, and source-aware answers.
    - Image generation: adapter contract, prompt moderation, job queue, output storage, and provenance metadata.
    - Video understanding/generation: asynchronous jobs, duration/resolution limits, progress state, frame/audio processing, storage lifecycle, and explicit cost controls.
-6. Keep image/video models as independent services. The SUPY language model orchestrates requests; it does not magically gain visual generation from text-only training.
+6. Keep image/video models as independent services. The HighNode n-1 language model orchestrates requests; it does not magically gain visual generation from text-only training.
 
 **Exit gate:** isolated tool tests, GitHub permission tests, prompt-injection tests, sandbox escape tests, multimodal quality/cost tests, and explicit user consent for writes or paid jobs.
 
-### Phase 3 — Public SUPY API and production
+### Phase 3 — Public HighNode API and production
 
-1. Versioned API with OpenAI-style chat compatibility plus documented SUPY endpoints for models, jobs, files, tools, and usage.
+1. Versioned API with OpenAI-style chat compatibility plus documented HighNode endpoints for models, jobs, files, tools, and usage.
 2. Per-user API keys shown once, stored as hashes, rotatable/revocable; organization/project scopes; quotas, rate limits, request-size limits, and abuse controls.
 3. Streaming responses, async image/video job polling/webhooks, stable error codes, SDKs, examples, and an interactive API reference.
 4. Production inference: GPU scheduling, batching, autoscaling, queue backpressure, caching where safe, health/readiness checks, and graceful model rollouts.
