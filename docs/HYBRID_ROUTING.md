@@ -19,7 +19,7 @@ Set these on the API host, never in a public client bundle:
 HighNode_AI_PROVIDER=auto
 HighNode_AI_ONLINE_BASE_URL=https://api.example.com/v1
 HighNode_AI_ONLINE_API_KEY=your-provider-secret
-SUPY_AI_ONLINE_MODEL=provider-model-name
+HighNode_AI_ONLINE_MODEL=provider-model-name
 ```
 
 The adapter requires HTTPS for non-loopback hosts. Loopback HTTP is allowed for local development. The configured key is held by the API process and is not returned to clients. Set `include_knowledge: true` to retrieve local SUSU666 passages for the request. By default, those passages are sent only to the local model. Sending them to the online provider requires both `allow_remote_data: true` and the separate `allow_remote_knowledge: true` flag.
