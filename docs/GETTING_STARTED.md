@@ -36,8 +36,8 @@ or remote provider fallback is performed.
 The generation endpoint requires a bearer key. Set a strong secret in the
 environment before starting the API:
 
-    export SUPY_AI_API_KEY="replace-with-a-long-random-secret"
-    export SUPY_AI_CHECKPOINT="./artifacts/supy-checkpoint"
+    export HighNode_AI_API_KEY="replace-with-a-long-random-secret"
+    export HighNode_AI_CHECKPOINT="./artifacts/highnode-checkpoint"
     uvicorn api.app:app --host 127.0.0.1 --port 8000
 
 Keep the API bound to localhost unless it is placed behind an authenticated,
