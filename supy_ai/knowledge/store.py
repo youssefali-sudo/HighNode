@@ -151,6 +151,27 @@ class KnowledgeStore:
             "address_prefix": f"SUSU666:DOC:{identity}",
         }
 
+    def index_file(
+        self,
+        path: str | Path,
+        *,
+        title: str | None = None,
+        source_id: str | None = None,
+        language: str = "und",
+    ) -> dict[str, object]:
+        """Read a supported local file and add it to the knowledge index."""
+        from .readers import read_document
+
+        source = Path(path)
+        extracted = read_document(source)
+        return self.index_text(
+            extracted,
+            title=title or source.stem,
+            source_name=source.name,
+            source_id=source_id,
+            language=language,
+        )
+
     def search(self, query: str, *, limit: int = 8) -> list[SearchHit]:
         """Search with FTS5 BM25; user terms are quoted before query parsing."""
         if not isinstance(query, str) or not query.strip():
