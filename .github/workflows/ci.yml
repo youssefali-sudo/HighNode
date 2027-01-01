@@ -1,4 +1,4 @@
-name: SUPY AI CI
+name: HighNode CI
 on:
   push:
     branches: [main, develop]
