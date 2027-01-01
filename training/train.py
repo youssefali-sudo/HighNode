@@ -229,6 +229,11 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     metadata = {
         "format_version": 1,
+        "project": "HighNode",
+        "model_program": "HighNode n-1",
+        "device": "cuda" if torch.cuda.is_available() else "cpu",
+        "cuda_device": (torch.cuda.get_device_name(0) if torch.cuda.is_available() else None),
+        "cuda_device_count": torch.cuda.device_count() if torch.cuda.is_available() else 0,
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "seed": args.seed,
         "python": platform.python_version(),
@@ -262,7 +267,7 @@ def main():
         "status": "trained_from_random_initialization",
         "note": "Training completion only confirms an optimization run and saved checkpoint. Capability claims require held-out evaluation on representative, independently reviewed data.",
     }
-    (output / "supy_training_run.json").write_text(
+    (output / "highnode_training_run.json").write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
