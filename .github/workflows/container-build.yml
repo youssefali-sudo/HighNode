@@ -1,4 +1,4 @@
-name: SUPY AI Container Build Check
+name: HighNode Container Build Check
 
 on:
   push:
