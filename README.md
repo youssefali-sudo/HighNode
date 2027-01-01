@@ -12,7 +12,7 @@
 [![Stage](https://img.shields.io/badge/STAGE-RESEARCH-64748B?style=for-the-badge&labelColor=091426)](#project-status)
 [![License](https://img.shields.io/badge/CODE-GPL--3.0-CBD5E1?style=for-the-badge&labelColor=091426)](LICENSE)
 
-[**Open animated announcement page**](index.html) · [Download & build notes](ANNOUNCEMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Local-first migration](docs/LOCAL_FIRST_ARCHITECTURE.md) · [SUSU666 retrieval spec](docs/SUSU666_SPEC.md) · [SESU444 security spec](docs/SESU444_SECURITY_SPEC.md) · [Hugging Face model card](huggingface/README.md) · [Roadmap](ROADMAP.md) · [Report an issue](https://github.com/youssefali-sudo/SUPY-AI/issues)
+[**Open animated announcement page**](index.html) · [Product architecture](docs/PRODUCT_ARCHITECTURE.md) · [Download & build notes](ANNOUNCEMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Local-first migration](docs/LOCAL_FIRST_ARCHITECTURE.md) · [SUSU666 retrieval spec](docs/SUSU666_SPEC.md) · [SESU444 security spec](docs/SESU444_SECURITY_SPEC.md) · [Hugging Face model card](huggingface/README.md) · [Roadmap](ROADMAP.md) · [Report an issue](https://github.com/youssefali-sudo/SUPY-AI/issues)
 
 </div>
 
@@ -20,7 +20,7 @@
 
 ## SUPY AI — one core, three ways to run it
 
-An independent language-model research project moving toward a local-first native runtime, with SUSU666 universal retrieval and SESU444 local security. Optional self-hosting remains available during migration.
+An open-source AI ecosystem with two experiences: an everyday assistant across web and native apps, and a dedicated Developer Studio. Both share a hybrid local/online intelligence core, SUSU666 universal retrieval, and SESU444 local security.
 
 | <img src="https://img.shields.io/badge/ANDROID-APK-2563EB?style=flat-square" alt="Android"/> | <img src="https://img.shields.io/badge/WINDOWS-DESKTOP-64748B?style=flat-square" alt="Windows"/> | <img src="https://img.shields.io/badge/DOCKER-ENGINE-0EA5E9?style=flat-square" alt="Docker"/> |
 |---|---|---|
@@ -28,6 +28,13 @@ An independent language-model research project moving toward a local-first nativ
 | [Open latest APK build](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52253300227) | [Open latest Windows build](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52252908394) | [Deployment guide](docs/CLOUD_DEPLOYMENT.md) |
 
 <sub>Android and Windows links open GitHub Actions. Download the artifact from the run page. These are debug/test builds, not signed store releases.</sub>
+
+## One ecosystem, two experiences
+
+- **Everyday assistant:** accessible web and native apps for chat, files, voice, learning, writing, and research.
+- **Developer Studio:** code-aware workspaces, repository context, debugging, testing, SDK/API tools, and permission-scoped integrations.
+
+Both share the same hybrid intelligence core. Read [Product Architecture](docs/PRODUCT_ARCHITECTURE.md).
 
 ## Local-first direction
 
