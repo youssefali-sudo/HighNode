@@ -1,4 +1,4 @@
-# SUPY AI dataset governance
+# HighNode dataset governance
 
 Training inputs are local JSONL files conforming to [schema.json](schema.json).
 Every record must include a source and an exact license identifier. The validator
