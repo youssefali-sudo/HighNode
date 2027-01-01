@@ -67,9 +67,15 @@ class DeveloperWorkspace:
         )
 
     def _safe_file(self, relative_path: str) -> Path:
-        raw = self.root / relative_path
-        if raw.is_symlink():
+        relative = Path(relative_path)
+        if relative.is_absolute() or ".." in relative.parts:
             raise ValueError("workspace_path_outside_root")
+        raw = self.root / relative
+        cursor = self.root
+        for part in relative.parts:
+            cursor = cursor / part
+            if cursor.is_symlink():
+                raise ValueError("workspace_path_outside_root")
         candidate = raw.resolve()
         if not candidate.is_relative_to(self.root):
             raise ValueError("workspace_path_outside_root")
