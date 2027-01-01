@@ -1,4 +1,4 @@
-# SUPY AI multi-domain synthetic dataset
+# HighNode multi-domain synthetic dataset
 
 The generator in `scripts/generate_synthetic_multidomain.py` creates reproducible CC0-1.0 bilingual examples for four bounded task families: expanded integer arithmetic (including exact division, modulo, comparisons, and small powers), Boolean truth tables, string transformations, and small Python expression output.
 
