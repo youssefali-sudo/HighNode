@@ -46,8 +46,8 @@ The chat API can use a configured OpenAI-compatible endpoint. Configure these en
 
 - `HighNode_AI_PROVIDER=local` (default), `online`, or `auto`.
 - `HighNode_AI_ONLINE_BASE_URL=https://provider.example/v1`.
-- `SUPY_AI_ONLINE_API_KEY` — keep this secret on the API host.
-- `SUPY_AI_ONLINE_MODEL` — model identifier expected by the provider.
+- `HighNode_AI_ONLINE_API_KEY` — keep this secret on the API host.
+- `HighNode_AI_ONLINE_MODEL` — model identifier expected by the provider.
 
 For a chat request, remote use is denied unless the request explicitly includes `"allow_remote_data": true`. This flag is required in both `online` mode and any `auto` fallback that would send the conversation remotely. In `auto` mode, the local model is tried first. Local mode never falls back online.
 
