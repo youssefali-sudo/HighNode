@@ -56,13 +56,26 @@ class DeveloperWorkspace:
         self.max_total_bytes = max_total_bytes
         self.workspace_id = sha256(str(self.root).encode("utf-8")).hexdigest()[:16]
 
+    @staticmethod
+    def _is_sensitive(path: Path) -> bool:
+        name = path.name.lower()
+        return (
+            name in _SECRET_NAMES
+            or name.startswith(".env.")
+            or name.endswith((".secret", ".credentials"))
+            or path.suffix.lower() in _SECRET_SUFFIXES
+        )
+
     def _safe_file(self, relative_path: str) -> Path:
-        candidate = (self.root / relative_path).resolve()
-        if not candidate.is_relative_to(self.root) or candidate.is_symlink():
+        raw = self.root / relative_path
+        if raw.is_symlink():
+            raise ValueError("workspace_path_outside_root")
+        candidate = raw.resolve()
+        if not candidate.is_relative_to(self.root):
             raise ValueError("workspace_path_outside_root")
         if not candidate.is_file():
             raise ValueError("workspace_file_not_found")
-        if candidate.name.lower() in _SECRET_NAMES or candidate.suffix.lower() in _SECRET_SUFFIXES:
+        if self._is_sensitive(candidate):
             raise ValueError("sensitive_file_excluded")
         return candidate
 
@@ -78,7 +91,7 @@ class DeveloperWorkspace:
                 path = Path(current) / filename
                 if path.is_symlink() or path.suffix.lower() not in _ALLOWED_SUFFIXES:
                     continue
-                if filename.lower() in _SECRET_NAMES or path.suffix.lower() in _SECRET_SUFFIXES:
+                if self._is_sensitive(path):
                     continue
                 try:
                     size = path.stat().st_size
@@ -139,9 +152,8 @@ class DeveloperWorkspace:
 
     def search_code(self, query: str, *, limit: int = 8):
         """Search only this workspace's indexed code passages."""
-        hits = self.store.search(query, limit=min(50, max(limit, 1)) * 4)
         prefix = f"repo:{self.workspace_id}:"
-        return [hit for hit in hits if hit.source_id.startswith(prefix)][:limit]
+        return self.store.search(query, limit=limit, source_prefix=prefix)
 
     def read_file(self, relative_path: str) -> str:
         """Read one eligible file under the workspace root; never execute it."""
