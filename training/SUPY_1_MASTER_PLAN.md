@@ -1,6 +1,6 @@
-# SUPY 1 — Model Research and Capability Program
+# HighNode n-1 — Model Research and Capability Program
 
-**Status: research plan. SUPY 1 is not a trained checkpoint, release, or claim of parity with leading models.**
+**Status: research plan. HighNode n-1 is not a trained checkpoint, release, or claim of parity with leading models.**
 
 ## Mission
 
@@ -103,7 +103,7 @@ A teacher-generated or distilled dataset may be used only when its terms permit 
 
 ### Gate 6 — Release and competitive evaluation
 
-Compare the exact SUPY checkpoint and named baselines on the same prompts, tool permissions, context limits, decoding settings, and hardware classes. Publish:
+Compare the exact HighNode checkpoint and named baselines on the same prompts, tool permissions, context limits, decoding settings, and hardware classes. Publish:
 
 - Multiple benchmark suites and version identifiers.
 - Arabic MSA, Egyptian Arabic, English, code, math, science, reasoning, long-context, and structured-output slices.
@@ -123,12 +123,12 @@ The repository should therefore support two independent tracks:
 - **Research track:** local, reproducible code/data/evaluation and checkpoint manifests.
 - **Product track:** SUPY applications use local models when available, plus optional user-configured online providers and SUSU666 tools with explicit consent.
 
-Do not imply that the product track makes the native SUPY checkpoint stronger than it is.
+Do not imply that the product track makes the native HighNode checkpoint stronger than it is.
 
 ## Immediate implementation queue
 
 1. Repair and test API provider readiness and per-request routing.
-2. Add SUPY 1 experiment manifest and benchmark protocol.
+2. Add HighNode n-1 experiment manifest and benchmark protocol.
 3. Add a tokenizer evaluation report (Arabic/English/code fertility and round-trip).
 4. Add model-config resource estimates and block accidental large initialization on low-memory CI.
 5. Add natural-language dataset provenance and deduplication gates.
@@ -137,4 +137,4 @@ Do not imply that the product track makes the native SUPY checkpoint stronger th
 
 ## Definition of done
 
-SUPY 1 is a release candidate only when it has a trained and reproducible checkpoint, independently reviewed data provenance, assistant post-training, strong held-out results across languages/domains, robust safety/privacy tests, documented inference requirements, and a model card that matches measured reality.
+HighNode n-1 is a release candidate only when it has a trained and reproducible checkpoint, independently reviewed data provenance, assistant post-training, strong held-out results across languages/domains, robust safety/privacy tests, documented inference requirements, and a model card that matches measured reality.
