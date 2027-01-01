@@ -1,6 +1,6 @@
 # SUSU666 — Universal Knowledge Addressing and Retrieval
 
-**Status: specification; implementation is pending.**
+**Status: initial local implementation available; advanced retrieval remains in progress.**
 
 SUSU666 is the local-first, domain-general knowledge indexing and retrieval subsystem for SUPY AI. It is not limited to cooking or programming.
 
@@ -61,6 +61,17 @@ Initial adapter priorities:
 - Audio/video: transcript segments and timestamps; media understanding is a later optional adapter.
 
 Every adapter must preserve source offsets and report extraction errors rather than silently inventing locations.
+
+## Current implementation
+
+The initial Python implementation lives in `supy_ai/knowledge/`:
+- `KnowledgeStore` creates a local SQLite catalog and FTS5 full-text index.
+- `index_text` and `index_file` split extracted text into overlapping chunks, retain character offsets, compute SHA-256 checksums, and assign SUSU666 addresses.
+- `search` performs token-based FTS5/BM25 retrieval and returns source addresses with matching passages.
+- `remove` removes a source and its indexed chunks.
+- Initial readers support UTF-8 text/Markdown, HTML, DOCX, and optional PDF extraction through `pypdf`.
+
+This is a first lexical retrieval milestone, not the complete universal pipeline. EPUB, XLSX, OCR, audio/video transcripts, semantic embeddings, table-of-contents navigation, page-accurate PDF anchors, and binary narrowing are not implemented yet. FTS token matching is not semantic understanding.
 
 ## Local storage
 
