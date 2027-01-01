@@ -20,24 +20,61 @@ class SearchHit:
 
 
 def _chunks(text: str, size: int, overlap: int) -> Iterable[tuple[int, int, str]]:
+    """Split text near semantic boundaries while preserving exact source offsets.
+
+    Prefer paragraph and line boundaries, then sentence endings (including
+    Arabic punctuation), then whitespace. Fall back to a hard character window
+    only when no reasonable boundary exists.
+    """
     if size < 100 or overlap < 0 or overlap >= size:
         raise ValueError("invalid_chunk_configuration")
+    if not isinstance(text, str):
+        raise TypeError("document_text_must_be_text")
+
     start = 0
-    while start < len(text):
-        end = min(len(text), start + size)
-        if end < len(text):
-            boundary = text.rfind("\n", start + size // 2, end)
-            if boundary > start:
-                end = boundary
+    length = len(text)
+    sentence_endings = ".!?؟。؛;"
+
+    while start < length:
+        hard_end = min(length, start + size)
+        end = hard_end
+        if hard_end < length:
+            floor = start + max(1, size // 2)
+            # Prefer a paragraph break, then a line break.
+            paragraph = text.rfind("\\n\\n", floor, hard_end)
+            line = text.rfind("\\n", floor, hard_end)
+            if paragraph >= floor:
+                end = paragraph + 2
+            elif line >= floor:
+                end = line + 1
+            else:
+                # Choose the final sentence terminator followed by whitespace.
+                sentence_positions = [
+                    pos + 1 for pos in range(floor, hard_end)
+                    if text[pos] in sentence_endings
+                    and (pos + 1 == length or text[pos + 1].isspace())
+                ]
+                if sentence_positions:
+                    end = sentence_positions[-1]
+                else:
+                    whitespace = text.rfind(" ", floor, hard_end)
+                    if whitespace >= floor:
+                        end = whitespace
+
         raw = text[start:end]
         piece = raw.strip()
         if piece:
             left_trim = len(raw) - len(raw.lstrip())
             right_trim = len(raw) - len(raw.rstrip())
             yield start + left_trim, end - right_trim, piece
-        if end >= len(text):
+
+        if end >= length:
             break
-        start = max(start + 1, end - overlap)
+        # Keep overlap but always make forward progress.
+        next_start = max(start + 1, end - overlap)
+        # Avoid starting in the middle of a UTF-16-like surrogate pair is
+        # unnecessary in Python; code-point offsets are the canonical offsets.
+        start = next_start
 
 
 class KnowledgeStore:
