@@ -1,7 +1,7 @@
 # HighNode Architecture
 
-HighNode is independently deployable; SUPY OS is optional. The stack is a
-licensed corpus, JSONL validation, SUPY tokenizer, decoder-only Transformer,
+HighNode is independently deployable; HighNode OS is optional. The stack is a
+licensed corpus, JSONL validation, HighNode tokenizer, decoder-only Transformer,
 local reproducible training, local-only inference and independent evaluation.
 
 Model output is untrusted data. The inference service has no shell, filesystem
@@ -16,7 +16,7 @@ org.supy.Core1 directly. Current Core methods are read-only.
 ## Assistant-style conversation interface
 
 The local runtime exposes a bounded multi-turn message interface using the
-SUPY tokenizer's registered chat template when available. The API offers
+HighNode tokenizer's registered chat template when available. The API offers
 `POST /v1/chat/completions` with explicit system/user/assistant roles,
 message-count and context-size validation, and bearer authentication.
 This is an interface and runtime capability—not evidence of Claude-level model
