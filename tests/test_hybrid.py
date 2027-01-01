@@ -1,6 +1,6 @@
 import unittest
 
-from supy_ai.hybrid import HybridRouter
+from supy_ai.hybrid import HybridRouter, OpenAICompatibleProvider
 
 
 class FakeProvider:
@@ -48,6 +48,12 @@ class HybridRouterTests(unittest.TestCase):
             self.router.generate(self.messages, mode="auto")
         text, provider = self.router.generate(self.messages, mode="auto", allow_remote_data=True)
         self.assertEqual((text, provider), ("online response", "online"))
+
+    def test_online_provider_requires_secure_transport(self):
+        with self.assertRaisesRegex(ValueError, "requires_https"):
+            OpenAICompatibleProvider("http://example.com/v1", "secret", "model")
+        provider = OpenAICompatibleProvider("http://127.0.0.1:8000/v1", "secret", "model")
+        self.assertTrue(provider.ready)
 
     def test_local_mode_never_falls_back(self):
         self.local.ready = False
