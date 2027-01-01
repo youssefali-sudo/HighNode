@@ -45,7 +45,7 @@ Both share the same hybrid intelligence core. Read [Product Architecture](docs/P
 
 ## Local-first direction
 
-The target product is designed to run core chat, knowledge retrieval, and local data protection on the user's device without a mandatory HighNode-operated server. This is a migration target, not a feature claim for the current builds: Android and Windows clients still call a separate SUPY API today. See [Local-First Architecture](docs/LOCAL_FIRST_ARCHITECTURE.md), [SUSU666](docs/SUSU666_SPEC.md), and [SESU444](docs/SESU444_SECURITY_SPEC.md).
+The target product is designed to run core chat, knowledge retrieval, and local data protection on the user's device without a mandatory HighNode-operated server. This is a migration target, not a feature claim for the current builds: Android and Windows clients still call a separate HighNode API today. See [Local-First Architecture](docs/LOCAL_FIRST_ARCHITECTURE.md), [SUSU666](docs/SUSU666_SPEC.md), and [SESU444](docs/SESU444_SECURITY_SPEC.md).
 
 ## HighNode n-1 — next-generation model program
 
