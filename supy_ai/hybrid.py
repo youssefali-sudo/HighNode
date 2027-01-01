@@ -36,7 +36,7 @@ class OpenAICompatibleProvider:
         local_hosts = {"localhost", "127.0.0.1", "::1"}
         if parsed.scheme != "https" and not (parsed.scheme == "http" and parsed.hostname in local_hosts):
             raise ValueError("online_provider_requires_https")
-        if not parsed.netloc or not api_key or not model:
+        if not parsed.netloc or parsed.username or parsed.password or parsed.query or parsed.fragment or not api_key or not model:
             raise ValueError("online_provider_configuration_incomplete")
         if timeout <= 0 or timeout > 180:
             raise ValueError("invalid_online_provider_timeout")
