@@ -18,7 +18,7 @@ class FakeRouter:
 
 class ProviderReadinessTests(unittest.TestCase):
     def test_default_mode_uses_environment(self):
-        with patch.dict(os.environ, {"SUPY_AI_PROVIDER": "local"}):
+        with patch.dict(os.environ, {"HighNode_AI_PROVIDER": "local"}):
             with patch.object(api_module, "get_hybrid_router", return_value=FakeRouter(local=True)):
                 self.assertTrue(api_module.provider_ready())
 
