@@ -10,6 +10,8 @@ class IntentRouterTests(unittest.TestCase):
         self.assertEqual(classify_intent("ابحث عن مصدر للطاقة").label, "retrieval")
         self.assertEqual(classify_intent("explain physics energy").label, "science")
         self.assertEqual(classify_intent("translate this paragraph").label, "writing")
+        self.assertEqual(classify_intent("كيف تعمل الشبكات العصبية؟").label, "retrieval")
+        self.assertTrue(classify_intent("what is attention?").needs_retrieval)
 
     def test_normalization_preserves_arabic_and_code(self):
         self.assertEqual(normalize_query("  الســــلام\\tعليكم  "), "السلام عليكم")
