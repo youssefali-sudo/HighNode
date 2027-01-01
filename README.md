@@ -36,6 +36,10 @@ Both experiences are designed to share the same hybrid architecture, with local 
 
 This is a research objective, not a claim that the model currently matches or exceeds leading commercial models. Any capability or performance claim must be supported by reproducible evaluation.
 
+## HighNode n-1: 1B development track
+
+The first 1B-class candidate architecture is now specified in [highnode-1b-dense.json](configs/model/highnode-1b-dense.json), with a staged training and validation plan in [1B_STAGED_TRAINING_PLAN.md](training/1B_STAGED_TRAINING_PLAN.md). This is an architecture milestone only: **there are no trained 1B weights yet**. The next gates are tokenizer/data validation, tiny and intermediate-scale parity tests, and a measured multi-GPU training preflight. A configuration file is not a model checkpoint.
+
 ## Core technology
 
 | Component | Purpose | Current implementation |
