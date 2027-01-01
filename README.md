@@ -36,7 +36,7 @@ An open-source AI ecosystem with two experiences: an everyday assistant across w
 
 Both share the same hybrid intelligence core. Read [Product Architecture](docs/PRODUCT_ARCHITECTURE.md).
 
-## Local-first direction
+## Implemented local subsystems\n\n- **SUSU666 initial runtime:** local SQLite/FTS5 indexing and BM25 search for extracted text, with initial TXT/Markdown/HTML/DOCX readers and optional PDF support. See [Knowledge API](docs/LOCAL_KNOWLEDGE_API.md).\n- **SESU444 initial helpers:** AES-256-GCM + Argon2id encryption envelopes and Ed25519 manifest signatures. Platform keystore integration and independent review are still pending.\n\n## Local-first direction
 
 The target product is designed to run core chat, knowledge retrieval, and local data protection on the user's device without a mandatory SUPY-operated server. This is a migration target, not a feature claim for the current builds: Android and Windows clients still call a separate SUPY API today. See [Local-First Architecture](docs/LOCAL_FIRST_ARCHITECTURE.md), [SUSU666](docs/SUSU666_SPEC.md), and [SESU444](docs/SESU444_SECURITY_SPEC.md).
 
@@ -139,7 +139,7 @@ SUPY-AI/
 ├── desktop/              Windows desktop client
 ├── api/                  Authenticated SUPY inference API
 ├── inference/            Local checkpoint runtime
-├── supy_ai/              Model implementation and configuration
+├── supy_ai/              Model, SUSU666 knowledge and SESU444 security
 ├── model/ tokenizer/     Model and tokenizer research
 ├── training/ data/       Training experiments and dataset pipeline
 ├── evaluation/           Model evaluation utilities
