@@ -76,7 +76,20 @@ class App(tk.Tk):
         self.chat.tag_config("body",foreground=FG,justify="right",lmargin1=10,lmargin2=10,rmargin=10)
         self.chat.tag_config("note",foreground=MUTED,justify="center")
         self.web=tk.BooleanVar(value=False)
-        tk.Checkbutton(main,text="بحث الإنترنت عبر خدمة SUPY المفعّلة على الخادم",variable=self.web,bg=BG,fg=MUTED,selectcolor=PANEL,activebackground=BG).pack(anchor="e",padx=30,pady=5)
+        tk.Checkbutton(main,text="بحث الإنترنت عبر خدمة SUPY المفعّلة على الخادم",variable=self.web,bg=BG,fg=MUTED,selectcolor=PANEL,activebackground=BG).pack(anchor="e",padx=30,pady=3)
+        mode_row=tk.Frame(main,bg=BG); mode_row.pack(fill="x",padx=30,pady=3)
+        tk.Label(mode_row,text="وضع الاستدلال",bg=BG,fg=MUTED).pack(side="right",padx=(8,4))
+        self.mode=tk.StringVar(value="local")
+        mode_menu=tk.OptionMenu(mode_row,self.mode,"local","auto","online")
+        mode_menu.configure(bg=PANEL,fg=FG,activebackground="#26394C",activeforeground=FG,relief="flat",highlightthickness=0)
+        mode_menu["menu"].configure(bg=PANEL,fg=FG)
+        mode_menu.pack(side="right")
+        self.remote_consent=tk.BooleanVar(value=False)
+        tk.Checkbutton(main,text="أوافق على إرسال نص المحادثة إلى مزود خارجي عند الحاجة",variable=self.remote_consent,bg=BG,fg=MUTED,selectcolor=PANEL,activebackground=BG).pack(anchor="e",padx=30,pady=2)
+        self.include_knowledge=tk.BooleanVar(value=False)
+        tk.Checkbutton(main,text="استخدم مكتبتي المحلية SUSU666",variable=self.include_knowledge,bg=BG,fg=MUTED,selectcolor=PANEL,activebackground=BG).pack(anchor="e",padx=30,pady=2)
+        self.remote_knowledge_consent=tk.BooleanVar(value=False)
+        tk.Checkbutton(main,text="أوافق بشكل منفصل على إرسال مقتطفات المكتبة للمزود الخارجي",variable=self.remote_knowledge_consent,bg=BG,fg=MUTED,selectcolor=PANEL,activebackground=BG).pack(anchor="e",padx=30,pady=2)
         compose=tk.Frame(main,bg=PANEL); compose.pack(fill="x",padx=24,pady=(6,12))
         self.entry=tk.Text(compose,height=3,bg=PANEL,fg=FG,insertbackground=GREEN,wrap="word",relief="flat",font=("Segoe UI",11),padx=12,pady=10)
         self.entry.pack(side="right",fill="both",expand=True); self.entry.bind("<Control-Return>",lambda e:self.send())
@@ -132,7 +145,7 @@ class App(tk.Tk):
         if len(text)>20000:messagebox.showwarning("SUPY AI","الرسالة طويلة جداً.");return
         self.entry.delete("1.0","end")
         self.messages.append({"role":"user","content":text}); self.add("user",text); self.add("note","محرك SUPY يعالج رسالتك…")
-        self.busy=True; payload={"messages":self.messages[-64:],"max_tokens":512,"temperature":0.7,"top_p":0.9,"web_search":self.web.get()}
+        self.busy=True; payload={"messages":self.messages[-64:],"mode":self.mode.get(),"allow_remote_data":self.remote_consent.get(),"include_knowledge":self.include_knowledge.get(),"allow_remote_knowledge":self.remote_knowledge_consent.get(),"max_tokens":512,"temperature":0.7,"top_p":0.9,"web_search":self.web.get()}
         base,token=self.base,self.token
         def run():
             try:
@@ -146,7 +159,7 @@ class App(tk.Tk):
             while True:
                 event=self.events.get_nowait()
                 if event[0]=="health":
-                    loaded=bool(event[1].get("model_loaded")); label="MODEL READY" if loaded else "API ONLINE • MODEL NOT LOADED"; color=GREEN if loaded else "#FFCA70"
+                    ready=event[1].get("status")=="ready" or bool(event[1].get("model_loaded")); label="MODEL READY" if ready else "API ONLINE • PROVIDER NOT READY"; color=GREEN if ready else "#FFCA70"
                     self.badge.configure(text=label,fg=color); self.status.configure(text="● "+label,fg=color)
                 elif event[0]=="health_error":
                     self.badge.configure(text="ENGINE OFFLINE",fg="#FF5577"); self.status.configure(text="● المحرك غير متصل",fg="#FF5577")
