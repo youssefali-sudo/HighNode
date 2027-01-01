@@ -45,3 +45,17 @@ Protect benchmark inputs and report files according to their data sensitivity.
 Performance reports must include model/tokenizer revisions, quantization,
 device, RAM/VRAM, batch size, context length, time-to-first-token, tokens/sec,
 and peak memory. No benchmark results are claimed by this protocol.
+
+
+## Paired model comparison
+
+Run both checkpoints against the **same frozen JSONL test file**, producing one report per checkpoint with the local evaluation harness. Then compare the resulting per-case records:
+
+```bash
+python evaluation/compare_reports.py \
+  --baseline reports/supy-baseline.json \
+  --candidate reports/supy-candidate.json \
+  --output reports/supy1-paired-comparison.json
+```
+
+The comparison rejects mismatched case IDs or categories and reports paired candidate wins/losses, absolute accuracy deltas, exact McNemar p-values, and per-category results. This is a diagnostic on the supplied test set, not proof of general superiority. Keep a separate untouched final test set and manually review representative wins and regressions.
