@@ -129,14 +129,18 @@ class KnowledgeStore:
 
         with self._connect() as db:
             db.execute("BEGIN")
+            previous = db.execute(
+                "SELECT revision FROM documents WHERE source_id = ?", (identity,)
+            ).fetchone()
+            revision = (int(previous["revision"]) + 1) if previous else 1
             db.execute("DELETE FROM documents WHERE source_id = ?", (identity,))
             db.execute(
-                """INSERT INTO documents(source_id,title,source_name,checksum,language)
-                   VALUES(?,?,?,?,?)""",
-                (identity, title.strip(), source_name.strip(), checksum, language),
+                """INSERT INTO documents(source_id,title,source_name,checksum,language,revision)
+                   VALUES(?,?,?,?,?,?)""",
+                (identity, title.strip(), source_name.strip(), checksum, language, revision),
             )
             for index, (start, end, piece) in enumerate(parts, start=1):
-                address = f"SUSU666:DOC:{identity}:SEC:{index:06d}:CHAR:{start}-{end}:TEXT:V1"
+                address = f"SUSU666:DOC:{identity}:SEC:{index:06d}:CHAR:{start}-{end}:TEXT:V{revision}"
                 db.execute(
                     """INSERT INTO chunks(source_id,title,section,start_offset,end_offset,address,text)
                        VALUES(?,?,?,?,?,?,?)""",
@@ -148,6 +152,7 @@ class KnowledgeStore:
             "title": title.strip(),
             "checksum": checksum,
             "chunks": len(parts),
+            "revision": revision,
             "address_prefix": f"SUSU666:DOC:{identity}",
         }
 
