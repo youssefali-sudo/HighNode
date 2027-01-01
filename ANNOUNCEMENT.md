@@ -8,9 +8,9 @@ HighNode is being developed around its own model, tokenizer, training pipeline a
 
 | Platform | Build | Download / setup |
 |---|---|---|
-| Android | Debug APK · build completed | [Open Android build](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52253300227) |
-| Windows | Portable x64 executable · build completed | [Open Windows build](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52252908394) |
-| Docker | Self-hosted inference service | [Docker deployment guide](docs/CLOUD_DEPLOYMENT.md) · [Container build status](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52252897406) |
+| Android | Debug APK · build completed | [Open Android build](https://github.com/youssefali-sudo/HighNode-AI/actions/runs/52253300227) |
+| Windows | Portable x64 executable · build completed | [Open Windows build](https://github.com/youssefali-sudo/HighNode-AI/actions/runs/52252908394) |
+| Docker | Self-hosted inference service | [Docker deployment guide](docs/CLOUD_DEPLOYMENT.md) · [Container build status](https://github.com/youssefali-sudo/HighNode-AI/actions/runs/52252897406) |
 
 **Artifact note:** Android and Windows outputs are CI test builds, not signed store releases. GitHub Actions artifacts are temporary and expire; open the corresponding run, then download the artifact from its Artifacts section.
 
@@ -24,9 +24,9 @@ HighNode is being developed around its own model, tokenizer, training pipeline a
 
 ## Project links
 
-- [Source code](https://github.com/youssefali-sudo/SUPY-AI)
+- [Source code](https://github.com/youssefali-sudo/HighNode-AI)
 - [Developer profile](https://github.com/youssefali-sudo)
-- [Report a bug / contact the project](https://github.com/youssefali-sudo/SUPY-AI/issues)
+- [Report a bug / contact the project](https://github.com/youssefali-sudo/HighNode-AI/issues)
 - [Architecture](docs/ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Security](SECURITY.md)
 
 *HighNode — Built independently. Growing deliberately.*
