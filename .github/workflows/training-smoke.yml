@@ -31,16 +31,16 @@ jobs:
           import json
           from transformers import AutoTokenizer
           from pathlib import Path
-          config = json.loads(Path("configs/model/supy-tiny-smoke.json").read_text())
+          config = json.loads(Path("configs/model/highnode-tiny-smoke.json").read_text())
           tokenizer = AutoTokenizer.from_pretrained("/tmp/supy-tokenizer", local_files_only=True)
           config["vocab_size"] = len(tokenizer)
-          Path("/tmp/supy-tiny-smoke.json").write_text(json.dumps(config, indent=2))
+          Path("/tmp/highnode-tiny-smoke.json").write_text(json.dumps(config, indent=2))
           print("Tiny smoke vocabulary:", len(tokenizer))
           PY
       - name: Initialize tiny model
         run: |
           python model/build_model.py \
-            --config /tmp/supy-tiny-smoke.json \
+            --config /tmp/highnode-tiny-smoke.json \
             --output /tmp/supy-model-init
       - name: Train one CPU epoch with validation
         run: |
