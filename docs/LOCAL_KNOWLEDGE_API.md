@@ -28,7 +28,7 @@ curl "http://127.0.0.1:8000/v1/knowledge/search?q=chlorophyll%20photosynthesis&l
   -H "Authorization: Bearer $SUPY_AI_API_KEY"
 ```
 
-Results include the matching passage and its SUSU666 address. Search is lexical FTS5/BM25, not semantic reasoning.
+Results include the matching passage and its versioned SUSU666 address. Search is lexical FTS5/BM25, not semantic reasoning. Chat requests can opt into local retrieval with `include_knowledge: true`.
 
 ## List and remove sources
 
@@ -56,7 +56,7 @@ The provider adapter requires HTTPS for non-loopback endpoints. The provider cre
 ## Privacy and deployment
 
 - Indexing and search run in the API process against its local SQLite database.
-- The API does not forward indexed text to a model provider.
+- Indexed text is not added to chat prompts by default. A chat request must set `include_knowledge: true` to retrieve local passages. Those passages stay out of remote prompts unless the request separately sets both `allow_remote_data: true` and `allow_remote_knowledge: true`.
 - If the API is hosted remotely, its host is not the user's device. Use a local deployment for device-local storage.
 - Protect the API with HTTPS and an authenticated gateway before exposing it beyond localhost.
 - Keep the database in a private application data directory and include it in backups only when the user has chosen to do so.
