@@ -1,4 +1,4 @@
-"""Train byte-level BPE from approved local text files and record provenance."""
+"""Train HighNode's byte-level BPE tokenizer from approved local text files."""
 import argparse
 import hashlib
 import json
@@ -30,17 +30,13 @@ def inspect_corpus(paths):
     for path in paths:
         digest = hashlib.sha256()
         size = 0
-        characters = 0
-        nonempty_lines = 0
         with path.open("rb") as stream:
             for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                 digest.update(chunk)
                 size += len(chunk)
         text = path.read_text(encoding="utf-8")
-        for line in text.splitlines():
-            if line.strip():
-                nonempty_lines += 1
-                characters += len(line)
+        nonempty_lines = sum(bool(line.strip()) for line in text.splitlines())
+        characters = sum(len(line) for line in text.splitlines() if line.strip())
         if nonempty_lines == 0:
             raise ValueError(f"empty_text_corpus:{path}")
         manifest.append({
@@ -119,18 +115,20 @@ def main():
         versions = {}
     metadata = {
         "format_version": 1,
+        "project": "HighNode",
+        "model_program": "HighNode n-1",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "algorithm": "byte_level_bpe",
         "requested_vocab_size": args.vocab_size,
         "actual_vocab_size": len(tokenizer),
         "minimum_frequency": args.min_frequency,
         "special_tokens": SPECIAL_TOKENS,
-        "chat_template": "SUPY role-token template v2 (training-aligned)",
+        "chat_template": "HighNode role-token template v2 (training-aligned)",
         "corpus": corpus,
         "library_versions": versions,
         "note": "Corpus hashes document inputs but do not establish license or consent.",
     }
-    (output / "supy_tokenizer_run.json").write_text(
+    (output / "highnode_tokenizer_run.json").write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
@@ -138,7 +136,7 @@ def main():
         "output": str(output),
         "vocab_size": len(tokenizer),
         "corpus_lines": corpus["total_nonempty_lines"],
-        "manifest": str(output / "supy_tokenizer_run.json"),
+        "manifest": str(output / "highnode_tokenizer_run.json"),
     }, ensure_ascii=False, indent=2))
 
 
