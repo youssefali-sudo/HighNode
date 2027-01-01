@@ -30,6 +30,15 @@ class Susu666Tests(unittest.TestCase):
         self.assertTrue(self.store.remove("biology-01"))
         self.assertEqual(self.store.search("chlorophyll"), [])
 
+    def test_index_file_and_reindex(self):
+        source = Path(self.temp_dir.name) / "science.md"
+        source.write_text("# Astronomy\\nStars emit light through nuclear fusion.", encoding="utf-8")
+        first = self.store.index_file(source, language="en")
+        second = self.store.index_file(source, title="Astronomy notes", language="en")
+        self.assertEqual(first["source_id"], second["source_id"])
+        self.assertEqual(self.store.list_documents()[0]["title"], "Astronomy notes")
+        self.assertTrue(self.store.search("nuclear fusion"))
+
     def test_validation(self):
         with self.assertRaisesRegex(ValueError, "document_text_is_empty"):
             self.store.index_text("  ", title="Empty", source_name="empty.txt")
