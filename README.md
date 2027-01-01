@@ -40,6 +40,7 @@ Both share the same hybrid intelligence core. Read [Product Architecture](docs/P
 
 - **SUSU666 initial runtime:** local SQLite/FTS5 indexing and BM25 search for extracted text, with initial TXT/Markdown/HTML/DOCX readers and optional PDF support. See [Knowledge API](docs/LOCAL_KNOWLEDGE_API.md).
 - **SESU444 initial helpers:** AES-256-GCM + Argon2id encryption envelopes and Ed25519 manifest signatures. Platform keystore integration and independent review are still pending.
+- **Hybrid router:** local-first routing plus an OpenAI-compatible online adapter. Remote sending is blocked unless the individual chat request explicitly grants consent. See [Hybrid Routing](docs/HYBRID_ROUTING.md).
 
 ## Local-first direction
 
