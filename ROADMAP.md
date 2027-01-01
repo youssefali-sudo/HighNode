@@ -54,7 +54,7 @@ This roadmap separates implemented engineering from research goals. A checked bo
 - [ ] Signed release builds and verified update mechanism
 - [ ] C++ inference engine and tokenizer parity
 - [ ] Quantized inference benchmarks on declared hardware
-- [ ] Optional authenticated SUPY OS broker
+- [ ] Optional authenticated HighNode OS broker
 
 ## Evidence and limitations
 
