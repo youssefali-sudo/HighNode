@@ -2,6 +2,7 @@
 import os
 import secrets
 from dataclasses import asdict
+from typing import Literal
 from pathlib import Path
 from contextlib import asynccontextmanager
 
@@ -43,7 +44,7 @@ def get_hybrid_router() -> HybridRouter:
 
 
 def provider_ready() -> bool:
-    mode = provider_mode()
+    mode = req.mode or provider_mode()
     if mode == "invalid":
         return False
     try:
@@ -96,6 +97,7 @@ class ChatMessage(BaseModel):
 
 
 class ChatRequest(BaseModel):
+    mode: Literal["local", "online", "auto"] | None = None
     web_search: bool = False
     allow_remote_data: bool = False
     include_knowledge: bool = False
