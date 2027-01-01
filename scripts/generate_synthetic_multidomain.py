@@ -1,4 +1,4 @@
-"""Generate deterministic, bilingual multi-domain SUPY research data.
+"""Generate deterministic, bilingual multi-domain HighNode research data.
 
 Tasks are exact, rule-generated arithmetic, Boolean logic, string transforms,
 and small Python expression-output questions. This is synthetic task data,
@@ -97,7 +97,7 @@ def build_splits(seed=42):
                     {"role": "assistant", "content": answer},
                 ],
                 "task_id": key,
-                "source": "SUPY deterministic multi-domain generator v1",
+                "source": "HighNode deterministic multi-domain generator v1",
                 "license": "CC0-1.0",
                 "language": language,
                 "split": split,
@@ -150,7 +150,7 @@ def main():
             category_counts[split_name][key] = category_counts[split_name].get(key, 0) + 1
 
     report = {
-        "generator": "supy_multidomain_v3",
+        "generator": "highnode_multidomain_v1",
         "seed": args.seed,
         "license": "CC0-1.0",
         "source": "deterministic rules and fixed vocabulary in this repository",
