@@ -1,0 +1,198 @@
+name: HighNode GPU Pilot Training
+
+on:
+  workflow_dispatch:
+    inputs:
+      model_config:
+        description: Repository model config (pilot limit: 100M parameters)
+        required: true
+        default: configs/model/highnode-tiny-smoke.json
+      tokenizer_dir:
+        description: Existing tokenizer directory on the self-hosted runner
+        required: true
+        default: /opt/highnode-data/tokenizer
+      train_file:
+        description: Approved train JSONL path on the self-hosted runner
+        required: true
+        default: /opt/highnode-data/train.jsonl
+      validation_file:
+        description: Approved validation JSONL path on the self-hosted runner
+        required: true
+        default: /opt/highnode-data/validation.jsonl
+      epochs:
+        description: Training epochs
+        required: true
+        default: "2"
+      batch_size:
+        description: Per-device batch size
+        required: true
+        default: "1"
+      max_length:
+        description: Maximum tokenized sequence length
+        required: true
+        default: "128"
+      precision:
+        description: CUDA precision
+        type: choice
+        options:
+          - fp32
+          - fp16
+          - bf16
+        required: true
+        default: fp32
+
+permissions:
+  contents: read
+
+# Manual-only: never execute untrusted pull-request code on a self-hosted runner.
+jobs:
+  gpu-pilot:
+    runs-on: [self-hosted, linux, x64, highnode-gpu]
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install training dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[training]"
+
+      - name: Verify GPU and input paths
+        env:
+          TOKENIZER_DIR: ${{ inputs.tokenizer_dir }}
+          TRAIN_FILE: ${{ inputs.train_file }}
+          VALIDATION_FILE: ${{ inputs.validation_file }}
+        run: |
+          set -euo pipefail
+          nvidia-smi
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import torch
+          if not torch.cuda.is_available():
+              raise SystemExit("CUDA is not available on this runner")
+          print("GPU:", torch.cuda.get_device_name(0))
+          print("CUDA:", torch.version.cuda)
+          for key in ("TOKENIZER_DIR", "TRAIN_FILE", "VALIDATION_FILE"):
+              path = Path(os.environ[key])
+              if not path.exists():
+                  raise SystemExit(f"Missing runner-local input: {key}={path}")
+          PY
+
+      - name: Validate approved dataset splits and pilot model size
+        env:
+          MODEL_CONFIG: ${{ inputs.model_config }}
+          TRAIN_FILE: ${{ inputs.train_file }}
+          VALIDATION_FILE: ${{ inputs.validation_file }}
+        run: |
+          set -euo pipefail
+          python scripts/validate_dataset.py --input "$TRAIN_FILE"
+          python scripts/validate_dataset.py --input "$VALIDATION_FILE"
+          python -m training.readiness \
+            --model-config "$MODEL_CONFIG" \
+            --train-file "$TRAIN_FILE" \
+            --validation-file "$VALIDATION_FILE" \
+            --min-parameters 1 \
+            --max-parameters 100000000 \
+            --output highnode-gpu-readiness.json
+
+      - name: Verify tokenizer and model vocabulary
+        env:
+          MODEL_CONFIG: ${{ inputs.model_config }}
+          TOKENIZER_DIR: ${{ inputs.tokenizer_dir }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from transformers import AutoTokenizer
+          config = json.loads(Path(os.environ["MODEL_CONFIG"]).read_text())
+          tokenizer = AutoTokenizer.from_pretrained(os.environ["TOKENIZER_DIR"], local_files_only=True)
+          if config["vocab_size"] != len(tokenizer):
+              raise SystemExit(
+                  f"Vocabulary mismatch: config={config['vocab_size']} tokenizer={len(tokenizer)}"
+              )
+          print("Tokenizer/model vocabulary:", len(tokenizer))
+          PY
+
+      - name: Initialize pilot model
+        env:
+          MODEL_CONFIG: ${{ inputs.model_config }}
+        run: |
+          python model/build_model.py \
+            --config "$MODEL_CONFIG" \
+            --output "$RUNNER_TEMP/highnode-model-init" \
+            --seed 42
+
+      - name: Train on CUDA
+        env:
+          TOKENIZER_DIR: ${{ inputs.tokenizer_dir }}
+          TRAIN_FILE: ${{ inputs.train_file }}
+          VALIDATION_FILE: ${{ inputs.validation_file }}
+          EPOCHS: ${{ inputs.epochs }}
+          BATCH_SIZE: ${{ inputs.batch_size }}
+          MAX_LENGTH: ${{ inputs.max_length }}
+          PRECISION: ${{ inputs.precision }}
+        run: |
+          set -euo pipefail
+          EXTRA_ARGS=()
+          if [[ "$PRECISION" == "bf16" ]]; then
+            EXTRA_ARGS+=(--bf16)
+          elif [[ "$PRECISION" == "fp16" ]]; then
+            EXTRA_ARGS+=(--fp16)
+          fi
+          python training/train.py \
+            --model "$RUNNER_TEMP/highnode-model-init" \
+            --tokenizer "$TOKENIZER_DIR" \
+            --train-file "$TRAIN_FILE" \
+            --validation-file "$VALIDATION_FILE" \
+            --output "$RUNNER_TEMP/highnode-n1-gpu-pilot" \
+            --epochs "$EPOCHS" \
+            --batch-size "$BATCH_SIZE" \
+            --gradient-accumulation-steps 1 \
+            --max-length "$MAX_LENGTH" \
+            --learning-rate 0.0001 \
+            --weight-decay 0.01 \
+            --warmup-ratio 0.03 \
+            --lr-scheduler-type cosine \
+            --max-grad-norm 1.0 \
+            --seed 42 \
+            "${EXTRA_ARGS[@]}"
+
+      - name: Verify checkpoint and run manifest
+        env:
+          OUTPUT_DIR: ${{ runner.temp }}/highnode-n1-gpu-pilot
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from safetensors.torch import load_file
+          root = Path(os.environ["OUTPUT_DIR"])
+          manifest = json.loads((root / "highnode_training_run.json").read_text())
+          assert manifest["device"] == "cuda", manifest["device"]
+          assert manifest["train_metrics"].get("train_loss") is not None
+          assert manifest["train_metrics"]["train_loss"] >= 0
+          weights = list(root.glob("*.safetensors"))
+          assert weights, "No safetensors checkpoint produced"
+          tensors = load_file(str(weights[0]))
+          assert tensors and all(bool(t.isfinite().all()) for t in tensors.values())
+          print(json.dumps({
+              "status": manifest["status"],
+              "device": manifest["device"],
+              "cuda_device": manifest["cuda_device"],
+              "parameters_file_count": len(tensors),
+              "train_loss": manifest["train_metrics"]["train_loss"],
+              "eval_loss": manifest["final_eval_metrics"].get("eval_loss"),
+              "train_records": manifest["train_records"],
+              "validation_records": manifest["validation_records"],
+          }, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Upload research checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: highnode-n1-gpu-pilot
+          path: |
+            ${{ runner.temp }}/highnode-n1-gpu-pilot/
+            highnode-gpu-readiness.json
+          if-no-files-found: error
+          retention-days: 30
