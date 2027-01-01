@@ -2,13 +2,13 @@
 
 The authenticated inference API exposes the first SUSU666 text-indexing operations. The SQLite database is stored on the machine running the API, at `HighNode_AI_KNOWLEDGE_DB` (default: `./data/supy-knowledge.sqlite3`). This is local to that API host; it is not automatically synchronized to a phone or another device.
 
-Set `SUPY_AI_API_KEY` before starting the API. Send it as a Bearer token.
+Set `HighNode_AI_API_KEY` before starting the API. Send it as a Bearer token.
 
 ## Index extracted text
 
 ```bash
 curl -X POST http://127.0.0.1:8000/v1/knowledge/index \
-  -H "Authorization: Bearer $SUPY_AI_API_KEY" \
+  -H "Authorization: Bearer $HighNode_AI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "title": "Biology notes",
@@ -25,7 +25,7 @@ The response includes a stable source ID, content checksum, chunk count, and SUS
 
 ```bash
 curl "http://127.0.0.1:8000/v1/knowledge/search?q=chlorophyll%20photosynthesis&limit=8" \
-  -H "Authorization: Bearer $SUPY_AI_API_KEY"
+  -H "Authorization: Bearer $HighNode_AI_API_KEY"
 ```
 
 Results include the matching passage and its versioned SUSU666 address. Search is lexical FTS5/BM25, not semantic reasoning. Chat requests can opt into local retrieval with `include_knowledge: true`.
@@ -34,10 +34,10 @@ Results include the matching passage and its versioned SUSU666 address. Search i
 
 ```bash
 curl http://127.0.0.1:8000/v1/knowledge/sources \
-  -H "Authorization: Bearer $SUPY_AI_API_KEY"
+  -H "Authorization: Bearer $HighNode_AI_API_KEY"
 
 curl -X DELETE http://127.0.0.1:8000/v1/knowledge/sources/biology-notes-v1 \
-  -H "Authorization: Bearer $SUPY_AI_API_KEY"
+  -H "Authorization: Bearer $HighNode_AI_API_KEY"
 ```
 
 ## Optional online routing
