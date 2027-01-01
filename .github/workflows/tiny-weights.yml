@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths:
       - "model/build_model.py"
-      - "configs/model/supy-tiny-smoke.json"
+      - "configs/model/highnode-tiny-smoke.json"
       - ".github/workflows/tiny-weights.yml"
   workflow_dispatch:
 permissions:
@@ -28,7 +28,7 @@ jobs:
           python -m pip install --no-deps -e .
       - name: Create deterministic tiny initialization weights
         run: |
-          python model/build_model.py --config configs/model/supy-tiny-smoke.json --output artifacts/supy-tiny-init --seed 42
+          python model/build_model.py --config configs/model/highnode-tiny-smoke.json --output artifacts/supy-tiny-init --seed 42
           python - <<'PY'
           import json
           from pathlib import Path
