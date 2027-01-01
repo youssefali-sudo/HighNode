@@ -62,7 +62,7 @@ jobs:
           from pathlib import Path
           from safetensors.torch import load_file
           root = Path("artifacts/highnode-tiny-smoke-trained")
-          manifest = json.loads((root / "supy_training_run.json").read_text())
+          manifest = json.loads((root / "highnode_training_run.json").read_text())
           assert manifest["status"] in {"tiny_smoke_training_only", "trained_from_random_initialization"}
           assert manifest["train_records"] == 4
           assert manifest["validation_records"] == 2
@@ -85,7 +85,7 @@ jobs:
       - name: Upload tiny smoke-trained checkpoint
         uses: actions/upload-artifact@v4
         with:
-          name: supy-ai-tiny-smoke-trained-not-for-production
+          name: highnode-tiny-smoke-trained-not-for-production
           path: |
             artifacts/highnode-tiny-smoke-trained/
             artifacts/tokenizer/
