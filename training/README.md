@@ -1,6 +1,6 @@
-# SUPY AI training
+# HighNode training
 
-The long-term model program is **SUPY 1**. Its staged data, tokenizer, pretraining, post-training, evaluation, and release gates are documented in [SUPY 1 Master Plan](SUPY_1_MASTER_PLAN.md). Do not skip the data and benchmark gates to jump directly to a larger random model.
+The long-term model program is **HighNode n-1**. Its staged data, tokenizer, pretraining, post-training, evaluation, and release gates are documented in [HighNode n-1 Master Plan](SUPY_1_MASTER_PLAN.md). Do not skip the data and benchmark gates to jump directly to a larger random model.
 
 The repository currently has three distinct model configurations:
 
