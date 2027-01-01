@@ -2,7 +2,7 @@
 
 **Status: initial Python cryptographic helpers implemented; platform key storage and independent review remain pending. Not a certified cryptographic product.**
 
-SESU444 is SUPY AI's security integration layer. It must use established, reviewed cryptographic implementations. It must not invent a new cipher or claim to be stronger than all existing encryption.
+SESU444 is HighNode's security integration layer. It must use established, reviewed cryptographic implementations. It must not invent a new cipher or claim to be stronger than all existing encryption.
 
 ## Cryptographic building blocks
 
