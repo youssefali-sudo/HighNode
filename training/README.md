@@ -24,8 +24,25 @@ python -m training.readiness \
 
 Do not run the 1.5B–3B configuration on a free CPU CI runner: it is likely to exceed available RAM/time and is not a responsible way to claim training. Real training requires a large, documented, properly licensed corpus and accelerator resources sized for the model. No external pretrained weights or remote model downloads are used by this project.
 
-Every checkpoint must retain its training manifest, tokenizer provenance, dataset hashes, validation results, and evaluation report. A successful smoke workflow is not a production release or evidence of language capability.
+Every checkpoint must retain its HighNode training manifest (`highnode_training_run.json`), tokenizer provenance (`highnode_tokenizer_run.json`), dataset hashes, validation results, and evaluation report. A successful smoke workflow is not a production release or evidence of language capability.
 
+
+## HighNode GPU pilot
+
+The manual workflow `.github/workflows/gpu-pilot-training.yml` is an opt-in pilot for a **self-hosted Linux x64 runner with CUDA**. It does not consume a hosted GPU quota and it does not start automatically. The runner must be registered with the custom label `highnode-gpu`; approved dataset JSONL files and a matching tokenizer must already exist at runner-local paths.
+
+The workflow deliberately rejects model configurations above 100 million parameters. It validates the train/validation split, checks tokenizer vocabulary parity, records the CUDA device, trains, verifies finite safetensors weights, and uploads a research artifact. This is a small-scale GPU pipeline check, **not** the 1B pretraining path. The current FSDP initialization path is not yet a validated large-model training route.
+
+Example runner-local layout:
+
+```text
+/opt/highnode-data/
+  tokenizer/
+  train.jsonl
+  validation.jsonl
+```
+
+The workflow is manual-only. Never expose a self-hosted runner to untrusted pull-request workflows. For a future 1B GPU run, first implement and profile sharded/meta-device initialization, distributed checkpoint save/restore, and a hardware-specific memory plan.
 
 ## Optimizer controls
 
