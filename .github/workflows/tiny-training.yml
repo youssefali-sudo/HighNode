@@ -8,7 +8,7 @@ on:
       - "training/train.py"
       - "training/smoke/**"
       - "tokenizer/train_tokenizer.py"
-      - "configs/model/supy-tiny-smoke.json"
+      - "configs/model/highnode-tiny-smoke.json"
       - ".github/workflows/tiny-training.yml"
 
 permissions:
@@ -33,7 +33,7 @@ jobs:
         run: |
           python scripts/validate_dataset.py --input training/smoke/train.jsonl
           python scripts/validate_dataset.py --input training/smoke/validation.jsonl
-          python -m training.readiness --model-config configs/model/supy-tiny-smoke.json --train-file training/smoke/train.jsonl --validation-file training/smoke/validation.jsonl --min-parameters 1 --max-parameters 1000000 --output artifacts/readiness.json
+          python -m training.readiness --model-config configs/model/highnode-tiny-smoke.json --train-file training/smoke/train.jsonl --validation-file training/smoke/validation.jsonl --min-parameters 1 --max-parameters 1000000 --output artifacts/readiness.json
       - name: Train byte-level tokenizer from local synthetic corpus
         run: |
           python tokenizer/train_tokenizer.py --input training/smoke/corpus.txt --output artifacts/tokenizer --vocab-size 263 --min-frequency 1
@@ -44,24 +44,24 @@ jobs:
           from pathlib import Path
           from transformers import AutoTokenizer
           tokenizer = AutoTokenizer.from_pretrained("artifacts/tokenizer", local_files_only=True)
-          config = json.loads(Path("configs/model/supy-tiny-smoke.json").read_text())
+          config = json.loads(Path("configs/model/highnode-tiny-smoke.json").read_text())
           config["vocab_size"] = len(tokenizer)
-          Path("artifacts/supy-tiny-smoke.json").write_text(json.dumps(config, indent=2))
+          Path("artifacts/highnode-tiny-smoke.json").write_text(json.dumps(config, indent=2))
           print("Tokenizer/model vocabulary:", len(tokenizer))
           PY
       - name: Initialize tiny model
         run: |
-          python model/build_model.py --config artifacts/supy-tiny-smoke.json --output artifacts/initial-model --seed 42
+          python model/build_model.py --config artifacts/highnode-tiny-smoke.json --output artifacts/initial-model --seed 42
       - name: Train tiny model on all approved local smoke examples
         run: |
-          python training/train.py             --model artifacts/initial-model             --tokenizer artifacts/tokenizer             --train-file training/smoke/train.jsonl             --validation-file training/smoke/validation.jsonl             --output artifacts/supy-tiny-smoke-trained             --epochs 20             --batch-size 1             --gradient-accumulation-steps 1             --max-length 128             --learning-rate 0.0001             --weight-decay 0.01             --seed 42
+          python training/train.py             --model artifacts/initial-model             --tokenizer artifacts/tokenizer             --train-file training/smoke/train.jsonl             --validation-file training/smoke/validation.jsonl             --output artifacts/highnode-tiny-smoke-trained             --epochs 20             --batch-size 1             --gradient-accumulation-steps 1             --max-length 128             --learning-rate 0.0001             --weight-decay 0.01             --seed 42
       - name: Verify checkpoint and training metrics
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
           from safetensors.torch import load_file
-          root = Path("artifacts/supy-tiny-smoke-trained")
+          root = Path("artifacts/highnode-tiny-smoke-trained")
           manifest = json.loads((root / "supy_training_run.json").read_text())
           assert manifest["status"] in {"tiny_smoke_training_only", "trained_from_random_initialization"}
           assert manifest["train_records"] == 4
@@ -87,7 +87,7 @@ jobs:
         with:
           name: supy-ai-tiny-smoke-trained-not-for-production
           path: |
-            artifacts/supy-tiny-smoke-trained/
+            artifacts/highnode-tiny-smoke-trained/
             artifacts/tokenizer/
             artifacts/readiness.json
           if-no-files-found: error
