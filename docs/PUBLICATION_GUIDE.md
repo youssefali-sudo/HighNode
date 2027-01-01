@@ -1,4 +1,4 @@
-# Publishing SUPY AI safely
+# Publishing HighNode safely
 
 ## What this release process publishes
 
@@ -16,9 +16,9 @@ The repository is ready for a **source-code / research preview release** when th
 
 1. Open **Releases** in the repository.
 2. Choose **Draft a new release** and create a new tag using semantic versioning, for example `v0.1.0`, targeting the reviewed `main` commit.
-3. Use a title such as `SUPY AI v0.1.0 — Research Preview`.
+3. Use a title such as `HighNode v0.1.0 — Research Preview`.
 4. Explain that this is source code and engineering infrastructure. Do not describe the 10B blueprint as trained or production-ready.
-5. Publish the release. The `SUPY AI Source Release` workflow runs for tags beginning with `v`, repeats Python/C++/Rust checks, and attaches a source archive plus SHA-256 checksum.
+5. Publish the release. The `HighNode Source Release` workflow runs for tags beginning with `v`, repeats Python/C++/Rust checks, and attaches a source archive plus SHA-256 checksum.
 6. Verify the workflow completed successfully and compare the downloaded archive checksum with the attached `.sha256` file.
 
 ## Deployment boundaries
