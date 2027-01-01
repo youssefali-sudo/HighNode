@@ -17,7 +17,28 @@ The first Developer Studio backend primitive is a bounded, read-only local repos
 - Common dependency/build folders such as `.git`, `node_modules`, `.venv`, `dist`, `build`, and `target` are skipped.
 - Common secret-bearing files such as `.env*`, private-key files, credential files, and keystores are excluded.
 - Symlinks and paths that resolve outside the selected repository root are rejected.
-- This is local Python-library functionality; the Developer Studio UI, Git-provider connectors, patch application, and isolated test runner are not yet implemented.
+- Authenticated API endpoints now expose workspace status, file listing, indexing, scoped search, and safe file reading. The server must be configured with `SUPY_AI_WORKSPACE_ROOT`; clients cannot choose arbitrary roots.
+- The Developer Studio UI, Git-provider connectors, patch application, and isolated test runner are not yet implemented.
+
+## API setup
+
+Set these on the machine running the API:
+
+```bash
+SUPY_AI_API_KEY=use-a-long-random-secret
+SUPY_AI_WORKSPACE_ROOT=/absolute/path/to/your/project
+SUPY_AI_KNOWLEDGE_DB=/absolute/path/to/supy-knowledge.sqlite3
+```
+
+Authenticated endpoints:
+
+- `GET /v1/developer/workspace`
+- `GET /v1/developer/files`
+- `POST /v1/developer/index`
+- `POST /v1/developer/search` with `{"query":"...","limit":8}`
+- `POST /v1/developer/read` with `{"path":"src/main.py"}`
+
+Every endpoint requires `Authorization: Bearer <SUPY_AI_API_KEY>`. The API reads only beneath the server-configured workspace root.
 
 ## Example
 
