@@ -82,7 +82,7 @@ class ChatKnowledgePipelineTests(unittest.TestCase):
                 "mode": "online",
                 "allow_remote_data": True,
                 "allow_remote_knowledge": False,
-                "messages": [{"role": "user", "content": "find information about SQLite indexing"}],
+                "messages": [{"role": "user", "content": "find chlorophyll produces oxygen"}],
             },
         )
         self.assertEqual(response.status_code, 200)
