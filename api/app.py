@@ -12,9 +12,11 @@ from pydantic import BaseModel, Field
 from inference.runtime import LocalModelRuntime, validate_chat_messages
 from supy_ai.knowledge import KnowledgeStore
 from supy_ai.hybrid import HybridRouter, LocalModelProvider, OpenAICompatibleProvider
+from supy_ai.developer import DeveloperWorkspace
 
 _knowledge_store: KnowledgeStore | None = None
 _hybrid_router: HybridRouter | None = None
+_developer_workspace: DeveloperWorkspace | None = None
 
 runtime = LocalModelRuntime(
     os.getenv("SUPY_AI_CHECKPOINT", "./artifacts/supy-checkpoint"),
@@ -125,6 +127,21 @@ class GenerateRequest(BaseModel):
         extra = "forbid"
 
 
+class DeveloperSearchRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=500)
+    limit: int = Field(default=8, ge=1, le=20)
+
+    class Config:
+        extra = "forbid"
+
+
+class DeveloperReadRequest(BaseModel):
+    path: str = Field(min_length=1, max_length=500)
+
+    class Config:
+        extra = "forbid"
+
+
 class KnowledgeIndexRequest(BaseModel):
     text: str = Field(min_length=1, max_length=2_000_000)
     title: str = Field(min_length=1, max_length=300)
@@ -143,6 +160,19 @@ def get_knowledge_store() -> KnowledgeStore:
         database.parent.mkdir(parents=True, exist_ok=True)
         _knowledge_store = KnowledgeStore(database)
     return _knowledge_store
+
+def get_developer_workspace() -> DeveloperWorkspace:
+    global _developer_workspace
+    configured_root = os.getenv("SUPY_AI_WORKSPACE_ROOT", "").strip()
+    if not configured_root:
+        raise HTTPException(status_code=503, detail="developer_workspace_not_configured")
+    root = Path(configured_root).expanduser().resolve()
+    if not root.is_dir():
+        raise HTTPException(status_code=503, detail="developer_workspace_root_unavailable")
+    if _developer_workspace is None or _developer_workspace.root != root:
+        _developer_workspace = DeveloperWorkspace(root, get_knowledge_store())
+    return _developer_workspace
+
 
 def require_api_key(authorization: str | None):
     expected_key = os.getenv("SUPY_AI_API_KEY")
@@ -318,3 +348,73 @@ def remove_knowledge_source(source_id: str, authorization: str | None = Header(d
     if not get_knowledge_store().remove(source_id):
         raise HTTPException(status_code=404, detail='knowledge_source_not_found')
     return {'removed': True, 'source_id': source_id}
+
+
+@app.get("/v1/developer/workspace")
+def developer_workspace_status(authorization: str | None = Header(default=None)):
+    require_api_key(authorization)
+    workspace = get_developer_workspace()
+    return {
+        "workspace_id": workspace.workspace_id,
+        "root_configured": True,
+        "read_only": True,
+        "execution_enabled": False,
+        "limits": {
+            "max_files": workspace.max_files,
+            "max_file_bytes": workspace.max_file_bytes,
+            "max_total_bytes": workspace.max_total_bytes,
+        },
+    }
+
+
+@app.get("/v1/developer/files")
+def developer_workspace_files(authorization: str | None = Header(default=None)):
+    require_api_key(authorization)
+    workspace = get_developer_workspace()
+    files = workspace.list_files()
+    return {"count": len(files), "files": files, "read_only": True}
+
+
+@app.post("/v1/developer/index")
+def developer_workspace_index(authorization: str | None = Header(default=None)):
+    require_api_key(authorization)
+    workspace = get_developer_workspace()
+    try:
+        return workspace.index_repository()
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail="developer_index_failed") from exc
+
+
+@app.post("/v1/developer/search")
+def developer_workspace_search(req: DeveloperSearchRequest, authorization: str | None = Header(default=None)):
+    require_api_key(authorization)
+    workspace = get_developer_workspace()
+    try:
+        hits = workspace.search_code(req.query, limit=req.limit)
+    except (RuntimeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail="developer_search_failed") from exc
+    return {
+        "query": req.query,
+        "count": len(hits),
+        "results": [asdict(hit) for hit in hits],
+        "read_only": True,
+    }
+
+
+@app.post("/v1/developer/read")
+def developer_workspace_read(req: DeveloperReadRequest, authorization: str | None = Header(default=None)):
+    require_api_key(authorization)
+    workspace = get_developer_workspace()
+    try:
+        content = workspace.read_file(req.path)
+    except ValueError as exc:
+        status = 404 if str(exc) == "workspace_file_not_found" else 403
+        raise HTTPException(status_code=status, detail=str(exc)) from exc
+    except (OSError, RuntimeError) as exc:
+        raise HTTPException(status_code=422, detail="developer_file_read_failed") from exc
+    return {
+        "path": req.path,
+        "content": content,
+        "read_only": True,
+        "execution_enabled": False,
+    }
