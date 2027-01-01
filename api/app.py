@@ -14,6 +14,7 @@ from inference.runtime import LocalModelRuntime, validate_chat_messages
 from supy_ai.knowledge import KnowledgeStore
 from supy_ai.hybrid import HybridRouter, LocalModelProvider, OpenAICompatibleProvider
 from supy_ai.developer import DeveloperWorkspace
+from supy_ai.intelligence import plan_request, result_to_dict
 
 _knowledge_store: KnowledgeStore | None = None
 _hybrid_router: HybridRouter | None = None
@@ -139,6 +140,15 @@ class DeveloperSearchRequest(BaseModel):
 
 class DeveloperReadRequest(BaseModel):
     path: str = Field(min_length=1, max_length=500)
+
+    class Config:
+        extra = "forbid"
+
+
+class IntelligencePlanRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=20000)
+    retrieve: bool = True
+    limit: int = Field(default=5, ge=1, le=20)
 
     class Config:
         extra = "forbid"
@@ -319,6 +329,30 @@ def generate(req: GenerateRequest, authorization: str | None = Header(default=No
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {"text": result, "model": "HighNode local checkpoint"}
+
+
+@app.post("/v1/intelligence/plan")
+def intelligence_plan(req: IntelligencePlanRequest, authorization: str | None = Header(default=None)):
+    """Classify a bilingual request and optionally retrieve local SUSU666 context."""
+    require_api_key(authorization)
+    plan = plan_request(req.query)
+    payload = result_to_dict(plan)
+    hits = []
+    if req.retrieve and plan.intent.needs_retrieval:
+        hits = [
+            asdict(hit) for hit in get_knowledge_store().search(plan.normalized_query, limit=req.limit)
+        ]
+    payload["retrieval"] = {
+        "enabled": req.retrieve,
+        "count": len(hits),
+        "results": hits,
+        "engine": "SUSU666 SQLite FTS5 BM25",
+    }
+    payload["generation"] = {
+        "performed": False,
+        "note": "This endpoint plans and retrieves only; generation remains on the configured HighNode model runtime.",
+    }
+    return payload
 
 
 @app.post('/v1/knowledge/index')
