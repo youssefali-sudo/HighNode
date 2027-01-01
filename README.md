@@ -12,7 +12,7 @@
 [![Stage](https://img.shields.io/badge/STAGE-RESEARCH-64748B?style=for-the-badge&labelColor=091426)](#project-status)
 [![License](https://img.shields.io/badge/CODE-GPL--3.0-CBD5E1?style=for-the-badge&labelColor=091426)](LICENSE)
 
-[**Open animated announcement page**](index.html) · [Product architecture](docs/PRODUCT_ARCHITECTURE.md) · [Download & build notes](ANNOUNCEMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Local-first migration](docs/LOCAL_FIRST_ARCHITECTURE.md) · [SUSU666 retrieval spec](docs/SUSU666_SPEC.md) · [SESU444 security spec](docs/SESU444_SECURITY_SPEC.md) · [Hugging Face model card](huggingface/README.md) · [Roadmap](ROADMAP.md) · [Report an issue](https://github.com/youssefali-sudo/SUPY-AI/issues)
+[**Open animated announcement page**](index.html) · [Brand identity](docs/BRAND_IDENTITY.md) · [Product architecture](docs/PRODUCT_ARCHITECTURE.md) · [Download & build notes](ANNOUNCEMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Local-first migration](docs/LOCAL_FIRST_ARCHITECTURE.md) · [SUSU666 retrieval spec](docs/SUSU666_SPEC.md) · [SESU444 security spec](docs/SESU444_SECURITY_SPEC.md) · [Hugging Face model card](huggingface/README.md) · [Roadmap](ROADMAP.md) · [Report an issue](https://github.com/youssefali-sudo/SUPY-AI/issues)
 
 </div>
 
