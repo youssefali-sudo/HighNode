@@ -79,12 +79,12 @@ def fetch_page(url, client_factory=None):
     try:
         import httpx
     except ImportError as exc:
-        raise RuntimeError("Install SUPY AI web extras: pip install -e .[web]") from exc
+        raise RuntimeError("Install HighNode web extras: pip install -e .[web]") from exc
     if client_factory is None:
         client_factory = httpx.Client
     timeout = httpx.Timeout(6.0, connect=3.0)
     parsed = validate_public_https_url(url)
-    headers = {"User-Agent": "SUPY-AI-Research/0.1", "Accept": "text/html,application/xhtml+xml"}
+    headers = {"User-Agent": "HighNode-AI-Research/0.1", "Accept": "text/html,application/xhtml+xml"}
     try:
         with client_factory(timeout=timeout, follow_redirects=False, trust_env=False, headers=headers) as client:
             with client.stream("GET", url) as response:
