@@ -19,8 +19,8 @@ class TokenizerModelContractTests(unittest.TestCase):
             "eos_token_id": SPECIAL_TOKENS.index("[EOS]"),
         }
         for path in (
-            Path("configs/model/supy-base.json"),
-            Path("configs/model/supy-tiny-smoke.json"),
+            Path("configs/model/highnode-base.json"),
+            Path("configs/model/highnode-tiny-smoke.json"),
         ):
             config = json.loads(path.read_text(encoding="utf-8"))
             with self.subTest(path=str(path)):
