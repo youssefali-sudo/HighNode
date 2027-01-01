@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 class LocalModelProvider:
     """Adapter around the existing native SUPY checkpoint runtime."""
 
-    name = "supy-local"
+    name = "highnode-local"
 
     def __init__(self, runtime: Any) -> None:
         self.runtime = runtime
