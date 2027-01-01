@@ -5,7 +5,7 @@ language:
 library_name: transformers
 pipeline_tag: text-generation
 tags:
-  - supy-ai
+  - highnode
   - research
   - llama
   - from-scratch
@@ -39,7 +39,7 @@ HighNode Tiny is a small decoder-only language model trained from random initial
 | Training objective | Assistant-only token loss |
 | Weights | Safetensors, FP32 |
 
-The separate 10.093B SUPY architecture is a design blueprint only. These published weights are **not** a 10B model.
+The separate 10.093B HighNode architecture is a design blueprint only. These published weights are **not** a 10B model.
 
 ## Evaluation
 
@@ -77,7 +77,7 @@ Install a compatible Transformers 4.x stack and load the files from this reposit
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-repo_id = "YOUR_HF_USERNAME/supy-ai-tiny-research"
+repo_id = "YOUR_HF_USERNAME/highnode-tiny-research"
 
 tokenizer = AutoTokenizer.from_pretrained(repo_id)
 model = AutoModelForCausalLM.from_pretrained(repo_id)
@@ -104,9 +104,9 @@ The context window is only 128 tokens. Keep prompts and generated output short. 
 
 ## Training provenance
 
-- Source project: https://github.com/youssefali-sudo/SUPY-AI
-- Experiment: [EXP-005](https://github.com/youssefali-sudo/SUPY-AI/blob/main/training/EXPERIMENTS.md)
-- Training workflow: https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52269288495
+- Source project: https://github.com/youssefali-sudo/HighNode-AI
+- Experiment: [EXP-005](https://github.com/youssefali-sudo/HighNode-AI/blob/main/training/EXPERIMENTS.md)
+- Training workflow: https://github.com/youssefali-sudo/HighNode-AI/actions/runs/52269288495
 - GitHub Actions artifact: `18039372748` (temporary; use the prepared clean export rather than uploading the full workflow archive)
 - Training seed: 42; dataset seed: 42.
 - The tokenizer was trained on the training split only.
