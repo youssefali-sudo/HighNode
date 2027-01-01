@@ -44,6 +44,23 @@ class Susu666Tests(unittest.TestCase):
         self.assertEqual(self.store.list_documents()[0]["title"], "Astronomy notes")
         self.assertTrue(self.store.search("nuclear fusion"))
 
+    def test_arabic_chunking_preserves_source_offsets(self):
+        from supy_ai.knowledge.store import _chunks
+
+        source = ("هذه فقرة عن الذكاء الاصطناعي. " * 8) + "\\n\\n" + ("وهذه فقرة ثانية عن الاسترجاع؟ " * 8)
+        chunks = list(_chunks(source, 180, 30))
+        self.assertGreater(len(chunks), 1)
+        for start, end, piece in chunks:
+            self.assertEqual(source[start:end], piece)
+            self.assertGreater(end, start)
+        self.assertTrue(any("؟" in piece or "." in piece for _, _, piece in chunks))
+
+    def test_chunk_configuration_rejects_invalid_overlap(self):
+        from supy_ai.knowledge.store import _chunks
+
+        with self.assertRaisesRegex(ValueError, "invalid_chunk_configuration"):
+            list(_chunks("x" * 500, 100, 100))
+
     def test_validation(self):
         with self.assertRaisesRegex(ValueError, "document_text_is_empty"):
             self.store.index_text("  ", title="Empty", source_name="empty.txt")
