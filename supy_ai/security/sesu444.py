@@ -116,10 +116,11 @@ def decrypt_bytes(envelope_bytes: bytes, password: str, *, associated_data: byte
         raise ValueError("invalid_envelope_lengths")
 
     _, _, AESGCM = _crypto()
+    from cryptography.exceptions import InvalidTag
     key = _derive_key(password, salt)
     try:
         return AESGCM(key).decrypt(nonce, ciphertext, associated_data)
-    except Exception as exc:
+    except InvalidTag as exc:
         # Do not reveal whether the password, nonce, ciphertext or AAD was wrong.
         raise ValueError("authentication_failed") from exc
 
