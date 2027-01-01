@@ -1,4 +1,4 @@
-"""Build a deterministic, randomly initialized SUPY Llama-family checkpoint."""
+"""Build a deterministic, randomly initialized HighNode Llama-family checkpoint."""
 import argparse
 import json
 import random
@@ -72,7 +72,7 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     model.save_pretrained(output, safe_serialization=True)
     manifest = {
-        "model": "SUPY AI Tiny Smoke",
+        "model": "HighNode Tiny Smoke",
         "status": "random_initialization_not_trained",
         "weights_format": "safetensors",
         "seed": args.seed,
