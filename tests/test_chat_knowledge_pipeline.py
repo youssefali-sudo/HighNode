@@ -72,6 +72,8 @@ class ChatKnowledgePipelineTests(unittest.TestCase):
         self.assertIn("SUSU666:", self.router.messages[0]["content"])
         self.assertIn("Chlorophyll produces oxygen through photosynthesis", self.router.messages[0]["content"])
         self.assertGreaterEqual(len(response.json()["knowledge_sources"]), 1)
+        self.assertEqual(response.json()["routing"]["intent"], "retrieval")
+        self.assertGreaterEqual(response.json()["routing"]["retrieval_hits"], 1)
         self.assertEqual(response.json()["choices"][0]["message"]["content"], "HighNode test response")
 
     def test_remote_payload_excludes_local_knowledge_without_explicit_consent(self):
@@ -89,6 +91,7 @@ class ChatKnowledgePipelineTests(unittest.TestCase):
         self.assertIn("SUSU666:", self.router.messages[0]["content"])
         self.assertNotIn("SUSU666:", self.router.remote_messages[0]["content"])
         self.assertEqual(self.router.mode, "online")
+        self.assertEqual(response.json()["routing"]["provider"], "online")
 
 
 if __name__ == "__main__":
