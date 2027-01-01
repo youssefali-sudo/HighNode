@@ -20,13 +20,13 @@ _hybrid_router: HybridRouter | None = None
 _developer_workspace: DeveloperWorkspace | None = None
 
 runtime = LocalModelRuntime(
-    os.getenv("SUPY_AI_CHECKPOINT", "./artifacts/supy-checkpoint"),
-    os.getenv("SUPY_AI_DEVICE", "auto"),
+    os.getenv("HighNode_AI_CHECKPOINT", "./artifacts/highnode-checkpoint"),
+    os.getenv("HighNode_AI_DEVICE", "auto"),
 )
 
 
 def provider_mode() -> str:
-    mode = os.getenv("SUPY_AI_PROVIDER", "local").strip().lower()
+    mode = os.getenv("HighNode_AI_PROVIDER", "local").strip().lower()
     return mode if mode in {"local", "online", "auto"} else "invalid"
 
 
@@ -34,9 +34,9 @@ def get_hybrid_router() -> HybridRouter:
     global _hybrid_router
     if _hybrid_router is None:
         online = None
-        base_url = os.getenv("SUPY_AI_ONLINE_BASE_URL", "").strip()
-        api_key = os.getenv("SUPY_AI_ONLINE_API_KEY", "").strip()
-        model = os.getenv("SUPY_AI_ONLINE_MODEL", "").strip()
+        base_url = os.getenv("HighNode_AI_ONLINE_BASE_URL", "").strip()
+        api_key = os.getenv("HighNode_AI_ONLINE_API_KEY", "").strip()
+        model = os.getenv("HighNode_AI_ONLINE_MODEL", "").strip()
         if base_url and api_key and model:
             online = OpenAICompatibleProvider(base_url, api_key, model)
         _hybrid_router = HybridRouter(LocalModelProvider(runtime), online)
@@ -63,11 +63,11 @@ def provider_ready(mode: str | None = None) -> bool:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     """Load local weights only when local mode is explicitly selected."""
-    if provider_mode() in {"local", "auto"} and os.getenv("SUPY_AI_AUTO_LOAD", "true").lower() in {"1", "true", "yes"}:
+    if provider_mode() in {"local", "auto"} and os.getenv("HighNode_AI_AUTO_LOAD", "true").lower() in {"1", "true", "yes"}:
         try:
             runtime.load()
         except (FileNotFoundError, RuntimeError, OSError) as exc:
-            if os.getenv("SUPY_AI_REQUIRE_MODEL", "false").lower() in {"1", "true", "yes"}:
+            if os.getenv("HighNode_AI_REQUIRE_MODEL", "false").lower() in {"1", "true", "yes"}:
                 raise RuntimeError("required_local_checkpoint_failed_to_load") from exc
             print(f"HighNode model not loaded: {type(exc).__name__}")
     yield
@@ -76,7 +76,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="HighNode Hybrid Inference API", version="0.5.0", lifespan=lifespan)
 cors_origins = [
     origin.strip()
-    for origin in os.getenv("SUPY_AI_CORS_ORIGINS", "http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:5173,http://localhost:5173").split(",")
+    for origin in os.getenv("HighNode_AI_CORS_ORIGINS", "http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:5173,http://localhost:5173").split(",")
     if origin.strip()
 ]
 app.add_middleware(
@@ -158,14 +158,14 @@ class KnowledgeIndexRequest(BaseModel):
 def get_knowledge_store() -> KnowledgeStore:
     global _knowledge_store
     if _knowledge_store is None:
-        database = Path(os.getenv('SUPY_AI_KNOWLEDGE_DB', './data/supy-knowledge.sqlite3'))
+        database = Path(os.getenv('HighNode_AI_KNOWLEDGE_DB', './data/highnode-knowledge.sqlite3'))
         database.parent.mkdir(parents=True, exist_ok=True)
         _knowledge_store = KnowledgeStore(database)
     return _knowledge_store
 
 def get_developer_workspace() -> DeveloperWorkspace:
     global _developer_workspace
-    configured_root = os.getenv("SUPY_AI_WORKSPACE_ROOT", "").strip()
+    configured_root = os.getenv("HighNode_AI_WORKSPACE_ROOT", "").strip()
     if not configured_root:
         raise HTTPException(status_code=503, detail="developer_workspace_not_configured")
     root = Path(configured_root).expanduser().resolve()
@@ -177,7 +177,7 @@ def get_developer_workspace() -> DeveloperWorkspace:
 
 
 def require_api_key(authorization: str | None):
-    expected_key = os.getenv("SUPY_AI_API_KEY")
+    expected_key = os.getenv("HighNode_AI_API_KEY")
     if not expected_key:
         raise HTTPException(status_code=503, detail="api_auth_not_configured")
     scheme, separator, supplied_key = (authorization or "").partition(" ")
@@ -189,7 +189,7 @@ def require_api_key(authorization: str | None):
 def health():
     mode = provider_mode()
     return {
-        "service": "supy-ai",
+        "service": "highnode",
         "status": "ready" if provider_ready() else "provider_not_ready",
         "provider": mode,
         "model_loaded": runtime.loaded,
@@ -318,7 +318,7 @@ def generate(req: GenerateRequest, authorization: str | None = Header(default=No
         result = runtime.generate(req.prompt, req.max_new_tokens, req.temperature, req.top_p)
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return {"text": result, "model": "SUPY AI local checkpoint"}
+    return {"text": result, "model": "HighNode local checkpoint"}
 
 
 @app.post('/v1/knowledge/index')
