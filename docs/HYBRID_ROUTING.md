@@ -5,6 +5,7 @@ The first shared Python routing layer is implemented in `supy_ai/hybrid.py` and 
 ## Modes
 
 - `local`: use the native SUPY checkpoint only. No online fallback.
+- `mode` can be selected per chat request (`local`, `online`, or `auto`); if omitted, the API uses `SUPY_AI_PROVIDER`.
 - `online`: use the configured OpenAI-compatible endpoint, but only when the request includes `allow_remote_data: true`.
 - `auto`: try local first. If local is unavailable or fails with a runtime error, use the configured online endpoint only when the request includes `allow_remote_data: true`.
 
@@ -29,6 +30,7 @@ Without consent, online routing returns HTTP 403 and does not call the remote pr
 
 ```json
 {
+  "mode": "online",
   "messages": [{"role": "user", "content": "Explain this topic"}],
   "allow_remote_data": false
 }
@@ -38,6 +40,7 @@ When the user explicitly agrees that the message may leave the device, the clien
 
 ```json
 {
+  "mode": "auto",
   "messages": [{"role": "user", "content": "Explain this topic"}],
   "allow_remote_data": true,
   "include_knowledge": true,
