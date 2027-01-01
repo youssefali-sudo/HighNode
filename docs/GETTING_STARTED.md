@@ -50,7 +50,7 @@ generation. Do not commit API keys to Git.
 
 The repository includes a deliberately tiny synthetic corpus and a manual
 GitHub Actions workflow. From the repository's **Actions** tab, choose
-**SUPY AI Tiny Training Smoke** and run it on the \`main\` branch.
+**HighNode Tiny Training Smoke** and run it on the \`main\` branch.
 
 The workflow trains a byte-level tokenizer, creates a tiny randomly initialized
 Transformer, performs one short CPU training run with a validation split,
