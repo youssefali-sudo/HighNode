@@ -1,13 +1,13 @@
-# SUPY AI — Unified Product Architecture
+# HighNode — Unified Product Architecture
 
 **Status: partial implementation. The hybrid router, initial SUSU666/SESU444 libraries, read-only Developer Studio API, web preview, and native-client routing/consent controls exist; embedded offline inference and the complete product interfaces are not yet implemented.**
 
 ## Product definition
 
-SUPY AI is one AI ecosystem with two first-class experiences sharing a common intelligence platform:
+HighNode is one AI ecosystem with two first-class experiences sharing a common intelligence platform:
 
-1. **SUPY AI for Everyone** — a simple web and native-app assistant for everyday users.
-2. **SUPY AI Developer Studio** — an advanced workspace and toolkit for programmers, engineers, and AI builders.
+1. **HighNode for Everyone** — a simple web and native-app assistant for everyday users.
+2. **HighNode Developer Studio** — an advanced workspace and toolkit for programmers, engineers, and AI builders.
 
 These are product surfaces, not two unrelated models. Both use the same capability registry, policy layer, identity model, and routing architecture, while exposing different controls and workflows.
 
@@ -40,7 +40,7 @@ Developer Studio is an assistant for building software; it is not an unrestricte
 ## Shared intelligence core
 
 ```text
-                 SUPY AI PLATFORM
+                 HighNode PLATFORM
                          |
               IDENTITY + POLICY LAYER
                          |
@@ -63,7 +63,7 @@ Developer Studio is an assistant for building software; it is not an unrestricte
 ### Routing modes
 
 - **Local:** keep prompts, files, and inference on the device when a compatible local model is installed.
-- **Online:** use explicitly configured online capabilities. A provider or self-hosted endpoint is replaceable; no single SUPY-operated server is mandatory.
+- **Online:** use explicitly configured online capabilities. A provider or self-hosted endpoint is replaceable; no single HighNode-operated server is mandatory.
 - **Automatic (router implemented):** try local first; use a configured online provider only when the individual request explicitly sets remote-data consent. The current router does not yet perform advanced task-capability or cost-based selection.
 
 Online features may require a provider, user's own endpoint, or hosted service. Offline capability depends on model size, hardware, memory, and runtime support.
