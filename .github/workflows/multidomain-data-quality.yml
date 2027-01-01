@@ -1,4 +1,4 @@
-name: SUPY AI Multi-Domain Data Quality
+name: HighNode Multi-Domain Data Quality
 
 on:
   workflow_dispatch:
