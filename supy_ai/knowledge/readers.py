@@ -41,7 +41,7 @@ def read_document(path: str | Path) -> str:
     source = Path(path)
     suffix = source.suffix.lower()
 
-    if suffix in {".txt", ".md", ".markdown", ".rst", ".csv", ".json", ".yaml", ".yml", ".py", ".js", ".ts", ".java", ".cpp", ".c", ".h", ".rs"}:
+    if suffix in {".txt", ".md", ".markdown", ".rst", ".csv", ".json", ".yaml", ".yml", ".toml", ".xml", ".py", ".pyi", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".java", ".kt", ".kts", ".cpp", ".cc", ".c", ".h", ".hpp", ".rs", ".go", ".cs", ".php", ".rb", ".swift", ".sql", ".css", ".scss", ".sh", ".bash"}:
         return source.read_text(encoding="utf-8-sig")
 
     if suffix in {".html", ".htm"}:
