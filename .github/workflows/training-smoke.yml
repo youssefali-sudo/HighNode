@@ -22,7 +22,7 @@ jobs:
         run: |
           python tokenizer/train_tokenizer.py \
             --input training/smoke/corpus.txt \
-            --output /tmp/supy-tokenizer \
+            --output /tmp/highnode-tokenizer \
             --vocab-size 263 \
             --min-frequency 1
       - name: Match tiny model vocabulary to tokenizer
@@ -32,7 +32,7 @@ jobs:
           from transformers import AutoTokenizer
           from pathlib import Path
           config = json.loads(Path("configs/model/highnode-tiny-smoke.json").read_text())
-          tokenizer = AutoTokenizer.from_pretrained("/tmp/supy-tokenizer", local_files_only=True)
+          tokenizer = AutoTokenizer.from_pretrained("/tmp/highnode-tokenizer", local_files_only=True)
           config["vocab_size"] = len(tokenizer)
           Path("/tmp/highnode-tiny-smoke.json").write_text(json.dumps(config, indent=2))
           print("Tiny smoke vocabulary:", len(tokenizer))
@@ -41,15 +41,15 @@ jobs:
         run: |
           python model/build_model.py \
             --config /tmp/highnode-tiny-smoke.json \
-            --output /tmp/supy-model-init
+            --output /tmp/highnode-model-init
       - name: Train one CPU epoch with validation
         run: |
           python training/train.py \
-            --model /tmp/supy-model-init \
-            --tokenizer /tmp/supy-tokenizer \
+            --model /tmp/highnode-model-init \
+            --tokenizer /tmp/highnode-tokenizer \
             --train-file training/smoke/train.jsonl \
             --validation-file training/smoke/validation.jsonl \
-            --output /tmp/supy-checkpoint \
+            --output /tmp/highnode-checkpoint \
             --epochs 1 \
             --batch-size 1 \
             --gradient-accumulation-steps 1 \
@@ -58,17 +58,17 @@ jobs:
       - name: Evaluate local checkpoint
         run: |
           python scripts/evaluate_local.py \
-            --checkpoint /tmp/supy-checkpoint \
+            --checkpoint /tmp/highnode-checkpoint \
             --input training/smoke/eval.jsonl \
-            --output /tmp/supy-smoke-evaluation.json \
+            --output /tmp/highnode-smoke-evaluation.json \
             --max-new-tokens 8
       - name: Upload tiny smoke artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: supy-ai-tiny-smoke-not-for-production
+          name: highnode-tiny-smoke-not-for-production
           path: |
-            /tmp/supy-checkpoint/
-            /tmp/supy-tokenizer/
-            /tmp/supy-smoke-evaluation.json
+            /tmp/highnode-checkpoint/
+            /tmp/highnode-tokenizer/
+            /tmp/highnode-smoke-evaluation.json
           if-no-files-found: error
           retention-days: 7
