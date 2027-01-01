@@ -1,5 +1,6 @@
-"""Build a deterministic, randomly initialized HighNode Llama-family checkpoint."""
+"""Build a deterministically initialized HighNode Llama-family checkpoint."""
 import argparse
+import hashlib
 import json
 import random
 from pathlib import Path
@@ -72,19 +73,18 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     model.save_pretrained(output, safe_serialization=True)
     manifest = {
-        "model": "HighNode Tiny Smoke",
+        "project": "HighNode",
+        "model": source_config.get("model_name", "HighNode n-1"),
         "status": "random_initialization_not_trained",
         "weights_format": "safetensors",
         "seed": args.seed,
         "parameter_count": parameter_count,
         "config": str(Path(args.config)),
-        "config_sha256": __import__("hashlib").sha256(
-            Path(args.config).read_bytes()
-        ).hexdigest(),
+        "config_sha256": hashlib.sha256(Path(args.config).read_bytes()).hexdigest(),
         "training_performed": False,
         "warning": "These weights are initialization-only and must not be presented as a trained assistant.",
     }
-    (output / "supy_checkpoint_manifest.json").write_text(
+    (output / "highnode_checkpoint_manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
