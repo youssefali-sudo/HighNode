@@ -1,1 +1,1 @@
-"""SUPY AI API package."""
+"""HighNode API package."""
