@@ -6,8 +6,8 @@ All results below are narrow synthetic arithmetic experiments, not general langu
 
 **Status:** completed; research-only.
 
-- Run: [GitHub Actions run 52192283142](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52192283142).
-- Artifact: [supy-ai-arithmetic-research-checkpoint](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52192283142/artifacts/18008962859) (temporary GitHub Actions artifact).
+- Run: [GitHub Actions run 52192283142](https://github.com/youssefali-sudo/HighNode-AI/actions/runs/52192283142).
+- Artifact: [supy-ai-arithmetic-research-checkpoint](https://github.com/youssefali-sudo/HighNode-AI/actions/runs/52192283142/artifacts/18008962859) (temporary GitHub Actions artifact).
 - Commit: `b666c6d9f419f2920aaeed2bf85d1bb07d5741bf`.
 - Architecture: decoder-only Llama-family Transformer.
 - Parameters: 2,955,008.
@@ -22,8 +22,8 @@ This score is weak and does not establish reliable arithmetic, conversation, Ara
 
 **Status:** workflow completed successfully; model quality failed the arithmetic gate.
 
-- Run: [GitHub Actions run 52193632663](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52193632663).
-- Artifact: [supy-ai-arithmetic-research-checkpoint](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52193632663/artifacts/18010255310) (temporary GitHub Actions artifact).
+- Run: [GitHub Actions run 52193632663](https://github.com/youssefali-sudo/HighNode-AI/actions/runs/52193632663).
+- Artifact: [supy-ai-arithmetic-research-checkpoint](https://github.com/youssefali-sudo/HighNode-AI/actions/runs/52193632663/artifacts/18010255310) (temporary GitHub Actions artifact).
 - Commit used by run: `8febbddecf2cf8101b3ce071b77736c72bfd1991`.
 - Parameters: 2,955,008.
 - Initialization: random; no external pretrained weights.
@@ -39,8 +39,8 @@ The workflow's green status means the pipeline ran and produced a finite checkpo
 
 **Status:** workflow completed successfully; model quality failed the held-out gate.
 
-- Run: [GitHub Actions run 52264275260](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52264275260).
-- Artifact: [supy-ai-multidomain-research-checkpoint](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52264275260/artifacts/18038086658) (temporary artifact; 78.9 MB).
+- Run: [GitHub Actions run 52264275260](https://github.com/youssefali-sudo/HighNode-AI/actions/runs/52264275260).
+- Artifact: [supy-ai-multidomain-research-checkpoint](https://github.com/youssefali-sudo/HighNode-AI/actions/runs/52264275260/artifacts/18038086658) (temporary artifact; 78.9 MB).
 - Commit: `2470e58a4c0d787121109e7fec4e45f36c8af1b1`.
 - Parameters: 3,082,496; random initialization.
 - Training: 10 CPU epochs, 4,176 synthetic bilingual records; 528 validation records.
@@ -55,8 +55,8 @@ This confirms that target masking and coverage checks execute, but the model did
 
 **Status:** workflow completed successfully; model quality failed the held-out gate.
 
-- Run: [GitHub Actions run 52264281085](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52264281085).
-- Artifact: [supy-ai-arithmetic-research-checkpoint](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52264281085/artifacts/18036709354) (temporary artifact; 75.7 MB).
+- Run: [GitHub Actions run 52264281085](https://github.com/youssefali-sudo/HighNode-AI/actions/runs/52264281085).
+- Artifact: [supy-ai-arithmetic-research-checkpoint](https://github.com/youssefali-sudo/HighNode-AI/actions/runs/52264281085/artifacts/18036709354) (temporary artifact; 75.7 MB).
 - Commit: `b15fd5b8d76fcb4c6f8dd5e1d3ad7b50747a9b09`.
 - Parameters: 2,955,008; random initialization.
 - Training: 8 CPU epochs, 1,162 synthetic training records; 138 validation records.
@@ -70,8 +70,8 @@ The checkpoint is finite and downloadable, but its measured output quality is no
 
 **Status:** workflow completed successfully; measured task quality remains weak.
 
-- Run: [GitHub Actions run 52269287854](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52269287854).
-- Artifact: [supy-ai-arithmetic-research-checkpoint](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52269287854/artifacts/18038407857) (temporary artifact; 75.7 MB).
+- Run: [GitHub Actions run 52269287854](https://github.com/youssefali-sudo/HighNode-AI/actions/runs/52269287854).
+- Artifact: [supy-ai-arithmetic-research-checkpoint](https://github.com/youssefali-sudo/HighNode-AI/actions/runs/52269287854/artifacts/18038407857) (temporary artifact; 75.7 MB).
 - Commit used by run: `9bc30516a02a91a003895dd4fdc6e9dd47cc3c7d`.
 - Parameters: 2,955,008; random initialization, seed 42.
 - Training: 8 CPU epochs on the fixed synthetic bilingual arithmetic dataset; assistant-only loss enabled.
@@ -101,8 +101,8 @@ Neither checkpoint should be presented as a general assistant. Test sets are sma
 
 **Status:** workflow completed successfully; measurable improvement on the same narrow synthetic held-out suite.
 
-- Run: [GitHub Actions run 52266041556](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52266041556).
-- Artifact: [supy-ai-multidomain-research-checkpoint](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52266041556/artifacts/18038775633) (temporary artifact; 78.9 MB; expires 2027-01-27).
+- Run: [GitHub Actions run 52266041556](https://github.com/youssefali-sudo/HighNode-AI/actions/runs/52266041556).
+- Artifact: [supy-ai-multidomain-research-checkpoint](https://github.com/youssefali-sudo/HighNode-AI/actions/runs/52266041556/artifacts/18038775633) (temporary artifact; 78.9 MB; expires 2027-01-27).
 - Commit used by run: \`3188e3d6b801bfa12fcfcc91e4038be10a400bc2\`.
 - Parameters: 3,082,496; random initialization.
 - Training: 10 CPU epochs, 4,176 synthetic bilingual records; 528 validation records.
