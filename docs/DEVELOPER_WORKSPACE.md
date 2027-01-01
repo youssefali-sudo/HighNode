@@ -20,6 +20,10 @@ The first Developer Studio backend primitive is a bounded, read-only local repos
 - Authenticated API endpoints now expose workspace status, file listing, indexing, scoped search, and safe file reading. The server must be configured with `SUPY_AI_WORKSPACE_ROOT`; clients cannot choose arbitrary roots.
 - The Developer Studio UI, Git-provider connectors, patch application, and isolated test runner are not yet implemented.
 
+## Web interface
+
+Open [`developer.html`](../developer.html) from the deployed site. Enter the API base URL and bearer key manually; the key is kept in page memory and is not written to local storage. The browser can connect only if the API server explicitly allows the site origin through CORS.
+
 ## API setup
 
 Set these on the machine running the API:
@@ -28,6 +32,7 @@ Set these on the machine running the API:
 SUPY_AI_API_KEY=use-a-long-random-secret
 SUPY_AI_WORKSPACE_ROOT=/absolute/path/to/your/project
 SUPY_AI_KNOWLEDGE_DB=/absolute/path/to/supy-knowledge.sqlite3
+SUPY_AI_CORS_ORIGINS=https://supy-ai.vercel.app
 ```
 
 Authenticated endpoints:
@@ -38,7 +43,7 @@ Authenticated endpoints:
 - `POST /v1/developer/search` with `{"query":"...","limit":8}`
 - `POST /v1/developer/read` with `{"path":"src/main.py"}`
 
-Every endpoint requires `Authorization: Bearer <SUPY_AI_API_KEY>`. The API reads only beneath the server-configured workspace root.
+Every endpoint requires `Authorization: Bearer <SUPY_AI_API_KEY>`. The API reads only beneath the server-configured workspace root. Add the exact HTTPS origin of the hosted `developer.html` page to `SUPY_AI_CORS_ORIGINS`; never use a wildcard when credentials or private APIs are involved.
 
 ## Example
 
