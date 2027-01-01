@@ -1,6 +1,6 @@
 # SESU444 — Local Security Architecture
 
-**Status: security design; not a certified cryptographic product.**
+**Status: initial Python cryptographic helpers implemented; platform key storage and independent review remain pending. Not a certified cryptographic product.**
 
 SESU444 is SUPY AI's security integration layer. It must use established, reviewed cryptographic implementations. It must not invent a new cipher or claim to be stronger than all existing encryption.
 
@@ -13,6 +13,16 @@ SESU444 is SUPY AI's security integration layer. It must use established, review
 - Randomness: operating-system cryptographically secure random number generator.
 
 Use a vetted library and its documented nonce/key rules. Never reuse an AEAD nonce with the same key.
+
+## Implemented Python helpers
+
+The initial module is `supy_ai/security/sesu444.py`:
+- AES-256-GCM authenticated encryption with a fresh OS-generated nonce per encryption.
+- Argon2id password-based key derivation with versioned, fixed parameters recorded in the envelope.
+- Associated data support to bind ciphertext to a record or context.
+- Ed25519 manifest signing and verification helpers.
+
+Install the optional dependencies with `python -m pip install -e ".[security]"`. The envelope is versioned so future migrations can be explicit. Callers remain responsible for password UX, secure key storage, recovery, and lifecycle management.
 
 ## Key hierarchy
 
