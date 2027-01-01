@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/branding/supy-ai-mark.svg" alt="SUPY AI Arabian Horse Emblem" width="132"/>
+<img src="assets/branding/supy-ai-mark.svg" alt="HighNode Arabian Horse Emblem" width="132"/>
 
-# SUPY AI
+# HighNode
 
 ### Independent Intelligence · Native Apps · Self-hosted Engine
 
@@ -18,7 +18,7 @@
 
 ---
 
-## SUPY AI — one core, three ways to run it
+## HighNode — one core, three ways to run it
 
 An open-source AI ecosystem with two experiences: an everyday assistant across web and native apps, and a dedicated Developer Studio. Both share a hybrid local/online intelligence core, SUSU666 universal retrieval, and SESU444 local security.
 
@@ -45,23 +45,23 @@ Both share the same hybrid intelligence core. Read [Product Architecture](docs/P
 
 ## Local-first direction
 
-The target product is designed to run core chat, knowledge retrieval, and local data protection on the user's device without a mandatory SUPY-operated server. This is a migration target, not a feature claim for the current builds: Android and Windows clients still call a separate SUPY API today. See [Local-First Architecture](docs/LOCAL_FIRST_ARCHITECTURE.md), [SUSU666](docs/SUSU666_SPEC.md), and [SESU444](docs/SESU444_SECURITY_SPEC.md).
+The target product is designed to run core chat, knowledge retrieval, and local data protection on the user's device without a mandatory HighNode-operated server. This is a migration target, not a feature claim for the current builds: Android and Windows clients still call a separate SUPY API today. See [Local-First Architecture](docs/LOCAL_FIRST_ARCHITECTURE.md), [SUSU666](docs/SUSU666_SPEC.md), and [SESU444](docs/SESU444_SECURITY_SPEC.md).
 
-## SUPY 1 — next-generation model program
+## HighNode n-1 — next-generation model program
 
-SUPY 1 is the research program for a much stronger Arabic-first general model across reasoning, mathematics, science, coding, and multilingual tasks. Its goal is to compete with leading models, but no superiority claim is made until independent, reproducible benchmarks support it. Read the [SUPY 1 master plan](training/SUPY_1_MASTER_PLAN.md).
+HighNode n-1 is the research program for a much stronger Arabic-first general model across reasoning, mathematics, science, coding, and multilingual tasks. Its goal is to compete with leading models, but no superiority claim is made until independent, reproducible benchmarks support it. Read the [HighNode n-1 master plan](training/SUPY_1_MASTER_PLAN.md).
 
 ## Project status
 
-SUPY AI is a research-stage independent model project. The repository includes a native Android client, a Windows desktop client, a Dockerized inference API, tokenizer/training experiments and evaluation tooling.
+HighNode is a research-stage independent model project. The repository includes a native Android client, a Windows desktop client, a Dockerized inference API, tokenizer/training experiments and evaluation tooling.
 
 A 3.08M-parameter model was trained from random initialization on a small synthetic bilingual dataset. Its measured results are a narrow pipeline baseline, not evidence of a capable general assistant. The 10.093B configuration is an architecture blueprint only; it is not trained. No production inference server or generally capable checkpoint is currently provided.
 
 | Component | Status |
 |---|---|
-| SUPY model and tokenizer research | Active; small synthetic experiments only |
-| Android APK | Debug build succeeded; connects to a separately hosted SUPY engine |
-| Windows desktop | Portable unsigned x64 build succeeded; connects to SUPY engine |
+| HighNode model and tokenizer research | Active; small synthetic experiments only |
+| Android APK | Debug build succeeded; connects to a separately hosted HighNode engine |
+| Windows desktop | Portable unsigned x64 build succeeded; connects to HighNode engine |
 | Docker inference | Container build workflow; requires compatible local checkpoint |
 | Public hosted engine | Not provisioned |
 | Trained 10B model | Not available; architecture blueprint only |
@@ -71,9 +71,9 @@ A 3.08M-parameter model was trained from random initialization on a small synthe
 ## Important before installing
 
 - The Android and Windows clients do **not** bundle model weights.
-- Both clients require a separately hosted SUPY engine endpoint.
+- Both clients require a separately hosted HighNode engine endpoint.
 - No public production inference server is currently available.
-- Docker is the self-hosting option; it requires a compatible SUPY checkpoint and a secret API key.
+- Docker is the self-hosting option; it requires a compatible HighNode checkpoint and a secret API key.
 - Current model experiments are research baselines, not a general-purpose assistant.
 - No external commercial model API is used as an inference fallback.
 
@@ -84,7 +84,7 @@ A 3.08M-parameter model was trained from random initialization on a small synthe
 1. Open the [latest Android Actions run](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52253300227).
 2. Find **Artifacts** and download `supy-ai-android-debug`.
 3. Extract the archive and install the APK on a compatible Android device.
-4. Configure the client with an available SUPY engine endpoint.
+4. Configure the client with an available HighNode engine endpoint.
 
 See [Android build guide](android/README.md).
 
@@ -93,13 +93,13 @@ See [Android build guide](android/README.md).
 1. Open the [latest Windows Actions run](https://github.com/youssefali-sudo/SUPY-AI/actions/runs/52252908394).
 2. Download `supy-ai-windows-x64` from **Artifacts**.
 3. Extract and run the portable executable.
-4. Configure the client with an available SUPY engine endpoint.
+4. Configure the client with an available HighNode engine endpoint.
 
 See [Windows desktop guide](desktop/README.md). The executable is currently unsigned.
 
 ### Docker inference engine
 
-Requirements: Docker Engine with Compose plugin, a compatible SUPY checkpoint, and a secret API key.
+Requirements: Docker Engine with Compose plugin, a compatible HighNode checkpoint, and a secret API key.
 
 1. Prepare a host directory containing a compatible checkpoint.
 2. Set the required environment variables in your shell or a protected environment file.
@@ -154,7 +154,7 @@ SUPY-AI/
 ├── model/ tokenizer/     Model and tokenizer research
 ├── training/ data/       Training experiments and dataset pipeline
 ├── evaluation/           Model evaluation utilities
-├── assets/branding/      Official SUPY AI visual identity
+├── assets/branding/      Official HighNode visual identity
 ├── Dockerfile            Inference container
 ├── docker-compose.yml    Self-hosted deployment
 └── tests/                Offline unit and contract tests
@@ -163,7 +163,7 @@ SUPY-AI/
 ## Engineering rules
 
 1. No external model-provider fallback.
-2. No claim of model sovereignty without SUPY-owned weights and provenance.
+2. No claim of model sovereignty without HighNode-owned weights and provenance.
 3. No model-generated command executes directly on the host or operating system.
 4. No dataset enters training without schema, license and quality review.
 5. Every model release must publish evaluation scope and limitations.
@@ -175,6 +175,6 @@ Source code: GPL-3.0-or-later. Dataset and model artifact terms are documented s
 
 <div align="center">
 
-**SUPY AI — Intelligence, engineered independently.**
+**HighNode — Intelligence, engineered independently.**
 
 </div>
