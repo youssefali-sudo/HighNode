@@ -1,10 +1,10 @@
-# SUPY AI for Android
+# HighNode for Android
 
-This is a native Android client for the **SUPY AI engine API**. It does not bundle model weights or run the 10B architecture on the phone. Inference happens on the SUPY engine server configured by the user.
+This is a native Android client for the **HighNode engine API**. It does not bundle model weights or run the 10B architecture on the phone. Inference happens on the HighNode engine server configured by the user.
 
 ## Build
 
-The repository workflow builds a debug APK on pushes that change `android/**`. The browser UI has been retired; Android is a native client and connects directly to the first-party SUPY engine API.
+The repository workflow builds a debug APK on pushes that change `android/**`. The browser UI has been retired; Android is a native client and connects directly to the first-party HighNode engine API.
 
 For a local build with JDK 17 and Android SDK installed:
 
