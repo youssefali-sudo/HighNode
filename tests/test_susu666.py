@@ -36,6 +36,8 @@ class Susu666Tests(unittest.TestCase):
         first = self.store.index_file(source, language="en")
         second = self.store.index_file(source, title="Astronomy notes", language="en")
         self.assertEqual(first["source_id"], second["source_id"])
+        self.assertEqual(first["revision"], 1)
+        self.assertEqual(second["revision"], 2)
         self.assertEqual(self.store.list_documents()[0]["title"], "Astronomy notes")
         self.assertTrue(self.store.search("nuclear fusion"))
 
