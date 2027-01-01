@@ -27,7 +27,7 @@ class PipelineResult:
 
 
 _RULES: tuple[tuple[str, tuple[str, ...], tuple[str, ...], bool, bool], ...] = (
-    ("coding", ("code", "python", "javascript", "sql", "bug", "compiler", "كود", "برمجة", "بايثون", "خطأ برمجي"), ("\\bdef\\b", "=>", "()", "{}", "class "), False, True),
+    ("coding", ("code", "python", "javascript", "sql", "bug", "compiler", "كود", "برمجة", "بايثون", "خطأ برمجي"), (r"\bdef\b", "=>", "()", "{}", "class "), False, True),
     ("mathematics", ("math", "calculate", "equation", "integral", "derivative", "رياضيات", "احسب", "معادلة", "تكامل", "اشتقاق"), ("+", "=", "×", "÷", "√", "^"), False, True),
     ("science", ("physics", "chemistry", "biology", "science", "فيزياء", "كيمياء", "أحياء", "علوم", "الجاذبية", "الطاقة"), (), True, True),
     ("writing", ("write", "rewrite", "summarize", "translate", "email", "اكتب", "اعد صياغة", "لخص", "ترجم", "رسالة"), (), False, False),
@@ -38,9 +38,9 @@ _RULES: tuple[tuple[str, tuple[str, ...], tuple[str, ...], bool, bool], ...] = (
 def normalize_query(query: str) -> str:
     if not isinstance(query, str):
         raise TypeError("query_must_be_text")
-    # NFC preserves Arabic letters while composing equivalent Unicode forms.
     value = unicodedata.normalize("NFC", query).replace("\u0640", "")
-    value = re.sub(r"[\\t\\r\\f\\v]+", " ", value)
+    # Match actual control whitespace only; never strip letters from code or prose.
+    value = re.sub(r"[\t\r\f\v]+", " ", value)
     return re.sub(r" {2,}", " ", value).strip()
 
 
