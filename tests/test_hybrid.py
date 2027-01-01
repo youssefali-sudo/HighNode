@@ -9,9 +9,11 @@ class FakeProvider:
         self.ready = ready
         self.failure = failure
         self.calls = 0
+        self.last_messages = None
 
     def generate(self, messages, **kwargs):
         self.calls += 1
+        self.last_messages = messages
         if self.failure:
             raise RuntimeError(self.failure)
         return self.name + " response"
@@ -54,6 +56,18 @@ class HybridRouterTests(unittest.TestCase):
             OpenAICompatibleProvider("http://example.com/v1", "secret", "model")
         provider = OpenAICompatibleProvider("http://127.0.0.1:8000/v1", "secret", "model")
         self.assertTrue(provider.ready)
+
+    def test_remote_fallback_uses_separately_authorized_message_set(self):
+        self.local.failure = "local model unavailable"
+        private_context = self.messages + [{"role": "system", "content": "private local notes"}]
+        text, provider = self.router.generate(
+            private_context,
+            remote_messages=self.messages,
+            mode="auto",
+            allow_remote_data=True,
+        )
+        self.assertEqual((text, provider), ("online response", "online"))
+        self.assertEqual(self.online.last_messages, self.messages)
 
     def test_local_mode_never_falls_back(self):
         self.local.ready = False
