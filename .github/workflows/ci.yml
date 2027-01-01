@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: supy-ai-ci-${{ github.ref }}
+  group: highnode-ci-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   tests:
@@ -37,5 +37,5 @@ jobs:
           python -c "from tokenizer.train_tokenizer import inspect_corpus; assert inspect_corpus(['training/smoke/corpus.txt'])['total_nonempty_lines'] > 0"
       - name: Validate dataset preparation pipeline
         run: |
-          python scripts/prepare_dataset.py --input data/examples/sample.jsonl --output-dir /tmp/supy-ai-dataset --approved-license CC0-1.0
-          for split in train validation test; do python scripts/validate_dataset.py --input /tmp/supy-ai-dataset/$split.jsonl; done
+          python scripts/prepare_dataset.py --input data/examples/sample.jsonl --output-dir /tmp/highnode-dataset --approved-license CC0-1.0
+          for split in train validation test; do python scripts/validate_dataset.py --input /tmp/highnode-dataset/$split.jsonl; done
