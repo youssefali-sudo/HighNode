@@ -20,6 +20,8 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Spinner;
+import android.widget.ArrayAdapter;
 import android.widget.TextView;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -55,6 +57,10 @@ public final class MainActivity extends Activity {
     private TextView status;
     private EditText composer;
     private CheckBox webSearch;
+    private CheckBox remoteConsent;
+    private CheckBox includeKnowledge;
+    private CheckBox remoteKnowledgeConsent;
+    private Spinner modeSpinner;
     private Button sendButton;
     private String apiBase = "";
     private String apiToken = "";
@@ -144,6 +150,35 @@ public final class MainActivity extends Activity {
         webSearch.setTextColor(MUTED);
         webSearch.setButtonTintList(android.content.res.ColorStateList.valueOf(GREEN));
         root.addView(webSearch);
+
+        TextView modeLabel = label("وضع الاستدلال", 11, MUTED);
+        modeLabel.setPadding(dp(4), dp(6), dp(4), 0);
+        root.addView(modeLabel);
+        modeSpinner = new Spinner(this);
+        String[] modes = {"محلي فقط", "تلقائي (محلي أولاً)", "عبر الإنترنت"};
+        ArrayAdapter<String> modeAdapter = new ArrayAdapter<>(this,
+            android.R.layout.simple_spinner_item, modes);
+        modeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        modeSpinner.setAdapter(modeAdapter);
+        root.addView(modeSpinner);
+
+        remoteConsent = new CheckBox(this);
+        remoteConsent.setText("أوافق على إرسال نص المحادثة إلى مزود ذكاء اصطناعي خارجي عند الحاجة");
+        remoteConsent.setTextColor(MUTED);
+        remoteConsent.setButtonTintList(android.content.res.ColorStateList.valueOf(GREEN));
+        root.addView(remoteConsent);
+
+        includeKnowledge = new CheckBox(this);
+        includeKnowledge.setText("استخدم مقتطفات مكتبتي المحلية SUSU666");
+        includeKnowledge.setTextColor(MUTED);
+        includeKnowledge.setButtonTintList(android.content.res.ColorStateList.valueOf(GREEN));
+        root.addView(includeKnowledge);
+
+        remoteKnowledgeConsent = new CheckBox(this);
+        remoteKnowledgeConsent.setText("أوافق بشكل منفصل على إرسال مقتطفات المكتبة إلى المزود الخارجي");
+        remoteKnowledgeConsent.setTextColor(MUTED);
+        remoteKnowledgeConsent.setButtonTintList(android.content.res.ColorStateList.valueOf(GREEN));
+        root.addView(remoteKnowledgeConsent);
 
         LinearLayout compose = new LinearLayout(this);
         compose.setGravity(Gravity.CENTER_VERTICAL);
@@ -308,7 +343,8 @@ public final class MainActivity extends Activity {
                 String body = readBody(connection, code);
                 JSONObject json = new JSONObject(body);
                 boolean loaded = json.optBoolean("model_loaded", false);
-                setStatus(code == 200 && loaded ? "المحرك متصل والنموذج محمّل" : "الخادم متاح لكن النموذج غير محمّل", code == 200 && loaded);
+                boolean ready = "ready".equals(json.optString("status")) || loaded;
+                setStatus(code == 200 && ready ? "محرك SUPY جاهز" : "الخادم متاح لكن لا يوجد مزود جاهز", code == 200 && ready);
             } catch (Exception ex) { setStatus("تعذر الوصول للمحرك. راجع الرابط والشبكة.", false); }
             finally { if (connection != null) connection.disconnect(); }
         });
@@ -347,6 +383,12 @@ public final class MainActivity extends Activity {
             JSONArray history = new JSONArray();
             for (JSONObject message : messages) history.put(message);
             payload.put("messages", history);
+            String selectedMode = modeSpinner.getSelectedItemPosition() == 1 ? "auto"
+                : modeSpinner.getSelectedItemPosition() == 2 ? "online" : "local";
+            payload.put("mode", selectedMode);
+            payload.put("allow_remote_data", remoteConsent.isChecked());
+            payload.put("include_knowledge", includeKnowledge.isChecked());
+            payload.put("allow_remote_knowledge", remoteKnowledgeConsent.isChecked());
             payload.put("max_tokens", 512);
             payload.put("temperature", 0.7);
             payload.put("top_p", 0.9);
