@@ -17,7 +17,7 @@ Set these on the API host, never in a public client bundle:
 
 ```bash
 HighNode_AI_PROVIDER=auto
-SUPY_AI_ONLINE_BASE_URL=https://api.example.com/v1
+HighNode_AI_ONLINE_BASE_URL=https://api.example.com/v1
 SUPY_AI_ONLINE_API_KEY=your-provider-secret
 SUPY_AI_ONLINE_MODEL=provider-model-name
 ```
