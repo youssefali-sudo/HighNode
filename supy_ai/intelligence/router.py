@@ -55,6 +55,13 @@ def classify_intent(query: str) -> Intent:
         if score > best[0]:
             best = (score, label, retrieval, reasoning)
     if best[0] == 0:
+        question_markers = (
+            "what ", "who ", "when ", "where ", "why ", "how ",
+            "ما هو", "ما هي", "من هو", "متى", "أين", "اين", "لماذا",
+            "كيف ", "اشرح لي", "عرف ", "عرّف ",
+        )
+        if any(marker in text for marker in question_markers) or text.endswith(("?", "؟")):
+            return Intent("retrieval", 0.62, True, False)
         return Intent("conversation", 0.35, False, False)
     confidence = min(0.95, 0.55 + 0.12 * (best[0] - 1))
     return Intent(best[1], confidence, best[2], best[3])
