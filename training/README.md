@@ -1,5 +1,7 @@
 # SUPY AI training
 
+The long-term model program is **SUPY 1**. Its staged data, tokenizer, pretraining, post-training, evaluation, and release gates are documented in [SUPY 1 Master Plan](SUPY_1_MASTER_PLAN.md). Do not skip the data and benchmark gates to jump directly to a larger random model.
+
 The repository currently has three distinct model configurations:
 
 - `supy-base.json`: a research target in the 1.5B–3B parameter range. It is a configuration, not a trained checkpoint.
