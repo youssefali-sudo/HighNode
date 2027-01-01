@@ -1,4 +1,4 @@
-# SUPY AI Roadmap
+# HighNode Roadmap
 
 This roadmap separates implemented engineering from research goals. A checked box means the repository contains the implementation or reproducible evidence—not that the model matches a commercial assistant.
 
