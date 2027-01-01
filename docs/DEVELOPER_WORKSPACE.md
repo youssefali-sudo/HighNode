@@ -18,7 +18,7 @@ The first Developer Studio backend primitive is a bounded, read-only local repos
 - Common dependency/build folders such as `.git`, `node_modules`, `.venv`, `dist`, `build`, and `target` are skipped.
 - Common secret-bearing files such as `.env*`, private-key files, credential files, and keystores are excluded.
 - Symlinks and paths that resolve outside the selected repository root are rejected.
-- Authenticated API endpoints now expose workspace status, file listing, indexing, scoped search, and safe file reading. The server must be configured with `SUPY_AI_WORKSPACE_ROOT`; clients cannot choose arbitrary roots.
+- Authenticated API endpoints now expose workspace status, file listing, indexing, scoped search, and safe file reading. The server must be configured with `HighNode_AI_WORKSPACE_ROOT`; clients cannot choose arbitrary roots.
 - The Developer Studio UI, Git-provider connectors, patch application, and isolated test runner are not yet implemented.
 
 ## Web interface
@@ -30,9 +30,9 @@ Open [`developer.html`](../developer.html) from the deployed site. Enter the API
 Set these on the machine running the API:
 
 ```bash
-SUPY_AI_API_KEY=use-a-long-random-secret
-SUPY_AI_WORKSPACE_ROOT=/absolute/path/to/your/project
-SUPY_AI_KNOWLEDGE_DB=/absolute/path/to/supy-knowledge.sqlite3
+HighNode_AI_API_KEY=use-a-long-random-secret
+HighNode_AI_WORKSPACE_ROOT=/absolute/path/to/your/project
+HighNode_AI_KNOWLEDGE_DB=/absolute/path/to/supy-knowledge.sqlite3
 SUPY_AI_CORS_ORIGINS=https://supy-ai.vercel.app
 ```
 
@@ -44,7 +44,7 @@ Authenticated endpoints:
 - `POST /v1/developer/search` with `{"query":"...","limit":8}`
 - `POST /v1/developer/read` with `{"path":"src/main.py"}`
 
-Every endpoint requires `Authorization: Bearer <SUPY_AI_API_KEY>`. The API reads only beneath the server-configured workspace root. Add the exact HTTPS origin of the hosted `developer.html` page to `SUPY_AI_CORS_ORIGINS`; never use a wildcard when credentials or private APIs are involved.
+Every endpoint requires `Authorization: Bearer <HighNode_AI_API_KEY>`. The API reads only beneath the server-configured workspace root. Add the exact HTTPS origin of the hosted `developer.html` page to `SUPY_AI_CORS_ORIGINS`; never use a wildcard when credentials or private APIs are involved.
 
 ## Example
 
