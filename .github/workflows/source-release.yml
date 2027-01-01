@@ -31,7 +31,7 @@ jobs:
         run: |
           python -m compileall -q supy_ai scripts inference api model tokenizer training evaluation web_research
           python -m unittest discover -s tests -v
-          python scripts/inspect_model_config.py --config configs/model/supy-10b-dense.json --min-parameters 10000000000 --max-parameters 10200000000
+          python scripts/inspect_model_config.py --config configs/model/highnode-10b-dense.json --min-parameters 10000000000 --max-parameters 10200000000
           python scripts/validate_dataset.py --input data/examples/sample.jsonl
       - name: Build and test C++ reference runtime
         run: |
@@ -55,4 +55,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" "${{ steps.package.outputs.archive }}" "${{ steps.package.outputs.archive }}.sha256" --title "SUPY AI ${GITHUB_REF_NAME}" --generate-notes
+          gh release create "${GITHUB_REF_NAME}" "${{ steps.package.outputs.archive }}" "${{ steps.package.outputs.archive }}.sha256" --title "HighNode ${GITHUB_REF_NAME}" --generate-notes
