@@ -30,3 +30,24 @@ Every checkpoint must retain its training manifest, tokenizer provenance, datase
 ## Optimizer controls
 
 The training CLI records and exposes warmup ratio, learning-rate scheduler (`linear`, `cosine`, or `cosine_with_restarts`), and maximum gradient norm. The multi-domain CPU experiment uses a short 3% warmup, cosine decay, and gradient clipping at 1.0. These are reproducible baseline settings, not proven optimal hyperparameters. Compare changes on validation data only and keep the test split untouched until final evaluation.
+
+
+## Memory planning (estimate only)
+
+Before selecting a model or hardware, run:
+
+```bash
+python scripts/estimate_model_memory.py \
+  --config configs/model/supy-10b-dense.json \
+  --sequence-length 2048 \
+  --batch-size 1 \
+  --dtype bf16 \
+  --training \
+  --memory-budget-gib 80
+```
+
+The estimator separates weights, gradients, Adam moments, mixed-precision master
+weights, KV cache and a coarse activation allowance, then adds 20% headroom.
+It is a planning estimate, not a guarantee or a hardware benchmark. Actual peak
+memory depends on kernels, optimizer, checkpointing, sharding and runtime buffers.
+A configuration file is not a trained checkpoint.
