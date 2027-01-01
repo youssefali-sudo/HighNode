@@ -2,7 +2,7 @@
 
 ## What this deploys
 
-This is a containerized **inference API** for a SUPY checkpoint that already exists on disk. It does not create a cloud account, rent a GPU, train weights, or download model files. The checkpoint is mounted read-only from private persistent storage. The API refuses to run inference until the local checkpoint loads.
+This is a containerized **inference API** for a HighNode checkpoint that already exists on disk. It does not create a cloud account, rent a GPU, train weights, or download model files. The checkpoint is mounted read-only from private persistent storage. The API refuses to run inference until the local checkpoint loads.
 
 The current 10B configuration is an architecture blueprint only. The current trainer is single-process and does not implement FSDP/DeepSpeed, tensor parallelism, optimizer sharding, or multi-node recovery. **Do not launch 10B training with the current trainer.** The GPU deployment below is for inference and smaller validated experiments only.
 
@@ -11,7 +11,7 @@ The current 10B configuration is an architecture blueprint only. The current tra
 - A Linux x86_64 GPU VM with an NVIDIA GPU supported by the installed PyTorch build.
 - Docker Engine and Docker Compose v2.
 - NVIDIA driver and NVIDIA Container Toolkit.
-- Persistent private disk containing a compatible SUPY checkpoint and tokenizer.
+- Persistent private disk containing a compatible HighNode checkpoint and tokenizer.
 - A DNS name and HTTPS reverse proxy/load balancer for public access.
 
 The 10B blueprint has about 10.09B parameters. Weight memory alone is roughly 20.2 GB in BF16/FP16 or 40.4 GB in FP32, before runtime overhead and KV cache. Actual requirements depend on context length, batch size, kernels and quantization. The current runtime does not provide a validated 10B quantized serving path.
@@ -56,7 +56,7 @@ curl -fsS http://127.0.0.1:8000/v1/chat/completions \
   -d '{"messages":[{"role":"user","content":"عرّف نفسك باختصار"}],"max_tokens":80}'
 ```
 
-The response is generated only by the mounted local SUPY checkpoint. There is no third-party model fallback. A successful health check is not a quality benchmark; evaluate the checkpoint on held-out Arabic, Egyptian Arabic, English, coding, reasoning, factuality and safety suites before inviting users.
+The response is generated only by the mounted local HighNode checkpoint. There is no third-party model fallback. A successful health check is not a quality benchmark; evaluate the checkpoint on held-out Arabic, Egyptian Arabic, English, coding, reasoning, factuality and safety suites before inviting users.
 
 ## Training path and current blockers
 
@@ -105,7 +105,7 @@ The training script now records world size, FSDP configuration, and resume sourc
 
 ## Optional external API bridge (temporary serving during training)
 
-The API supports two explicit modes. The default is `SUPY_AI_PROVIDER=local`, which serves only a mounted SUPY checkpoint. To route chat requests to an operator-supplied OpenAI-compatible service while SUPY training continues, set `SUPY_AI_PROVIDER=external`. This does not import the provider's weights into SUPY or make its responses SUPY-generated.
+The API supports two explicit modes. The default is `SUPY_AI_PROVIDER=local`, which serves only a mounted HighNode checkpoint. To route chat requests to an operator-supplied OpenAI-compatible service while SUPY training continues, set `SUPY_AI_PROVIDER=external`. This does not import the provider's weights into SUPY or make its responses SUPY-generated.
 
 Configure these values in the host's secret manager or deployment environment:
 
@@ -135,4 +135,4 @@ OPENAI_MODEL=<model-enabled-for-this-account>
 SUPY_AI_API_KEY=<separate-client-to-SUPY-secret>
 ```
 
-This mode uses the official OpenAI API endpoint. The OpenAI key is never sent to the browser or included in the repository. Keep OpenAI inference strictly separate from SUPY model training: do not use API outputs as training data or to develop competing model weights. If the application serves minors, obtain required parent/guardian consent and implement age-appropriate safety, privacy, monitoring and escalation safeguards before enabling access. The repository does not contain a live key and no upstream request is made by CI.
+This mode uses the official OpenAI API endpoint. The OpenAI key is never sent to the browser or included in the repository. Keep OpenAI inference strictly separate from HighNode model training: do not use API outputs as training data or to develop competing model weights. If the application serves minors, obtain required parent/guardian consent and implement age-appropriate safety, privacy, monitoring and escalation safeguards before enabling access. The repository does not contain a live key and no upstream request is made by CI.
