@@ -57,18 +57,18 @@ jobs:
           python model/build_model.py --config artifacts/model-config.json --output artifacts/model-init --seed 42
       - name: Train from scratch on CPU
         run: |
-          python training/train.py             --model artifacts/model-init             --tokenizer artifacts/tokenizer             --train-file artifacts/dataset/train.jsonl             --validation-file artifacts/dataset/validation.jsonl             --output artifacts/supy-arithmetic-checkpoint             --epochs 8             --batch-size 16             --gradient-accumulation-steps 1             --max-length 64             --learning-rate 0.0003             --weight-decay 0.01             --seed 42             --assistant-only-loss
+          python training/train.py             --model artifacts/model-init             --tokenizer artifacts/tokenizer             --train-file artifacts/dataset/train.jsonl             --validation-file artifacts/dataset/validation.jsonl             --output artifacts/highnode-arithmetic-checkpoint             --epochs 8             --batch-size 16             --gradient-accumulation-steps 1             --max-length 64             --learning-rate 0.0003             --weight-decay 0.01             --seed 42             --assistant-only-loss
       - name: Evaluate held-out test split
         run: |
-          python scripts/evaluate_local.py             --checkpoint artifacts/supy-arithmetic-checkpoint             --input artifacts/dataset/evaluation.jsonl             --output artifacts/evaluation-report.json             --max-new-tokens 8
+          python scripts/evaluate_local.py             --checkpoint artifacts/highnode-arithmetic-checkpoint             --input artifacts/dataset/evaluation.jsonl             --output artifacts/evaluation-report.json             --max-new-tokens 8
       - name: Verify finite checkpoint and reports
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
           from safetensors.torch import load_file
-          root = Path("artifacts/supy-arithmetic-checkpoint")
-          training = json.loads((root / "supy_training_run.json").read_text())
+          root = Path("artifacts/highnode-arithmetic-checkpoint")
+          training = json.loads((root / "highnode_training_run.json").read_text())
           evaluation = json.loads(Path("artifacts/evaluation-report.json").read_text())
           generation = json.loads(Path("artifacts/dataset/generation_manifest.json").read_text())
           assert training["train_records"] > 500
@@ -112,7 +112,7 @@ jobs:
         with:
           name: highnode-arithmetic-research-checkpoint
           path: |
-            artifacts/supy-arithmetic-checkpoint/
+            artifacts/highnode-arithmetic-checkpoint/
             artifacts/tokenizer/
             artifacts/dataset/
             artifacts/model-config.json
