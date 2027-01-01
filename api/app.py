@@ -1,4 +1,4 @@
-"""Authenticated SUPY AI API with consent-gated local/online inference."""
+"""Authenticated HighNode API with consent-gated local/online inference."""
 import os
 import secrets
 from dataclasses import asdict
@@ -69,11 +69,11 @@ async def lifespan(_app: FastAPI):
         except (FileNotFoundError, RuntimeError, OSError) as exc:
             if os.getenv("SUPY_AI_REQUIRE_MODEL", "false").lower() in {"1", "true", "yes"}:
                 raise RuntimeError("required_local_checkpoint_failed_to_load") from exc
-            print(f"SUPY AI model not loaded: {type(exc).__name__}")
+            print(f"HighNode model not loaded: {type(exc).__name__}")
     yield
 
 
-app = FastAPI(title="SUPY AI Hybrid Inference API", version="0.5.0", lifespan=lifespan)
+app = FastAPI(title="HighNode Hybrid Inference API", version="0.5.0", lifespan=lifespan)
 cors_origins = [
     origin.strip()
     for origin in os.getenv("SUPY_AI_CORS_ORIGINS", "http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:5173,http://localhost:5173").split(",")
