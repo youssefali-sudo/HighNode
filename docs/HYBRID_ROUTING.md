@@ -5,7 +5,7 @@ The first shared Python routing layer is implemented in `supy_ai/hybrid.py` and 
 ## Modes
 
 - `local`: use the native HighNode checkpoint only. No online fallback.
-- `mode` can be selected per chat request (`local`, `online`, or `auto`); if omitted, the API uses `SUPY_AI_PROVIDER`.
+- `mode` can be selected per chat request (`local`, `online`, or `auto`); if omitted, the API uses `HighNode_AI_PROVIDER`.
 - `online`: use the configured OpenAI-compatible endpoint, but only when the request includes `allow_remote_data: true`.
 - `auto`: try local first. If local is unavailable or fails with a runtime error, use the configured online endpoint only when the request includes `allow_remote_data: true`.
 
@@ -16,7 +16,7 @@ The default is `local`. The per-request consent field defaults to `false`; envir
 Set these on the API host, never in a public client bundle:
 
 ```bash
-SUPY_AI_PROVIDER=auto
+HighNode_AI_PROVIDER=auto
 SUPY_AI_ONLINE_BASE_URL=https://api.example.com/v1
 SUPY_AI_ONLINE_API_KEY=your-provider-secret
 SUPY_AI_ONLINE_MODEL=provider-model-name
