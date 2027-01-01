@@ -11,8 +11,10 @@ from pydantic import BaseModel, Field
 
 from inference.runtime import LocalModelRuntime, validate_chat_messages
 from supy_ai.knowledge import KnowledgeStore
+from supy_ai.hybrid import HybridRouter, LocalModelProvider, OpenAICompatibleProvider
 
 _knowledge_store: KnowledgeStore | None = None
+_hybrid_router: HybridRouter | None = None
 
 runtime = LocalModelRuntime(
     os.getenv("SUPY_AI_CHECKPOINT", "./artifacts/supy-checkpoint"),
@@ -22,18 +24,43 @@ runtime = LocalModelRuntime(
 
 def provider_mode() -> str:
     mode = os.getenv("SUPY_AI_PROVIDER", "local").strip().lower()
-    return mode if mode == "local" else "invalid"
+    return mode if mode in {"local", "online", "auto"} else "invalid"
+
+
+def get_hybrid_router() -> HybridRouter:
+    global _hybrid_router
+    if _hybrid_router is None:
+        online = None
+        base_url = os.getenv("SUPY_AI_ONLINE_BASE_URL", "").strip()
+        api_key = os.getenv("SUPY_AI_ONLINE_API_KEY", "").strip()
+        model = os.getenv("SUPY_AI_ONLINE_MODEL", "").strip()
+        if base_url and api_key and model:
+            online = OpenAICompatibleProvider(base_url, api_key, model)
+        _hybrid_router = HybridRouter(LocalModelProvider(runtime), online)
+    return _hybrid_router
 
 
 def provider_ready() -> bool:
     mode = provider_mode()
-    return runtime.loaded if mode == "local" else False
+    if mode == "invalid":
+        return False
+    try:
+        router = get_hybrid_router()
+    except ValueError:
+        return False
+    local_ready = router.local is not None and router.local.ready
+    online_ready = router.online is not None and router.online.ready
+    if mode == "local":
+        return local_ready
+    if mode == "online":
+        return online_ready
+    return local_ready or online_ready
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     """Load local weights only when local mode is explicitly selected."""
-    if provider_mode() == "local" and os.getenv("SUPY_AI_AUTO_LOAD", "true").lower() in {"1", "true", "yes"}:
+    if provider_mode() in {"local", "auto"} and os.getenv("SUPY_AI_AUTO_LOAD", "true").lower() in {"1", "true", "yes"}:
         try:
             runtime.load()
         except (FileNotFoundError, RuntimeError, OSError) as exc:
@@ -68,6 +95,7 @@ class ChatMessage(BaseModel):
 
 class ChatRequest(BaseModel):
     web_search: bool = False
+    allow_remote_data: bool = False
     messages: list[ChatMessage] = Field(min_length=1, max_length=64)
     max_tokens: int = Field(default=256, ge=1, le=2048)
     temperature: float = Field(default=0.7, ge=0, le=2)
@@ -175,12 +203,21 @@ def chat_completions(req: ChatRequest, authorization: str | None = Header(defaul
         raise HTTPException(status_code=503, detail="invalid_provider_mode")
     try:
         validate_chat_messages(messages)
-        if not runtime.loaded:
-            raise HTTPException(status_code=503, detail="local_model_not_loaded")
-        result = runtime.generate_messages(messages, req.max_tokens, req.temperature, req.top_p)
-        model_name = "SUPY AI native checkpoint"
-    except (ValueError, RuntimeError) as exc:
+        result, provider_name = get_hybrid_router().generate(
+            messages,
+            mode=mode,
+            allow_remote_data=req.allow_remote_data,
+            max_tokens=req.max_tokens,
+            temperature=req.temperature,
+            top_p=req.top_p,
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail="remote_data_consent_required") from exc
+    except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    model_name = provider_name
 
     return {
         "sources": sources,
