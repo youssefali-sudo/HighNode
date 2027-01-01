@@ -12,7 +12,7 @@ on:
     branches: [main]
     paths:
       - "scripts/generate_synthetic_multidomain.py"
-      - "configs/model/supy-arithmetic-3m.json"
+      - "configs/model/highnode-arithmetic-3m.json"
       - "training/train.py"
       - "tokenizer/train_tokenizer.py"
       - "inference/runtime.py"
@@ -59,7 +59,7 @@ jobs:
           for split in train validation test; do
             python scripts/validate_dataset.py --input "artifacts/dataset/$split.jsonl"
           done
-          python -m training.readiness --model-config configs/model/supy-arithmetic-3m.json --train-file artifacts/dataset/train.jsonl --validation-file artifacts/dataset/validation.jsonl --min-parameters 1 --max-parameters 10000000 --output artifacts/dataset/readiness.json
+          python -m training.readiness --model-config configs/model/highnode-arithmetic-3m.json --train-file artifacts/dataset/train.jsonl --validation-file artifacts/dataset/validation.jsonl --min-parameters 1 --max-parameters 10000000 --output artifacts/dataset/readiness.json
       - name: Train tokenizer on training split only
         run: |
           python tokenizer/train_tokenizer.py --input artifacts/dataset/tokenizer-corpus.txt --output artifacts/tokenizer --vocab-size 512 --min-frequency 1
@@ -70,7 +70,7 @@ jobs:
           from pathlib import Path
           from transformers import AutoTokenizer
           tokenizer = AutoTokenizer.from_pretrained("artifacts/tokenizer", local_files_only=True)
-          config = json.loads(Path("configs/model/supy-arithmetic-3m.json").read_text())
+          config = json.loads(Path("configs/model/highnode-arithmetic-3m.json").read_text())
           config["vocab_size"] = len(tokenizer)
           Path("artifacts/model-config.json").write_text(json.dumps(config, indent=2) + "\n")
           print("Tokenizer vocabulary:", len(tokenizer))
@@ -132,7 +132,7 @@ jobs:
       - name: Upload research checkpoint and full reports
         uses: actions/upload-artifact@v4
         with:
-          name: supy-ai-multidomain-research-checkpoint
+          name: highnode-multidomain-research-checkpoint
           path: |
             artifacts/supy-multidomain-checkpoint/
             artifacts/tokenizer/
