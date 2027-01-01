@@ -44,7 +44,7 @@ curl -X DELETE http://127.0.0.1:8000/v1/knowledge/sources/biology-notes-v1 \
 
 The chat API can use a configured OpenAI-compatible endpoint. Configure these environment variables on the API host:
 
-- `SUPY_AI_PROVIDER=local` (default), `online`, or `auto`.
+- `HighNode_AI_PROVIDER=local` (default), `online`, or `auto`.
 - `SUPY_AI_ONLINE_BASE_URL=https://provider.example/v1`.
 - `SUPY_AI_ONLINE_API_KEY` — keep this secret on the API host.
 - `SUPY_AI_ONLINE_MODEL` — model identifier expected by the provider.
