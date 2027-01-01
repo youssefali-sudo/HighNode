@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>SUPY AI — Developer Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#060b14;--panel:#0c1727;--panel2:#101f33;--line:#28435e;--text:#edf5ff;--muted:#9aacc2;--blue:#49a9ff;--cyan:#72e0f5;--green:#63e6b1;--red:#ff8e9a;--gold:#d8b978}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#12365a 0,transparent 36%),var(--bg);color:var(--text);font-family:Cairo,sans-serif;min-height:100vh}button,input{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.wrap{width:min(1240px,calc(100% - 28px));margin:auto}.top{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:12px;font:700 18px 'Space Grotesk';letter-spacing:.12em}.brand img{width:40px;height:40px}.nav{display:flex;gap:10px;align-items:center}.nav a,.pill{border:1px solid var(--line);border-radius:12px;padding:8px 13px;color:#c6d9ec;font-size:12px}.hero{padding:30px 0 22px}.eyebrow{color:var(--cyan);font:700 11px 'Space Grotesk';letter-spacing:.18em}.hero h1{font-size:clamp(28px,5vw,42px);margin:8px 0;background:linear-gradient(100deg,#f4ffff,#72e0f5,#69aaff);background-clip:text;color:transparent}.hero p{color:var(--muted);max-width:760px;line-height:1.9;margin:0;font-size:13px}.layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px;align-items:start}.panel{background:linear-gradient(145deg,#0d1c2fef,#091321f2);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 20px 60px #0003}.panel-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panel-head strong{font-size:13px}.panel-body{padding:16px}.muted{color:var(--muted);font-size:11px;line-height:1.8}.field{display:grid;gap:6px;margin-bottom:12px}.field label{font-size:11px;color:#b9cee2}.field input{width:100%;background:#07111e;border:1px solid #35516d;border-radius:10px;padding:10px 11px;color:var(--text);outline:none;direction:ltr;text-align:left;font:12px 'Space Grotesk'}.field input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #72e0f51a}.btn{border:1px solid #4c83ad;background:#102b43;color:#dff8ff;padding:10px 13px;border-radius:11px;font-size:12px;font-weight:700}.btn.primary{background:linear-gradient(110deg,#146b9c,#2868bb);border-color:#5dbde7}.btn:disabled{opacity:.45;cursor:not-allowed}.btn-row{display:flex;gap:8px;flex-wrap:wrap}.status{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--muted)}.dot{width:8px;height:8px;border-radius:50%;background:#718397}.dot.ok{background:var(--green);box-shadow:0 0 12px #63e6b177}.dot.bad{background:var(--red)}.notice{padding:11px 12px;border:1px solid #d8b97844;background:#d8b9780d;border-radius:12px;color:#e5d2a8;font-size:10px;line-height:1.8;margin-top:14px}.workspace-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.metric{padding:10px;background:#081523;border:1px solid #243e58;border-radius:12px}.metric b{display:block;font:700 18px 'Space Grotesk';color:var(--cyan)}.metric span{font-size:10px;color:var(--muted)}.main{display:grid;gap:16px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.searchline{display:flex;gap:8px}.searchline input{flex:1;min-width:0;background:#07111e;border:1px solid #35516d;border-radius:11px;padding:10px 12px;color:var(--text);font:13px Cairo}.results{display:grid;gap:8px;margin-top:12px}.result{padding:12px;border:1px solid #29445f;background:#081523;border-radius:12px}.result-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.result strong{font-size:12px;overflow-wrap:anywhere}.result p{font-size:11px;line-height:1.8;color:#b4c5d7;margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.address{font:10px 'Space Grotesk';color:var(--cyan);direction:ltr;text-align:left;overflow-wrap:anywhere;margin-top:7px}.files{max-height:420px;overflow:auto;display:grid;gap:6px}.file{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;text-align:right;background:#081523;border:1px solid #233d56;border-radius:10px;padding:9px 11px;color:#dceafa}.file:hover{border-color:#65cce8}.file span:first-child{font:11px 'Space Grotesk';direction:ltr;text-align:left;overflow-wrap:anywhere}.file small{color:var(--muted);white-space:nowrap;font-size:10px}.code{min-height:160px;max-height:560px;overflow:auto;background:#050b13;border:1px solid #243c55;border-radius:12px;padding:14px;direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.7 ui-monospace,monospace;color:#cde7ff}.empty{padding:22px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed #35516d;border-radius:12px}.hidden{display:none!important}.footer{text-align:center;color:#70869d;font-size:10px;padding:26px 0}.toast{position:fixed;bottom:18px;left:18px;max-width:min(420px,calc(100% - 36px));background:#13273a;border:1px solid #4c83ad;padding:12px 15px;border-radius:12px;font-size:12px;box-shadow:0 15px 45px #0008;z-index:5}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.nav a{display:none}.hero{padding-top:22px}.workspace-meta{grid-template-columns:repeat(3,1fr)}}@media(max-width:480px){.wrap{width:calc(100% - 18px)}.panel{border-radius:15px}.panel-body{padding:12px}.searchline{flex-direction:column}.btn{flex:1}.workspace-meta{gap:5px}.metric{padding:8px}.metric b{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<a class="brand" href="index.html"><img src="assets/branding/supy-deer.svg" alt="SUPY AI"><span>SUPY AI</span></a>
+<nav class="nav"><a href="index.html">الرئيسية</a><a href="chat.html">المحادثة</a><span class="pill">DEVELOPER STUDIO · PREVIEW</span></nav>
+</header>
+<section class="hero">
+<div class="eyebrow">BUILD · INSPECT · UNDERSTAND</div>
+<h1>مساحة تطوير SUPY</h1>
+<p>اربط محرك SUPY بمجلد مشروعك، افهرس الملفات المسموح بها، وابحث داخل الكود وافتح الملفات للقراءة. هذه النسخة لا تشغّل الأوامر ولا تعدّل ملفات المشروع.</p>
+</section>
+<div class="layout">
+<aside class="panel">
+<div class="panel-head"><strong>الاتصال بالمحرك</strong><span class="status"><i class="dot" id="dot"></i><span id="connectionState">غير متصل</span></span></div>
+<div class="panel-body">
+<div class="field"><label for="apiBase">رابط API</label><input id="apiBase" type="url" placeholder="https://your-api.example.com" autocomplete="url"></div>
+<div class="field"><label for="apiKey">مفتاح API</label><input id="apiKey" type="password" placeholder="Bearer API key" autocomplete="off"></div>
+<div class="btn-row"><button class="btn primary" id="connectBtn">اتصال</button><button class="btn" id="disconnectBtn">مسح البيانات</button></div>
+<div class="workspace-meta">
+<div class="metric"><b id="fileCount">—</b><span>ملفات</span></div>
+<div class="metric"><b id="indexedCount">—</b><span>مفهرس</span></div>
+<div class="metric"><b id="maxFiles">—</b><span>حد الفهرسة</span></div>
+</div>
+<div class="notice">مهم: أدخل عنوان API ومفتاحك بنفسك. المفتاح يبقى في ذاكرة الصفحة فقط ولا يُحفظ في التخزين المحلي. لا تستخدم مفتاحًا عامًا أو تشاركه.</div>
+<div class="notice">تعمل هذه الواجهة مع API مستضاف على جهازك أو خادمك. يجب ضبط CORS على الخادم للسماح بعنوان موقع SUPY AI.</div>
+</div>
+</aside>
+<main class="main">
+<section class="panel">
+<div class="panel-head"><strong>ملفات مساحة العمل</strong><button class="btn" id="refreshFiles" disabled>تحديث القائمة</button></div>
+<div class="panel-body"><div class="muted" id="workspaceInfo">اتصل بالمحرك لعرض مساحة العمل المحددة على الخادم.</div><div class="files" id="fileList" style="margin-top:12px"><div class="empty">لا توجد ملفات معروضة بعد.</div></div></div>
+</section>
+<section class="panel">
+<div class="panel-head"><strong>فهرسة المشروع</strong><span class="muted">SUSU666 · READ ONLY</span></div>
+<div class="panel-body"><p class="muted">تقرأ الفهرسة الملفات المسموح بها فقط، وتتجاوز مجلدات الاعتماديات والملفات السرية الشائعة.</p><button class="btn primary" id="indexBtn" disabled>ابدأ فهرسة المشروع</button><div class="muted" id="indexSummary" style="margin-top:10px">لم تبدأ الفهرسة في هذه الجلسة.</div></div>
+</section>
+<section class="panel">
+<div class="panel-head"><strong>البحث داخل الكود</strong><span class="muted">LOCAL INDEX</span></div>
+<div class="panel-body"><form class="searchline" id="searchForm"><input id="searchQuery" placeholder="مثال: authentication token validation" maxlength="500" required><button class="btn primary" id="searchBtn" disabled>بحث</button></form><div class="results" id="searchResults"><div class="empty">نتائج البحث ستظهر هنا.</div></div></div>
+</section>
+<section class="panel">
+<div class="panel-head"><strong>عارض الملفات</strong><span class="muted" id="openedPath">لم يتم فتح ملف</span></div>
+<div class="panel-body"><pre class="code" id="fileContent">اختر ملفًا من قائمة مساحة العمل لعرض محتواه بأمان.</pre></div>
+</section>
+</main>
+</div>
+<footer class="footer">SUPY AI · Developer Studio Preview · لا يوجد تنفيذ للكود في هذه النسخة</footer>
+</div>
+<div class="toast hidden" id="toast" role="status"></div>
+<script>
+let apiBase="",apiKey="",connected=false;
+const $=id=>document.getElementById(id);
+const setBusy=(button,busy,label)=>{button.disabled=busy||!connected;if(busy)button.dataset.old=button.textContent;button.textContent=busy?"جارٍ التنفيذ…":(label||button.dataset.old||button.textContent)};
+function notify(message){const t=$("toast");t.textContent=message;t.classList.remove("hidden");clearTimeout(notify.timer);notify.timer=setTimeout(()=>t.classList.add("hidden"),3600)}
+function setConnection(ok,message){connected=ok;$("dot").className="dot "+(ok?"ok":"bad");$("connectionState").textContent=message;["refreshFiles","indexBtn","searchBtn"].forEach(id=>$(id).disabled=!ok)}
+async function api(path,options={}){const response=await fetch(apiBase.replace(/\/+$/,"")+path,{...options,headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json",...(options.headers||{})}});let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.detail||("HTTP "+response.status));return data}
+function bytes(n){if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(1)+" MB"}
+async function connect(){apiBase=$("apiBase").value.trim();apiKey=$("apiKey").value.trim();if(!apiBase||!apiKey){notify("أدخل رابط API ومفتاح الوصول.");return}try{const status=await api("/v1/developer/workspace");setConnection(true,"متصل");$("workspaceInfo").textContent="معرّف مساحة العمل: "+status.workspace_id+" · وضع القراءة فقط · تنفيذ الكود معطّل";$("maxFiles").textContent=status.limits.max_files;$("indexedCount").textContent="—";await loadFiles();notify("تم الاتصال بمساحة العمل.");}catch(error){setConnection(false,"فشل الاتصال");notify("تعذر الاتصال: "+error.message)}}
+async function loadFiles(){const data=await api("/v1/developer/files");$("fileCount").textContent=data.count;const root=$("fileList");root.replaceChildren();if(!data.files.length){root.innerHTML='<div class="empty">لم يتم العثور على ملفات مدعومة.</div>';return}for(const file of data.files){const button=document.createElement("button");button.className="file";const name=document.createElement("span");name.textContent=file.path;const size=document.createElement("small");size.textContent=bytes(file.size_bytes);button.append(name,size);button.addEventListener("click",()=>readFile(file.path));root.append(button)}}
+async function readFile(path){try{const data=await api("/v1/developer/read",{method:"POST",body:JSON.stringify({path})});$("openedPath").textContent=data.path;$("fileContent").textContent=data.content;notify("تم فتح الملف للقراءة فقط.");}catch(error){notify("تعذر فتح الملف: "+error.message)}}
+async function indexProject(){const button=$("indexBtn");setBusy(button,true);try{const data=await api("/v1/developer/index",{method:"POST",body:"{}"});$("indexedCount").textContent=data.indexed_files;$("indexSummary").textContent="تمت فهرسة "+data.indexed_files+" ملفًا · تم تجاوز "+data.skipped_files+" · الحجم "+bytes(data.indexed_bytes);notify("انتهت فهرسة SUSU666.");}catch(error){notify("فشلت الفهرسة: "+error.message)}finally{setBusy(button,false,"ابدأ فهرسة المشروع")}}
+async function searchCode(event){event.preventDefault();const query=$("searchQuery").value.trim();if(!query)return;const button=$("searchBtn");setBusy(button,true);try{const data=await api("/v1/developer/search",{method:"POST",body:JSON.stringify({query,limit:8})});const root=$("searchResults");root.replaceChildren();if(!data.results.length){root.innerHTML='<div class="empty">لا توجد نتائج مطابقة. افهرس المشروع أولًا أو جرّب كلمات أخرى.</div>';return}for(const hit of data.results){const card=document.createElement("article");card.className="result";const top=document.createElement("div");top.className="result-top";const title=document.createElement("strong");title.textContent=hit.title+" · "+hit.section;const open=document.createElement("button");open.className="btn";open.textContent="فتح الملف";open.addEventListener("click",()=>readFile(hit.title));top.append(title,open);const excerpt=document.createElement("p");excerpt.textContent=hit.text;const address=document.createElement("div");address.className="address";address.textContent=hit.address;card.append(top,excerpt,address);root.append(card)}}catch(error){notify("فشل البحث: "+error.message)}finally{setBusy(button,false,"بحث")}}
+$("connectBtn").addEventListener("click",connect);
+$("disconnectBtn").addEventListener("click",()=>{apiBase="";apiKey="";$("apiKey").value="";$("apiBase").value="";setConnection(false,"غير متصل");$("fileList").innerHTML='<div class="empty">تم مسح بيانات الاتصال.</div>';$("fileCount").textContent="—";$("indexedCount").textContent="—";$("maxFiles").textContent="—";$("fileContent").textContent="اختر ملفًا من قائمة مساحة العمل لعرض محتواه بأمان.";notify("تم مسح بيانات الاتصال من الذاكرة.")});
+$("refreshFiles").addEventListener("click",()=>loadFiles().catch(e=>notify(e.message)));
+$("indexBtn").addEventListener("click",indexProject);
+$("searchForm").addEventListener("submit",searchCode);
+setConnection(false,"غير متصل");
+</script>
+</body></html>
