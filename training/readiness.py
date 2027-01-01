@@ -1,4 +1,4 @@
-"""Preflight local SUPY training inputs before allocating accelerator time."""
+"""Preflight HighNode training inputs before allocating accelerator time."""
 import argparse
 import hashlib
 import json
@@ -47,7 +47,7 @@ def build_readiness_report(config_path, train_path, validation_path, target_min,
         raise ValueError("train_validation_content_leakage:" + str(len(overlap)))
     parameters = model["parameters"]
     return {
-        "protocol": "supy_training_preflight_v1",
+        "protocol": "highnode_training_preflight_v1",
         "ready": True,
         "model_parameters_estimate": parameters,
         "model_parameters_billions": model["billions"],
