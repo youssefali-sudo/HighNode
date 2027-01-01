@@ -78,18 +78,18 @@ jobs:
           python model/build_model.py --config artifacts/model-config.json --output artifacts/model-init --seed "$TRAINING_SEED"
       - name: Train from random initialization on CPU
         run: |
-          python training/train.py --model artifacts/model-init --tokenizer artifacts/tokenizer --train-file artifacts/dataset/train.jsonl --validation-file artifacts/dataset/validation.jsonl --output artifacts/supy-multidomain-checkpoint --epochs 10 --batch-size 16 --gradient-accumulation-steps 1 --max-length 96 --learning-rate 0.0003 --weight-decay 0.01 --warmup-ratio 0.03 --lr-scheduler-type cosine --max-grad-norm 1.0 --seed "$TRAINING_SEED" --assistant-only-loss
+          python training/train.py --model artifacts/model-init --tokenizer artifacts/tokenizer --train-file artifacts/dataset/train.jsonl --validation-file artifacts/dataset/validation.jsonl --output artifacts/highnode-multidomain-checkpoint --epochs 10 --batch-size 16 --gradient-accumulation-steps 1 --max-length 96 --learning-rate 0.0003 --weight-decay 0.01 --warmup-ratio 0.03 --lr-scheduler-type cosine --max-grad-norm 1.0 --seed "$TRAINING_SEED" --assistant-only-loss
       - name: Evaluate held-out multilingual and multi-domain test split
         run: |
-          python scripts/evaluate_local.py --checkpoint artifacts/supy-multidomain-checkpoint --input artifacts/dataset/evaluation.jsonl --output artifacts/evaluation-report.json --max-new-tokens 16
+          python scripts/evaluate_local.py --checkpoint artifacts/highnode-multidomain-checkpoint --input artifacts/dataset/evaluation.jsonl --output artifacts/evaluation-report.json --max-new-tokens 16
       - name: Verify checkpoint and emit honest summary
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
           from safetensors.torch import load_file
-          root = Path("artifacts/supy-multidomain-checkpoint")
-          training = json.loads((root / "supy_training_run.json").read_text())
+          root = Path("artifacts/highnode-multidomain-checkpoint")
+          training = json.loads((root / "highnode_training_run.json").read_text())
           evaluation = json.loads(Path("artifacts/evaluation-report.json").read_text())
           generation = json.loads(Path("artifacts/dataset/generation_manifest.json").read_text())
           assert training["train_records"] > 0
@@ -134,7 +134,7 @@ jobs:
         with:
           name: highnode-multidomain-research-checkpoint
           path: |
-            artifacts/supy-multidomain-checkpoint/
+            artifacts/highnode-multidomain-checkpoint/
             artifacts/tokenizer/
             artifacts/dataset/
             artifacts/model-config.json
