@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths:
       - "scripts/generate_synthetic_arithmetic.py"
-      - "configs/model/supy-arithmetic-3m.json"
+      - "configs/model/highnode-arithmetic-3m.json"
       - ".github/workflows/extended-synthetic-training.yml"
       - "training/train.py"
       - "tokenizer/train_tokenizer.py"
@@ -38,7 +38,7 @@ jobs:
           python scripts/validate_dataset.py --input artifacts/dataset/train.jsonl
           python scripts/validate_dataset.py --input artifacts/dataset/validation.jsonl
           python scripts/validate_dataset.py --input artifacts/dataset/test.jsonl
-          python -m training.readiness             --model-config configs/model/supy-arithmetic-3m.json             --train-file artifacts/dataset/train.jsonl             --validation-file artifacts/dataset/validation.jsonl             --min-parameters 1             --max-parameters 10000000             --output artifacts/dataset/readiness.json
+          python -m training.readiness             --model-config configs/model/highnode-arithmetic-3m.json             --train-file artifacts/dataset/train.jsonl             --validation-file artifacts/dataset/validation.jsonl             --min-parameters 1             --max-parameters 10000000             --output artifacts/dataset/readiness.json
       - name: Train tokenizer only on training split
         run: |
           python tokenizer/train_tokenizer.py             --input artifacts/dataset/tokenizer-corpus.txt             --output artifacts/tokenizer             --vocab-size 263             --min-frequency 1
@@ -49,7 +49,7 @@ jobs:
           from pathlib import Path
           from transformers import AutoTokenizer
           tok = AutoTokenizer.from_pretrained("artifacts/tokenizer", local_files_only=True)
-          cfg = json.loads(Path("configs/model/supy-arithmetic-3m.json").read_text())
+          cfg = json.loads(Path("configs/model/highnode-arithmetic-3m.json").read_text())
           cfg["vocab_size"] = len(tok)
           Path("artifacts/model-config.json").write_text(json.dumps(cfg, indent=2))
           print("Tokenizer vocabulary:", len(tok))
@@ -110,7 +110,7 @@ jobs:
       - name: Upload trained research checkpoint
         uses: actions/upload-artifact@v4
         with:
-          name: supy-ai-arithmetic-research-checkpoint
+          name: highnode-arithmetic-research-checkpoint
           path: |
             artifacts/supy-arithmetic-checkpoint/
             artifacts/tokenizer/
