@@ -1,4 +1,4 @@
-# SUPY AI Developer Workspace — initial core
+# HighNode Developer Workspace — initial core
 
 The first Developer Studio backend primitive is a bounded, read-only local repository workspace in `supy_ai/developer/workspace.py`.
 
