@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/branding/supy-ai-mark.svg" alt="HighNode network emblem" width="132"/>
+<img src="assets/branding/highnode-mark.svg" alt="HighNode network emblem" width="132"/>
 
 # HighNode
 
@@ -15,7 +15,7 @@
 [![Android](https://img.shields.io/badge/ANDROID-CLIENT-3DDC84?style=flat-square&logo=android&logoColor=white)](android/)
 [![Windows](https://img.shields.io/badge/WINDOWS-CLIENT-0078D4?style=flat-square&logo=windows&logoColor=white)](desktop/)
 
-[Website](index.html) · [Brand Identity](docs/BRAND_IDENTITY.md) · [Architecture](docs/PRODUCT_ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Model Research](training/SUPY_1_MASTER_PLAN.md) · [Security](docs/SESU444_SECURITY_SPEC.md) · [Knowledge Engine](docs/SUSU666_SPEC.md) · [Issues](https://github.com/youssefali-sudo/HighNode/issues)
+[Website](index.html) · [Brand Identity](docs/BRAND_IDENTITY.md) · [Architecture](docs/PRODUCT_ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Model Research](training/HIGHNODE_N1_MASTER_PLAN.md) · [Security](docs/SESU444_SECURITY_SPEC.md) · [Knowledge Engine](docs/SUSU666_SPEC.md) · [Issues](https://github.com/youssefali-sudo/HighNode/issues)
 
 </div>
 
@@ -66,12 +66,12 @@ These are implementation components at different maturity levels. Their presence
 Requirements: Docker Engine with the Compose plugin, a compatible checkpoint, and a private API key.
 
 ```bash
-export SUPY_AI_API_KEY='replace-with-a-long-random-secret'
-export SUPY_AI_CHECKPOINT_HOST_PATH='/absolute/path/to/checkpoint'
-export SUPY_AI_DEVICE='auto'
+export HighNode_AI_API_KEY='replace-with-a-long-random-secret'
+export HighNode_AI_CHECKPOINT_HOST_PATH='/absolute/path/to/checkpoint'
+export HighNode_AI_DEVICE='auto'
 
 docker compose up --build -d
-docker compose logs -f supy-api
+docker compose logs -f highnode-api
 ```
 
 The API binds to localhost by default at `127.0.0.1:8000`. For remote access, put it behind HTTPS and an authenticated gateway. Never expose an unauthenticated inference port directly to the public internet.
@@ -122,7 +122,7 @@ HighNode/
 ├── desktop/               Windows desktop client
 ├── api/                   Authenticated inference API
 ├── inference/             Checkpoint inference runtime
-├── supy_ai/               Legacy-compatible Python package
+├── HighNode core/               Legacy-compatible Python package
 ├── model/ tokenizer/      Model and tokenizer research
 ├── training/ data/        Training experiments and data pipeline
 ├── evaluation/            Evaluation and comparison tools
@@ -133,7 +133,7 @@ HighNode/
 └── tests/                 Unit and contract tests
 ```
 
-The `supy_ai` Python import package and `SUPY_AI_*` environment variables are retained for compatibility with existing code and deployments. They are internal legacy identifiers, not the current product name.
+The `HighNode core` Python import package and `HighNode_AI_*` environment variables are retained for compatibility with existing code and deployments. They are internal legacy identifiers, not the current product name.
 
 ## Development
 
@@ -142,7 +142,7 @@ Python 3.11+:
 ```bash
 python -m pip install -e ".[dev,security,knowledge]"
 python -m unittest discover -s tests -v
-python -m compileall -q api inference supy_ai web_research
+python -m compileall -q api inference HighNode core web_research
 ```
 
 Install training dependencies only in an environment with suitable compute:
