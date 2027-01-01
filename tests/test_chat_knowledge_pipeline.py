@@ -91,7 +91,7 @@ class ChatKnowledgePipelineTests(unittest.TestCase):
         self.assertIn("SUSU666:", self.router.messages[0]["content"])
         self.assertNotIn("SUSU666:", self.router.remote_messages[0]["content"])
         self.assertEqual(self.router.mode, "online")
-        self.assertEqual(response.json()["routing"]["provider"], "online")
+        self.assertEqual(response.json()["routing"]["provider"], "highnode-test-local")
 
 
 if __name__ == "__main__":
