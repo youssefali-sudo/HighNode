@@ -1,4 +1,4 @@
-"""Parameter accounting for the SUPY Llama-family research configuration."""
+"""Parameter accounting for the HighNode Llama-family research configuration."""
 import argparse
 import json
 from pathlib import Path
