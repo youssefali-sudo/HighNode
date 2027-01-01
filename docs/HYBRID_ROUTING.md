@@ -1,0 +1,52 @@
+# SUPY AI hybrid routing
+
+The first shared Python routing layer is implemented in `supy_ai/hybrid.py` and is used by `POST /v1/chat/completions`.
+
+## Modes
+
+- `local`: use the native SUPY checkpoint only. No online fallback.
+- `online`: use the configured OpenAI-compatible endpoint, but only when the request includes `allow_remote_data: true`.
+- `auto`: try local first. If local is unavailable or fails with a runtime error, use the configured online endpoint only when the request includes `allow_remote_data: true`.
+
+The default is `local`. The per-request consent field defaults to `false`; environment configuration alone never authorizes sending chat messages online.
+
+## Configuration
+
+Set these on the API host, never in a public client bundle:
+
+```bash
+SUPY_AI_PROVIDER=auto
+SUPY_AI_ONLINE_BASE_URL=https://api.example.com/v1
+SUPY_AI_ONLINE_API_KEY=your-provider-secret
+SUPY_AI_ONLINE_MODEL=provider-model-name
+```
+
+The adapter requires HTTPS for non-loopback hosts. Loopback HTTP is allowed for local development. The configured key is held by the API process and is not returned to clients.
+
+## Request example
+
+Without consent, online routing returns HTTP 403 and does not call the remote provider:
+
+```json
+{
+  "messages": [{"role": "user", "content": "Explain this topic"}],
+  "allow_remote_data": false
+}
+```
+
+When the user explicitly agrees that the message may leave the device, the client can send:
+
+```json
+{
+  "messages": [{"role": "user", "content": "Explain this topic"}],
+  "allow_remote_data": true
+}
+```
+
+## Current limits
+
+- One OpenAI-compatible provider adapter is implemented; no provider-specific marketplace or automatic account discovery exists.
+- Auto mode is local-first with consent-gated fallback, not yet task/cost-aware intelligent routing.
+- The current clients have not yet been updated with a visible consent UI or mode selector.
+- This server-side API router does not make Android/Windows inference offline or device-local.
+- Uploaded knowledge indexes are not automatically included in remote prompts.
