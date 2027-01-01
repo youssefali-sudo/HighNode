@@ -1,6 +1,6 @@
 # SUSU666 local knowledge API
 
-The authenticated inference API exposes the first SUSU666 text-indexing operations. The SQLite database is stored on the machine running the API, at `SUPY_AI_KNOWLEDGE_DB` (default: `./data/supy-knowledge.sqlite3`). This is local to that API host; it is not automatically synchronized to a phone or another device.
+The authenticated inference API exposes the first SUSU666 text-indexing operations. The SQLite database is stored on the machine running the API, at `HighNode_AI_KNOWLEDGE_DB` (default: `./data/supy-knowledge.sqlite3`). This is local to that API host; it is not automatically synchronized to a phone or another device.
 
 Set `SUPY_AI_API_KEY` before starting the API. Send it as a Bearer token.
 
