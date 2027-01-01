@@ -306,6 +306,13 @@ def chat_completions(req: ChatRequest, authorization: str | None = Header(defaul
         "id": "chatcmpl-" + secrets.token_hex(12),
         "object": "chat.completion",
         "model": model_name,
+        "routing": {
+            "intent": route_plan.intent.label if route_plan else "conversation",
+            "intent_confidence": route_plan.intent.confidence if route_plan else 0.0,
+            "retrieval_requested": should_retrieve_knowledge,
+            "retrieval_hits": len(knowledge_sources),
+            "provider": provider_name,
+        },
         "choices": [{"index": 0, "message": {"role": "assistant", "content": result}, "finish_reason": "stop"}],
     }
 
