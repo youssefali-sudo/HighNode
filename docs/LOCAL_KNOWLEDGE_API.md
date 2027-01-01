@@ -40,6 +40,19 @@ curl -X DELETE http://127.0.0.1:8000/v1/knowledge/sources/biology-notes-v1 \
   -H "Authorization: Bearer $SUPY_AI_API_KEY"
 ```
 
+## Optional online routing
+
+The chat API can use a configured OpenAI-compatible endpoint. Configure these environment variables on the API host:
+
+- `SUPY_AI_PROVIDER=local` (default), `online`, or `auto`.
+- `SUPY_AI_ONLINE_BASE_URL=https://provider.example/v1`.
+- `SUPY_AI_ONLINE_API_KEY` — keep this secret on the API host.
+- `SUPY_AI_ONLINE_MODEL` — model identifier expected by the provider.
+
+For a chat request, remote use is denied unless the request explicitly includes `"allow_remote_data": true`. This flag is required in both `online` mode and any `auto` fallback that would send the conversation remotely. In `auto` mode, the local model is tried first. Local mode never falls back online.
+
+The provider adapter requires HTTPS for non-loopback endpoints. The provider credential is never returned to clients. Only the chat messages supplied to that request are sent; the SUSU666 database is not automatically uploaded.
+
 ## Privacy and deployment
 
 - Indexing and search run in the API process against its local SQLite database.
