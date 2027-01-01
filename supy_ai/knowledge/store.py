@@ -177,7 +177,7 @@ class KnowledgeStore:
             language=language,
         )
 
-    def search(self, query: str, *, limit: int = 8) -> list[SearchHit]:
+    def search(self, query: str, *, limit: int = 8, source_prefix: str | None = None) -> list[SearchHit]:
         """Search with FTS5 BM25; user terms are quoted before query parsing."""
         if not isinstance(query, str) or not query.strip():
             return []
@@ -190,17 +190,19 @@ class KnowledgeStore:
         expression = " OR ".join('"' + term.replace('"', '""') + '"' for term in terms)
 
         with self._connect() as db:
-            rows = db.execute(
-                """SELECT c.address, c.source_id, d.title, c.section, c.text,
-                          bm25(chunk_search) AS score
-                   FROM chunk_search
-                   JOIN chunks c ON c.id = chunk_search.rowid
-                   JOIN documents d ON d.source_id = c.source_id
-                   WHERE chunk_search MATCH ?
-                   ORDER BY score
-                   LIMIT ?""",
-                (expression, limit),
-            ).fetchall()
+            sql = """SELECT c.address, c.source_id, d.title, c.section, c.text,
+                            bm25(chunk_search) AS score
+                     FROM chunk_search
+                     JOIN chunks c ON c.id = chunk_search.rowid
+                     JOIN documents d ON d.source_id = c.source_id
+                     WHERE chunk_search MATCH ?"""
+            params: list[object] = [expression]
+            if source_prefix is not None:
+                sql += " AND substr(c.source_id, 1, ?) = ?"
+                params.extend([len(source_prefix), source_prefix])
+            sql += " ORDER BY score LIMIT ?"
+            params.append(limit)
+            rows = db.execute(sql, params).fetchall()
 
         return [
             SearchHit(row["address"], row["source_id"], row["title"],
