@@ -1,6 +1,6 @@
 # SUPY AI — Unified Product Architecture
 
-**Status: product specification / implementation roadmap. This document does not claim the interfaces or offline runtime are already implemented.**
+**Status: product specification with partial shared-core implementation. The hybrid router and initial SUSU666/SESU444 libraries exist; the full web/native interfaces and embedded offline runtime are not yet implemented.**
 
 ## Product definition
 
@@ -64,7 +64,7 @@ Developer Studio is an assistant for building software; it is not an unrestricte
 
 - **Local:** keep prompts, files, and inference on the device when a compatible local model is installed.
 - **Online:** use explicitly configured online capabilities. A provider or self-hosted endpoint is replaceable; no single SUPY-operated server is mandatory.
-- **Automatic:** select an available route according to task capability, user privacy settings, model availability, cost, and device limits. Never silently upload local content. Ask before sending content remotely when the user's settings do not already authorize it.
+- **Automatic (router implemented):** try local first; use a configured online provider only when the individual request explicitly sets remote-data consent. The current router does not yet perform advanced task-capability or cost-based selection.
 
 Online features may require a provider, user's own endpoint, or hosted service. Offline capability depends on model size, hardware, memory, and runtime support.
 
@@ -98,7 +98,7 @@ The core runtime, SUSU666, SESU444, SDKs, API contracts, and developer tooling s
 5. Implement local CPU runtime and offline acceptance tests.
 6. Implement SUSU666 local indexing and source-aware retrieval.
 7. Integrate SESU444 platform keystores and encrypted local storage.
-8. Add optional online routing, web research, and provider adapters with privacy consent.
+8. Extend the initial consent-gated local/online router with capability-aware routing, additional providers, and web research.
 9. Add developer connectors/SDK/API playground behind explicit permissions.
 10. Run security, accessibility, reliability, and performance tests before production claims.
 
