@@ -48,7 +48,7 @@ Developer Studio is an assistant for building software; it is not an unrestricte
                   /             \
            LOCAL RUNTIME      ONLINE ROUTER
                 |                  |
-          SUPY MODEL         CONFIGURED REMOTE
+          HIGHNODE MODEL         CONFIGURED REMOTE
                 |             CAPABILITIES
                 |                  |
              SUSU666  <---->  WEB / CONNECTORS
