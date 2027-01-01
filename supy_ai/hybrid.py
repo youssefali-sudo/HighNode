@@ -98,6 +98,7 @@ class HybridRouter:
         *,
         mode: str = "local",
         allow_remote_data: bool = False,
+        remote_messages: list[dict[str, str]] | None = None,
         max_tokens: int = 256,
         temperature: float = 0.7,
         top_p: float = 0.9,
@@ -107,6 +108,7 @@ class HybridRouter:
 
         local_ready = self.local is not None and self.local.ready
         online_ready = self.online is not None and self.online.ready
+        remote_payload = remote_messages if remote_messages is not None else messages
 
         if mode == "local":
             if not local_ready:
@@ -118,7 +120,7 @@ class HybridRouter:
                 raise PermissionError("remote_data_consent_required")
             if not online_ready:
                 raise RuntimeError("online_provider_not_configured")
-            return self._run(self.online, messages, max_tokens=max_tokens, temperature=temperature, top_p=top_p), self.online.name
+            return self._run(self.online, remote_payload, max_tokens=max_tokens, temperature=temperature, top_p=top_p), self.online.name
 
         if local_ready:
             try:
