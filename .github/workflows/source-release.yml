@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: supy-ai-release-${{ github.ref }}
+  group: highnode-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -47,8 +47,8 @@ jobs:
         shell: bash
         run: |
           TAG="${GITHUB_REF_NAME}"
-          ARCHIVE="supy-ai-${TAG}-source.tar.gz"
-          git archive --format=tar.gz --prefix="supy-ai-${TAG}/" "${TAG}" -o "${ARCHIVE}"
+          ARCHIVE="highnode-${TAG}-source.tar.gz"
+          git archive --format=tar.gz --prefix="highnode-${TAG}/" "${TAG}" -o "${ARCHIVE}"
           sha256sum "${ARCHIVE}" > "${ARCHIVE}.sha256"
           echo "archive=${ARCHIVE}" >> "${GITHUB_OUTPUT}"
       - name: Publish source-only GitHub Release
