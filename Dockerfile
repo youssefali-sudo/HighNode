@@ -16,7 +16,7 @@ COPY supy_ai ./supy_ai
 COPY web_research ./web_research
 RUN python -m pip install --upgrade pip \
     && python -m pip install ".[api,inference]" \
-    && useradd --system --uid 10001 --create-home supy
+    && useradd --system --uid 10001 --create-home highnode
 USER 10001:10001
 
 EXPOSE 8000
