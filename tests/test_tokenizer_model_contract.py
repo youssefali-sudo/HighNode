@@ -12,7 +12,7 @@ class TokenizerModelContractTests(unittest.TestCase):
         self.assertIn("[ASSISTANT]\n{{ message['content'] }}{{ eos_token }}\n", CHAT_TEMPLATE)
         self.assertIn("[ASSISTANT]\n{% endif %}", CHAT_TEMPLATE)
 
-    def test_model_configs_match_supys_reserved_token_order(self):
+    def test_model_configs_match_highnodes_reserved_token_order(self):
         expected = {
             "pad_token_id": SPECIAL_TOKENS.index("[PAD]"),
             "bos_token_id": SPECIAL_TOKENS.index("[BOS]"),
