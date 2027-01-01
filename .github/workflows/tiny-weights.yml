@@ -11,7 +11,7 @@ permissions:
   contents: read
   actions: write
 concurrency:
-  group: supy-ai-tiny-weights-${{ github.ref }}
+  group: highnode-tiny-weights-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   initialize:
@@ -28,13 +28,13 @@ jobs:
           python -m pip install --no-deps -e .
       - name: Create deterministic tiny initialization weights
         run: |
-          python model/build_model.py --config configs/model/highnode-tiny-smoke.json --output artifacts/supy-tiny-init --seed 42
+          python model/build_model.py --config configs/model/highnode-tiny-smoke.json --output artifacts/highnode-tiny-init --seed 42
           python - <<'PY'
           import json
           from pathlib import Path
           from safetensors.torch import load_file
-          root = Path("artifacts/supy-tiny-init")
-          manifest = json.loads((root / "supy_checkpoint_manifest.json").read_text())
+          root = Path("artifacts/highnode-tiny-init")
+          manifest = json.loads((root / "highnode_checkpoint_manifest.json").read_text())
           tensors = load_file(str(root / "model.safetensors"))
           assert manifest["training_performed"] is False
           assert manifest["status"] == "random_initialization_not_trained"
@@ -44,7 +44,7 @@ jobs:
       - name: Upload initialization checkpoint
         uses: actions/upload-artifact@v4
         with:
-          name: supy-ai-tiny-initialization-untrained
-          path: artifacts/supy-tiny-init/
+          name: highnode-tiny-initialization-untrained
+          path: artifacts/highnode-tiny-init/
           if-no-files-found: error
           retention-days: 30
