@@ -1,6 +1,6 @@
 # SUPY AI — Unified Product Architecture
 
-**Status: product specification with partial shared-core implementation. The hybrid router, initial SUSU666/SESU444 libraries, and a read-only Developer Studio repository workspace exist; the full web/native interfaces and embedded offline runtime are not yet implemented.**
+**Status: partial implementation. The hybrid router, initial SUSU666/SESU444 libraries, read-only Developer Studio API, web preview, and native-client routing/consent controls exist; embedded offline inference and the complete product interfaces are not yet implemented.**
 
 ## Product definition
 
@@ -20,7 +20,7 @@ These are product surfaces, not two unrelated models. Both use the same capabili
 - Chat history, search across conversations, projects/workspaces, file understanding, images, voice, and supported media workflows.
 - Web research with visible source links and uncertainty.
 - Writing, learning, explanation, summarization, planning, and general knowledge tasks.
-- Simple mode selection: Local, Online, or Automatic.
+- Simple mode selection: Local, Online, or Automatic (routing selector and per-request consent controls added to Android and Windows clients).
 - Clear privacy indicator before any content leaves the device.
 - Accessible onboarding and controls; no developer configuration required for normal use.
 
@@ -92,7 +92,7 @@ The core runtime, SUSU666, SESU444, SDKs, API contracts, and developer tooling s
 ## Delivery roadmap
 
 1. Publish stable product/API contracts and capability registry.
-2. Refactor existing Android and Windows clients around shared chat/session and engine interfaces.
+2. Continue refactoring Android and Windows clients around shared chat/session and engine interfaces; initial mode and privacy controls are now present.
 3. Build a responsive web app for the everyday assistant.
 4. Build Developer Studio as a separate workspace using the same core.
 5. Implement local CPU runtime and offline acceptance tests.
