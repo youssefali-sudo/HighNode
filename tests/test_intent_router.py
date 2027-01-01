@@ -14,7 +14,7 @@ class IntentRouterTests(unittest.TestCase):
         self.assertTrue(classify_intent("what is attention?").needs_retrieval)
 
     def test_normalization_preserves_arabic_and_code(self):
-        self.assertEqual(normalize_query("  الســــلام\\tعليكم  "), "السلام عليكم")
+        self.assertEqual(normalize_query("  الســــلام\tعليكم  "), "السلام عليكم")
         self.assertEqual(normalize_query("print(1 + 2)"), "print(1 + 2)")
 
     def test_empty_and_unknown_queries_are_safe(self):
