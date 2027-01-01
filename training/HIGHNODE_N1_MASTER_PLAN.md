@@ -10,12 +10,12 @@ The ambition is to compete with leading general models. Superiority is an unprov
 
 ## What exists today
 
-- A 3.08M-parameter random-initialization research checkpoint.
-- A narrow synthetic bilingual dataset and local training/evaluation pipeline.
+- A 3.08M-parameter random-initialization research checkpoint from completed CPU run 37 (10 epochs; 0.832220 train loss, 0.916673 validation loss, 53.846% on its narrow 520-case synthetic test).
+- A narrow synthetic bilingual dataset and local training/evaluation pipeline. The score is not a general-language capability measure.
 - A 1.8B-class configuration and a roughly 10.09B architecture blueprint; neither is a trained checkpoint.
 - A tokenizer experiment, local Transformers runtime, SUSU666 retrieval, and an optional consent-gated hybrid API.
 
-The existing small model's synthetic benchmark results are weak. The recorded runs include failed 0% experiments and a later 55.58% result on a narrow 520-case synthetic test. Those scores are not comparable with public LLM leaderboards and do not demonstrate broad competence. Keep every run and failure in the experiment log.
+The existing small model's synthetic benchmark results are weak. The latest fully documented run 37 scored 53.846% (280/520) on a narrow synthetic test; earlier runs include 0% and other historical scores. These results are not comparable with public LLM leaderboards and do not demonstrate broad competence. Keep every run and failure in the experiment log.
 
 ## Non-negotiable research principles
 
