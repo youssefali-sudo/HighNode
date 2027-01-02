@@ -25,7 +25,9 @@ The 10B blueprint has about 10.09B parameters. Weight memory alone is roughly 20
 Example host environment:
 
 ```bash
-export HighNode_AI_API_KEY='replace-with-a-long-random-secret'
+export HighNode_AI_API_KEYS='first-long-random-secret,second-long-random-secret' # optional multi-key mode
+# Or use the legacy single-key variable:
+# export HighNode_AI_API_KEY='replace-with-a-long-random-secret'
 export HighNode_AI_CHECKPOINT_HOST_PATH='/srv/highnode/checkpoints/active'
 export HighNode_AI_DEVICE='cuda'
 export HighNode_AI_CORS_ORIGINS='https://your-approved-client.example'
