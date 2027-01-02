@@ -56,3 +56,8 @@ Do not start a large run if corpus licensing is unresolved, the validation split
 ## Implemented next-stage controls
 
 The repository now includes a rights-gated source registry/catalog builder (`training.corpus_catalog`) and a local exact-tokenizer corpus counter (`training.count_corpus_tokens`). The catalog requires source origin, license, explicit rights-review and training-permission declarations, timezone-aware retrieval time, language/domain/split, and a local file. It verifies row metadata and SHA-256 hashes without fetching data. The token counter uses the same chat renderer as the trainer and a local tokenizer only. Neither tool claims the corpus is trillion-token scale or that those tokens have been processed by training.
+
+
+## Initial committed seed data (2027-01-02)
+
+`data/seed/` now contains 128 original synthetic examples (96 train / 16 validation / 16 test) in Arabic and English, declared CC0-1.0. The examples cover elementary arithmetic, Boolean AND, and uppercase string transformation. They make the data pipeline executable and provide a small smoke/bootstrapping corpus only; they do not materially approach the trillion-token target or support claims of broad model capability. CI validates all splits and builds a checksum-backed rights catalog.
