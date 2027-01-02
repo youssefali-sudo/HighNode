@@ -41,7 +41,24 @@ const result = await client.createChatCompletion({
 
 Keep API keys on trusted server-side environments; do not embed secrets in public browser applications.
 
-## Go HTTP client example\n\n```go\nclient, err := protocol.NewClient("https://YOUR-HIGHNODE-ENDPOINT", os.Getenv("HIGHNODE_API_KEY"), 30*time.Second)\nif err != nil {\n    log.Fatal(err)\n}\nresponse, err := client.CreateChatCompletion(ctx, protocol.ChatRequest{\n    Model: "highnode-n1",\n    Messages: []protocol.Message{{Role: "user", Content: "مرحبا"}},\n})\nif err != nil {\n    log.Fatal(err)\n}\nfmt.Println(string(response))\n```\n\nKeep API keys on trusted server-side environments; do not embed secrets in public browser applications.\n\n## Python HTTP client example
+## Go HTTP client example
+
+```go
+client, err := protocol.NewClient("https://YOUR-HIGHNODE-ENDPOINT", os.Getenv("HIGHNODE_API_KEY"), 30*time.Second)
+if err != nil {
+    log.Fatal(err)
+}
+response, err := client.CreateChatCompletion(ctx, protocol.ChatRequest{
+    Model: "highnode-n1",
+    Messages: []protocol.Message{{Role: "user", Content: "مرحبا"}},
+})
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(string(response))
+```
+
+Keep API keys on trusted server-side environments; do not embed secrets in public browser applications.\n\n## Python HTTP client example
 
 ```python
 import os
@@ -78,4 +95,4 @@ The same checks are automated by [polyglot.yml](../.github/workflows/polyglot.ym
 
 ## Scope
 
-These are protocol validators, not full HTTP clients, inference engines, or claims that model weights can run on every listed runtime. Transport clients and native inference bindings will be added only with parity tests against the canonical API contract.
+Most language packages currently provide protocol validation only. Python, Go, and TypeScript also provide minimal HTTP transport clients; none of these SDKs is an inference engine or means model weights can run on every listed runtime. Additional transports and native inference bindings require parity tests against the canonical API contract.
