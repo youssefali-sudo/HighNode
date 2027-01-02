@@ -39,7 +39,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True)
     parser.add_argument("--tokenizer", required=True)
-    parser.add_argument("--train-file", required=True)
+    train_input = parser.add_mutually_exclusive_group(required=True)
+    train_input.add_argument("--train-file")
+    train_input.add_argument("--shard-manifest", help="Verified training shard manifest produced by training/shard_jsonl.py")
     parser.add_argument("--validation-file")
     parser.add_argument("--output", required=True)
     parser.add_argument("--epochs", type=float, default=1)
@@ -61,9 +63,11 @@ def main():
     parser.add_argument("--assistant-only-loss", action="store_true", help="Train loss only on assistant response tokens")
     args = parser.parse_args()
 
-    for name in ("model", "tokenizer", "train_file"):
+    for name in ("model", "tokenizer"):
         if not Path(getattr(args, name)).exists():
             parser.error(f"Local path missing: {getattr(args, name)}")
+    if args.train_file and not Path(args.train_file).is_file():
+        parser.error(f"Training file missing: {args.train_file}")
     if args.validation_file and not Path(args.validation_file).is_file():
         parser.error(f"Validation file missing: {args.validation_file}")
     from training.distributed import load_fsdp_config, resolve_resume_checkpoint
@@ -82,8 +86,16 @@ def main():
             (args.bf16 and args.fp16)):
         parser.error("Invalid training parameters")
 
+    shard_info = None
     try:
-        train_count = check_jsonl(args.train_file, "train")
+        if args.shard_manifest:
+            from training.shards import load_shard_manifest
+            shard_info = load_shard_manifest(args.shard_manifest, expected_split="train")
+            train_files = shard_info["paths"]
+            train_count = shard_info["records"]
+        else:
+            train_files = [args.train_file]
+            train_count = check_jsonl(args.train_file, "train")
         validation_count = (
             check_jsonl(args.validation_file, "validation")
             if args.validation_file else 0
@@ -118,7 +130,7 @@ def main():
             "rebuild model with tokenizer vocab size"
         )
 
-    data_files = {"train": args.train_file}
+    data_files = {"train": train_files}
     if args.validation_file:
         data_files["validation"] = args.validation_file
     dataset = load_dataset("json", data_files=data_files)
@@ -241,8 +253,11 @@ def main():
         "transformers": transformers.__version__,
         "model_source": str(Path(args.model).resolve()),
         "tokenizer_source": str(Path(args.tokenizer).resolve()),
-        "train_file": str(Path(args.train_file).resolve()),
-        "train_sha256": sha256_file(args.train_file),
+        "train_file": str(Path(args.train_file).resolve()) if args.train_file else None,
+        "train_sha256": sha256_file(args.train_file) if args.train_file else None,
+        "shard_manifest": str(Path(args.shard_manifest).resolve()) if args.shard_manifest else None,
+        "shard_manifest_sha256": shard_info["manifest_sha256"] if shard_info else None,
+        "train_shard_count": len(shard_info["paths"]) if shard_info else 1,
         "train_records": train_count,
         "validation_file": str(Path(args.validation_file).resolve()) if args.validation_file else None,
         "validation_sha256": sha256_file(args.validation_file) if args.validation_file else None,
