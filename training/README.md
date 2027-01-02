@@ -31,7 +31,6 @@ python -m training.shard_jsonl \\
   --output-dir build/data/train-shards \\
   --records-per-shard 100000
 
-python -m training.shards  # library module; validation is also exercised in CI
 python -m training.train \\
   --model build/model \\
   --tokenizer build/tokenizer \\
