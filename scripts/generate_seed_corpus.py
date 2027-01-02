@@ -84,9 +84,9 @@ def make_record(index, split):
         expression = [f"{a} + {b}", f"{a} * {b}", f"{a} ** 2 - {b}"][operation]
         result = [a + b, a * b, a * a - b][operation]
         question = (
-            f"ما ناتج تشغيل كود Python التالي؟ أعد قيمة الطباعة فقط:\\nprint({expression})"
+            f"ما ناتج تشغيل كود Python التالي؟ أعد قيمة الطباعة فقط:\nprint({expression})"
             if language == "ar"
-            else f"What is the output of this Python code? Return only the printed value:\\nprint({expression})"
+            else f"What is the output of this Python code? Return only the printed value:\nprint({expression})"
         )
         answer, category = str(result), "python_output"
 
@@ -106,9 +106,9 @@ def main():
     destination.mkdir(parents=True, exist_ok=True)
     for split, count in SPLITS.items():
         path = destination / f"{split}.jsonl"
-        with path.open("w", encoding="utf-8", newline="\\n") as stream:
+        with path.open("w", encoding="utf-8", newline="\n") as stream:
             for index in range(count):
-                stream.write(json.dumps(make_record(index, split), ensure_ascii=False, separators=(",", ":")) + "\\n")
+                stream.write(json.dumps(make_record(index, split), ensure_ascii=False, separators=(",", ":")) + "\n")
         print(f"{path}: {count} records")
 
 
