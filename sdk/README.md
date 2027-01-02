@@ -6,7 +6,7 @@ These packages provide a small, dependency-light implementation of the shared Hi
 
 | Language | Runtime | Location | Contract tests |
 |---|---|---|---|
-| Python | 3.11+ | Existing core package | Python unittest suite |
+| Python | 3.12+ | `sdk/python` | `PYTHONPATH=sdk/python python -m unittest discover -s sdk/python/tests -v` |
 | C++ | C++17 | `runtime/cpp` | CTest |
 | Rust | Stable | `security/rust` | Cargo test |
 | Go | 1.22+ | `sdk/go` | `go test ./...` |
@@ -25,6 +25,7 @@ Validators return stable error identifiers rather than sending requests or execu
 ## Run tests
 
 ```bash
+PYTHONPATH=sdk/python python -m unittest discover -s sdk/python/tests -v
 (cd sdk/go && go test ./...)
 (cd sdk/typescript && npm install && npm run typecheck && npm test)
 javac -d /tmp/highnode-java sdk/java/src/main/java/ai/highnode/protocol/ChatRequest.java sdk/java/src/test/java/ai/highnode/protocol/ChatRequestContractTest.java
