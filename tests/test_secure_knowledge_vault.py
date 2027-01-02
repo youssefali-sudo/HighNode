@@ -61,6 +61,20 @@ class EncryptedKnowledgeVaultTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "authentication_failed"):
             vault.get("doc-b")
 
+    def test_rejects_oversized_source_id_and_title(self):
+        vault = EncryptedKnowledgeVault(self.database, "a-long-vault-password")
+        with self.assertRaisesRegex(ValueError, "source_id_too_long"):
+            vault.put("x" * 257, title="Title", text="Body")
+        with self.assertRaisesRegex(ValueError, "title_too_long"):
+            vault.put("doc", title="T" * 2001, text="Body")
+
+    def test_search_bounds_query_and_limit(self):
+        vault = EncryptedKnowledgeVault(self.database, "a-long-vault-password")
+        with self.assertRaisesRegex(ValueError, "query_too_long"):
+            vault.search("q" * 513)
+        with self.assertRaisesRegex(ValueError, "limit_must_be_between_1_and_50"):
+            vault.search("query", limit=True)
+
     def test_remove_and_list_sources(self):
         vault = EncryptedKnowledgeVault(self.database, "a-long-vault-password")
         vault.put("doc-a", title="A", text="alpha")
