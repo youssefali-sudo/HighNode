@@ -117,3 +117,45 @@ weights, KV cache and a coarse activation allowance, then adds 20% headroom.
 It is a planning estimate, not a guarantee or a hardware benchmark. Actual peak
 memory depends on kernels, optimizer, checkpointing, sharding and runtime buffers.
 A configuration file is not a trained checkpoint.
+
+
+## Rights-gated corpus catalog and exact tokenizer counts
+
+Before combining independently sourced corpora, create a registry JSON. Each source must declare its HTTPS origin, exact license, rights review, explicit permission for model training, retrieval timestamp with timezone, local JSONL path, language, domain, and split. A source is rejected unless both rights booleans are explicitly true. This is an auditable declaration, not legal advice or independent verification of the source's claims.
+
+Example registry (paths are relative to the registry file):
+
+```json
+{
+  "format": "highnode_source_registry_v1",
+  "sources": [{
+    "source_id": "my-approved-source",
+    "name": "Dataset name",
+    "url": "https://example.org/dataset",
+    "license": "CC0-1.0",
+    "rights_reviewed": true,
+    "training_allowed": true,
+    "retrieved_at": "2027-01-02T00:00:00Z",
+    "path": "data/train.jsonl",
+    "language": "ar",
+    "domain": "general",
+    "split": "train"
+  }]
+}
+```
+
+Build a deterministic, checksum-backed catalog:
+
+```bash
+python -m training.corpus_catalog --registry build/registry.json --output build/catalog.json
+```
+
+The catalog verifies every JSONL row against the declared source, license, language, and split; rejects path traversal and unapproved rights declarations; and records source hashes, byte sizes, and record counts. It does not download third-party datasets or make legal determinations.
+
+Count tokens using the exact local tokenizer and the same HighNode chat renderer as training:
+
+```bash
+python -m training.count_corpus_tokens --input build/data/train.jsonl --tokenizer build/tokenizer --max-length 2048 --output build/train-token-count.json
+```
+
+This reports untruncated and post-truncation input-token totals. It is not optimizer-processed token accounting; only a verified training run manifest can report tokens actually processed during training. The tokenizer is loaded with `local_files_only=True`, so this command never silently downloads weights or tokenizer assets.
