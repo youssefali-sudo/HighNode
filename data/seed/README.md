@@ -13,6 +13,6 @@ This is a small, deterministic, locally authored seed dataset for validating the
 - `train.jsonl`: 96 records
 - `validation.jsonl`: 16 records
 - `test.jsonl`: 16 records
-- `registry.json`: rights-gated catalog input
+- `registry.json`: rights-gated catalog input (declares both `ar` and `en`)
 
 The dataset is committed as data, not as a trained checkpoint. Run the catalog, corpus audit, sharding, and tokenizer token-count tools before any training run.
