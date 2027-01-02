@@ -256,7 +256,7 @@ def main():
 
     class AccountingTrainer(Trainer):
         def training_step(self, model, inputs, num_items_in_batch=None):
-            token_counter.record(inputs)
+            token_counter.record(dict(inputs))
             parent_step = super().training_step
             if "num_items_in_batch" in inspect.signature(parent_step).parameters:
                 return parent_step(model, inputs, num_items_in_batch)
