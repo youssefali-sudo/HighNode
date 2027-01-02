@@ -42,7 +42,7 @@ The first 1B-class candidate architecture is now specified in [highnode-1b-dense
 
 ## Polyglot development
 
-The repository now includes shared chat-request contract validators in **Python, C++17, Rust, Go, TypeScript/JavaScript, Java 17, and C#/.NET 8**. The new Go, TypeScript, Java, and C# SDK modules validate request shape and generation bounds without making network calls. Their contract tests run in the polyglot GitHub Actions workflow. See [SDK guide](sdk/README.md).
+The repository includes shared chat-request validators in **Python, C++17, Rust, Go, TypeScript/JavaScript, Java 17, C#/.NET 8, Ruby, and Swift**. Python, Go, and TypeScript also provide minimal OpenAI-compatible HTTP clients; other SDK modules currently focus on request validation. See [SDK guide](sdk/README.md). See [SDK guide](sdk/README.md).
 
 ## Core technology
 
@@ -135,7 +135,7 @@ HighNode/
 ├── training/ data/        Training experiments and data pipeline
 ├── evaluation/            Evaluation and comparison tools
 ├── docs/                  Architecture and subsystem specifications
-├── sdk/                   Go, TypeScript, Java, and C# protocol SDKs
+├── sdk/                   Multi-language protocol SDKs and HTTP clients
 ├── assets/branding/       HighNode visual identity
 ├── configs/               Runtime and model configurations
 ├── scripts/               Engineering and research utilities
