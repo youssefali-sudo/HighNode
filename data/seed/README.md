@@ -1,6 +1,6 @@
 # HighNode synthetic seed corpus
 
-This is a small, deterministic, locally authored seed dataset for validating the HighNode data pipeline. It contains 128 examples: 96 train, 16 validation, and 16 test. The examples cover elementary arithmetic, Boolean AND, and uppercase string transformation in Arabic and English.
+This is a small, deterministic, locally authored seed dataset for validating the HighNode data pipeline. It contains 640 examples: 512 train, 64 validation, and 64 test. The examples cover arithmetic, Boolean logic (AND/OR/XOR), string transformations, and simple Python output in Arabic and English.
 
 - License: CC0-1.0 for these original synthetic examples.
 - No third-party corpus was downloaded or copied.
@@ -16,3 +16,5 @@ This is a small, deterministic, locally authored seed dataset for validating the
 - `registry.json`: rights-gated catalog input (declares both `ar` and `en`)
 
 The dataset is committed as data, not as a trained checkpoint. Run the catalog, corpus audit, sharding, and tokenizer token-count tools before any training run.
+
+Regenerate the exact committed files with `python scripts/generate_seed_corpus.py`; CI checks that regeneration produces no diff.
