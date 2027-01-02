@@ -10,7 +10,9 @@ import unicodedata
 
 def script_of(char: str) -> str:
     category = unicodedata.category(char)
-    if category.startswith(("P", "N", "S", "M", "Z")):
+    if category.startswith("M"):
+        return "Inherited"
+    if category.startswith(("P", "N", "S", "Z")):
         return "Common"
     name = unicodedata.name(char, "")
     prefixes = (
