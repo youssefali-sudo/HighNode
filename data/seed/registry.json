@@ -12,7 +12,16 @@
       "path": "train.jsonl",
       "language": "ar,en",
       "domain": "synthetic-basic-reasoning",
-      "split": "train"
+      "split": "train",
+      "rights_basis": "original_synthetic",
+      "consent_status": "not_applicable",
+      "privacy_reviewed": true,
+      "allowed_purposes": [
+        "training",
+        "evaluation",
+        "research"
+      ],
+      "redistribution_allowed": false
     },
     {
       "source_id": "highnode-synthetic-validation",
@@ -25,7 +34,16 @@
       "path": "validation.jsonl",
       "language": "ar,en",
       "domain": "synthetic-basic-reasoning",
-      "split": "validation"
+      "split": "validation",
+      "rights_basis": "original_synthetic",
+      "consent_status": "not_applicable",
+      "privacy_reviewed": true,
+      "allowed_purposes": [
+        "training",
+        "evaluation",
+        "research"
+      ],
+      "redistribution_allowed": false
     },
     {
       "source_id": "highnode-synthetic-test",
@@ -38,7 +56,16 @@
       "path": "test.jsonl",
       "language": "ar,en",
       "domain": "synthetic-basic-reasoning",
-      "split": "test"
+      "split": "test",
+      "rights_basis": "original_synthetic",
+      "consent_status": "not_applicable",
+      "privacy_reviewed": true,
+      "allowed_purposes": [
+        "training",
+        "evaluation",
+        "research"
+      ],
+      "redistribution_allowed": false
     }
   ]
 }
