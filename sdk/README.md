@@ -13,8 +13,7 @@ These packages provide a small, dependency-light implementation of the shared Hi
 | TypeScript / JavaScript | Node.js 22+ | `sdk/typescript` | `npm test` and `npm run typecheck` |
 | Java | 17+ | `sdk/java` | `javac` contract test |
 | C# | .NET 8 | `sdk/csharp` | `dotnet run` contract test |
-| Ruby | 3.3+ | `sdk/ruby` | `ruby sdk/ruby/test/protocol_test.rb
-(cd sdk/swift && swift test)` |
+| Ruby | 3.3+ | `sdk/ruby` | `ruby sdk/ruby/test/protocol_test.rb` |
 | Swift | 5.10+ | `sdk/swift` | `swift test` |
 
 ## Request contract
@@ -32,6 +31,7 @@ javac -d /tmp/highnode-java sdk/java/src/main/java/ai/highnode/protocol/ChatRequ
 java -cp /tmp/highnode-java ai.highnode.protocol.ChatRequestContractTest
 dotnet run --project sdk/csharp/HighNode.Protocol.Tests/HighNode.Protocol.Tests.csproj
 ruby sdk/ruby/test/protocol_test.rb
+(cd sdk/swift && swift test)
 ```
 
 The same checks are automated by [polyglot.yml](../.github/workflows/polyglot.yml).
