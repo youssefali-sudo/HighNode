@@ -35,6 +35,11 @@ jobs:
         run: |
           python -m training.audit_corpus --input training/smoke/train.jsonl --database /tmp/highnode-smoke-audit.sqlite3 --expected-split train --output /tmp/highnode-smoke-audit.json
           python -c "import json; r=json.load(open('/tmp/highnode-smoke-audit.json')); assert r['invalid_records'] == 0 and r['unique_records'] == r['valid_records']"
+      - name: Audit seed train-validation-test leakage
+        run: |
+          python -m training.audit_splits --train data/seed/train.jsonl --validation data/seed/validation.jsonl --test data/seed/test.jsonl --database /tmp/highnode-seed-split-audit.sqlite3 --output /tmp/highnode-seed-split-audit.json
+          python -c "import json; r=json.load(open('/tmp/highnode-seed-split-audit.json')); assert r['cross_split_duplicate_count'] == 0 and not any(r['invalid_records'].values())"
+          python -m unittest discover -s tests -p 'test_audit_splits.py' -v
       - name: Verify deterministic seed corpus generation
         run: |
           python scripts/generate_seed_corpus.py
