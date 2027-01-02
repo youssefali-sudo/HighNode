@@ -104,7 +104,7 @@ def main():
     if args.output:
         destination = Path(args.output)
         destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text(rendered + "\\n", encoding="utf-8")
+        destination.write_text(rendered + "\n", encoding="utf-8")
     print(rendered)
     return 1 if report["invalid_records"] else 0
 
