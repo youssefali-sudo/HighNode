@@ -23,6 +23,27 @@ python -m training.readiness \
   --max-parameters 3000000000
 ```
 
+For large JSONL inputs, split the corpus into bounded files without loading the full corpus into RAM, then train from the verified manifest:
+
+```bash
+python -m training.shard_jsonl \\
+  --input build/data/train.jsonl \\
+  --output-dir build/data/train-shards \\
+  --records-per-shard 100000
+
+python -m training.shards  # library module; validation is also exercised in CI
+python -m training.train \\
+  --model build/model \\
+  --tokenizer build/tokenizer \\
+  --shard-manifest build/data/train-shards/manifest.json \\
+  --validation-file build/data/validation.jsonl \\
+  --output build/checkpoints/highnode-n1 \\
+  --gradient-checkpointing \\
+  --resume-from-checkpoint latest
+```
+
+The trainer verifies every shard's path, checksum, byte count, record count, JSONL structure, and declared split before loading it. The manifest is an integrity index, not a license or quality certificate. The Hugging Face dataset loader still tokenizes/maps the training dataset; this is not yet a fully streaming tokenization/training implementation, so host RAM and preprocessing capacity remain relevant. Checkpoint resume is supported when the output directory contains a valid Trainer checkpoint.
+
 Do not run the 1.5B–3B configuration on a free CPU CI runner: it is likely to exceed available RAM/time and is not a responsible way to claim training. Real training requires a large, documented, properly licensed corpus and accelerator resources sized for the model. No external pretrained weights or remote model downloads are used by this project.
 
 Every checkpoint must retain its HighNode training manifest (`highnode_training_run.json`), tokenizer provenance (`highnode_tokenizer_run.json`), dataset hashes, validation results, and evaluation report. A successful smoke workflow is not a production release or evidence of language capability.
