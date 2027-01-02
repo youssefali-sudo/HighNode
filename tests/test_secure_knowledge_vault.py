@@ -53,10 +53,6 @@ class EncryptedKnowledgeVaultTests(unittest.TestCase):
         vault = EncryptedKnowledgeVault(self.database, "correct-password")
         vault.put("doc-a", title="Title", text="Body")
         with sqlite3.connect(self.database) as db:
-            payload = db.execute(
-                "SELECT payload FROM encrypted_documents WHERE source_id = ?",
-                ("doc-a",),
-            ).fetchone()[0]
             db.execute(
                 "UPDATE encrypted_documents SET source_id = ? WHERE source_id = ?",
                 ("doc-b", "doc-a"),
