@@ -82,9 +82,10 @@ func TestClientRejectsInvalidURLAndTimeout(t *testing.T) {
 
 func TestClientHonorsContextCancellation(t *testing.T) {
 	started := make(chan struct{})
+	release := make(chan struct{})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		close(started)
-		<-r.Context().Done()
+		<-release
 	}))
 	defer server.Close()
 	client, err := NewClient(server.URL, "", 5*time.Second)
@@ -97,4 +98,5 @@ func TestClientHonorsContextCancellation(t *testing.T) {
 	if err := <-done; !errors.Is(err, context.Canceled) {
 		t.Fatalf("expected context cancellation, got %v", err)
 	}
+	close(release)
 }
