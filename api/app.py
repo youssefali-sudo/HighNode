@@ -98,6 +98,7 @@ class ChatMessage(BaseModel):
 
 
 class ChatRequest(BaseModel):
+    model: str = Field(default="highnode-n1", min_length=1, max_length=128)
     mode: Literal["local", "online", "auto"] | None = None
     web_search: bool = False
     allow_remote_data: bool = False
@@ -214,9 +215,21 @@ def readiness(response: Response):
     return {"ready": True, "provider": provider_mode()}
 
 
+@app.get("/v1/models")
+def list_models(authorization: str | None = Header(default=None)):
+    """List the stable model identifier accepted by this API deployment."""
+    require_api_key(authorization)
+    return {
+        "object": "list",
+        "data": [{"id": "highnode-n1", "object": "model", "owned_by": "highnode"}],
+    }
+
+
 @app.post("/v1/chat/completions")
 def chat_completions(req: ChatRequest, authorization: str | None = Header(default=None)):
     require_api_key(authorization)
+    if req.model != "highnode-n1":
+        raise HTTPException(status_code=404, detail="model_not_found")
     messages = [item.model_dump() for item in req.messages]
     sources = []
     if req.web_search:
