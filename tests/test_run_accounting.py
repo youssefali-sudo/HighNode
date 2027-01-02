@@ -1,4 +1,5 @@
 import unittest
+from collections import UserDict
 
 from training.run_accounting import TrainingTokenCounter
 
@@ -13,6 +14,12 @@ class TrainingTokenCounterTests(unittest.TestCase):
         self.assertEqual(counter.input_tokens, 5)
         self.assertEqual(counter.supervised_tokens, 4)
         self.assertEqual(counter.microbatches, 1)
+
+    def test_accepts_mapping_like_batch_objects(self):
+        counter = TrainingTokenCounter()
+        counter.record(UserDict({"attention_mask": [[1, 1, 0]], "labels": [[1, 2, -100]]}))
+        self.assertEqual(counter.input_tokens, 2)
+        self.assertEqual(counter.supervised_tokens, 2)
 
     def test_accumulates_gradient_accumulation_microbatches(self):
         counter = TrainingTokenCounter()
