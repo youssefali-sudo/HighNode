@@ -163,4 +163,6 @@ The counter accepts repeated `--input` arguments or a verified `--shard-manifest
 
 ## Included synthetic seed data
 
-The repository includes `data/seed/` with 96 train, 16 validation, and 16 test examples in Arabic and English. These original CC0-1.0 examples cover elementary arithmetic, Boolean AND, and uppercase string transformations. They are a small pipeline/bootstrap dataset, not a general pretraining corpus. Validate the three files and build the rights-gated catalog before using them. Keep validation and test out of optimizer training.
+The repository includes `data/seed/` with 512 train, 64 validation, and 64 test examples in Arabic and English. These original CC0-1.0 examples cover arithmetic, Boolean logic (AND/OR/XOR), string transformations, and simple Python output. They are a small pipeline/bootstrap dataset, not a general pretraining corpus. Validate the three files and build the rights-gated catalog before using them. Keep validation and test out of optimizer training.
+
+Regenerate the committed deterministic seed files with `python scripts/generate_seed_corpus.py`.
