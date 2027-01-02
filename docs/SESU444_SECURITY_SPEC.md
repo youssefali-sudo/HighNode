@@ -1,57 +1,56 @@
 # SESU444 — Local Security Architecture
 
-**Status: initial Python cryptographic helpers implemented; platform key storage and independent review remain pending. Not a certified cryptographic product.**
+**Status: enhanced Python cryptographic helpers and automated tests; platform key storage and independent review remain pending. Not a certified cryptographic product.**
 
-SESU444 is HighNode's security integration layer. It must use established, reviewed cryptographic implementations. It must not invent a new cipher or claim to be stronger than all existing encryption.
+SESU444 is HighNode's security integration layer. It uses established cryptographic implementations; it does not invent a cipher or claim to be stronger than existing encryption.
 
 ## Cryptographic building blocks
 
-- Authenticated encryption: AES-256-GCM or XChaCha20-Poly1305 from a maintained library.
-- Password-based key derivation: Argon2id with parameters benchmarked for the device and stored with the encrypted record.
-- Public-key signatures: Ed25519 for signed manifests and update verification where appropriate.
+- Authenticated encryption: AES-256-GCM from the maintained cryptography library.
+- Password-based key derivation: Argon2id with explicit, versioned parameters (time cost 3, memory 64 MiB, parallelism 2).
+- Public-key signatures: Ed25519 for signed manifests and update verification.
 - Transport encryption for optional network features: TLS 1.3.
 - Randomness: operating-system cryptographically secure random number generator.
 
-Use a vetted library and its documented nonce/key rules. Never reuse an AEAD nonce with the same key.
+Never reuse an AES-GCM nonce with the same key. The implementation creates a fresh random salt and nonce for every encryption operation.
 
 ## Implemented Python helpers
 
-The initial module is `supy_ai/security/sesu444.py`:
-- AES-256-GCM authenticated encryption with a fresh OS-generated nonce per encryption.
-- Argon2id password-based key derivation with versioned, fixed parameters recorded in the envelope.
-- Associated data support to bind ciphertext to a record or context.
-- Ed25519 manifest signing and verification helpers.
+- supy_ai/security/sesu444.py: AES-256-GCM authenticated encryption, Argon2id derivation, associated-data binding, Ed25519 signatures, and password-protected Ed25519 private-key export/import.
+- supy_ai/security/codec.py: strict canonical unpadded Base64URL encoding/decoding and deterministic UTF-8 JSON serialization.
+- Envelope parsing rejects duplicate JSON keys, unknown fields, non-canonical Base64 fields, incorrect lengths, unsupported versions, and oversized inputs.
+- Authentication failures use a single authentication_failed error rather than disclosing which authentication input was wrong.
 
-Install the optional dependencies with `python -m pip install -e ".[security]"`. The envelope is versioned so future migrations can be explicit. Callers remain responsible for password UX, secure key storage, recovery, and lifecycle management.
+Install dependencies with python -m pip install -e ".[security]".
 
-## Key hierarchy
+Example:
 
-- Device-protected root material is held by the operating system keystore when available.
-- Per-purpose data-encryption keys are derived or wrapped under the root key.
+    from supy_ai.security.sesu444 import (
+        generate_signing_keypair,
+        protect_ed25519_private_key,
+        unprotect_ed25519_private_key,
+    )
+
+    private_key, public_key = generate_signing_keypair()
+    protected = protect_ed25519_private_key(private_key, "use-a-strong-user-passphrase")
+    restored = unprotect_ed25519_private_key(protected, "use-a-strong-user-passphrase")
+    assert restored == private_key
+
+The protected key wrapper is still a file containing encrypted key material; its password must not be stored beside it. Losing the password means the key cannot be recovered. Applications must not log the plaintext key or password.
+
+## Key hierarchy and platform integration
+
+- Device-protected root material should be held by the operating system keystore when available.
+- Per-purpose data-encryption keys should be derived or wrapped under the root key.
 - User passwords are not encryption keys directly; Argon2id derives a key-encryption key.
-- Recovery keys, if offered, are generated locally and shown once with clear recovery warnings.
-- Key rotation and revocation are versioned operations.
-- Keys and plaintext secrets must never be committed to the repository, logs, crash reports, or model prompts.
-
-## Platform integration
-
-- Android: Android Keystore; prefer hardware-backed keys when the device supports them, and report when it does not.
-- Windows: DPAPI / Windows Credential Manager for protected secrets.
-- Other platforms: use the platform's secure storage API; do not silently fall back to plaintext.
+- Android: Android Keystore; prefer hardware-backed keys when supported and report when not.
+- Windows: DPAPI / Windows Credential Manager.
+- Other platforms: use the platform secure-storage API; do not silently fall back to plaintext.
 
 ## Threat boundaries
 
-SESU444 protects data at rest and in transit and helps enforce local access controls. It cannot protect plaintext from a compromised device, malware running with the user's privileges, screenshots, an unlocked session, weak recovery practices, or a user who intentionally exports data.
+SESU444 helps protect data at rest and verify signed data. It cannot protect plaintext from a compromised device, malware running with the user's privileges, screenshots, an unlocked session, weak recovery practices, or intentional export. The Python helpers do not themselves integrate Android Keystore, DPAPI, or a hardware security module.
 
-## Open-source security process
+## Security process and release gate
 
-- Publish threat model, supported algorithms, dependency versions, and reproducible tests.
-- Run dependency and static-analysis checks in CI.
-- Add known-answer tests, tamper tests, nonce-handling tests, key-rotation tests, and platform storage tests.
-- Provide SECURITY.md with a private vulnerability-reporting route.
-- Require independent review before claiming production security.
-- Do not describe the system as unhackable or "stronger than any encryption."
-
-## Release gate
-
-SESU444 must not be marked production-ready until implementation, tests, platform review, and an independent security assessment are complete.
+CI runs cryptographic unit tests and dependency vulnerability auditing. Further work is required for known-answer vectors, cross-language compatibility, key rotation/revocation, platform keystore integration, fuzzing, and independent security review. Do not call SESU444 production-ready, certified, unhackable, or stronger than all other encryption until those gates are independently satisfied.
