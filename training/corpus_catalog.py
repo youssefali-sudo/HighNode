@@ -11,6 +11,8 @@ from supy_ai.data.validate import validate_record
 REQUIRED = {
     "source_id", "name", "url", "license", "rights_reviewed",
     "training_allowed", "retrieved_at", "path", "language", "domain", "split",
+    "rights_basis", "consent_status", "privacy_reviewed", "allowed_purposes",
+    "redistribution_allowed",
 }
 
 
@@ -37,6 +39,29 @@ def _validate_metadata(source, index):
         raise ValueError(f"source_{index}_license_not_verified")
     if source["rights_reviewed"] is not True or source["training_allowed"] is not True:
         raise ValueError(f"source_{index}_rights_gate_not_approved")
+    if source["rights_basis"] not in {
+        "original_synthetic", "public_domain", "permissive_license",
+        "explicit_permission", "user_provided_permission",
+    }:
+        raise ValueError(f"source_{index}_invalid_rights_basis")
+    if source["consent_status"] not in {
+        "not_applicable", "explicit_consent", "public_domain_or_license_basis",
+    }:
+        raise ValueError(f"source_{index}_invalid_consent_status")
+    if source["privacy_reviewed"] is not True:
+        raise ValueError(f"source_{index}_privacy_review_required")
+    if source["redistribution_allowed"] not in (True, False):
+        raise ValueError(f"source_{index}_invalid_redistribution_flag")
+    purposes = source["allowed_purposes"]
+    if (
+        not isinstance(purposes, list) or not purposes
+        or any(item not in {"training", "evaluation", "research", "redistribution"} for item in purposes)
+        or len(set(purposes)) != len(purposes)
+        or "training" not in purposes
+    ):
+        raise ValueError(f"source_{index}_training_purpose_not_explicitly_allowed")
+    if source["redistribution_allowed"] and "redistribution" not in purposes:
+        raise ValueError(f"source_{index}_redistribution_purpose_mismatch")
     if source["split"] not in {"train", "validation", "test"}:
         raise ValueError(f"source_{index}_invalid_split")
     try:
@@ -115,6 +140,11 @@ def build_catalog(registry_path, output_path):
             "license": source["license"],
             "rights_reviewed": True,
             "training_allowed": True,
+            "rights_basis": source["rights_basis"],
+            "consent_status": source["consent_status"],
+            "privacy_reviewed": True,
+            "allowed_purposes": source["allowed_purposes"],
+            "redistribution_allowed": source["redistribution_allowed"],
             "retrieved_at": source["retrieved_at"],
             "path": source["path"],
             "sha256": actual_hash,
