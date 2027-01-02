@@ -26,22 +26,38 @@ python -m training.readiness \
 For large JSONL inputs, split the corpus into bounded files without loading the full corpus into RAM, then train from the verified manifest:
 
 ```bash
-python -m training.shard_jsonl \\
-  --input build/data/train.jsonl \\
-  --output-dir build/data/train-shards \\
+python -m training.shard_jsonl \
+  --input build/data/train.jsonl \
+  --output-dir build/data/train-shards \
   --records-per-shard 100000
 
-python -m training.train \\
-  --model build/model \\
-  --tokenizer build/tokenizer \\
-  --shard-manifest build/data/train-shards/manifest.json \\
-  --validation-file build/data/validation.jsonl \\
-  --output build/checkpoints/highnode-n1 \\
-  --gradient-checkpointing \\
+python -m training.train \
+  --model build/model \
+  --tokenizer build/tokenizer \
+  --shard-manifest build/data/train-shards/manifest.json \
+  --validation-file build/data/validation.jsonl \
+  --output build/checkpoints/highnode-n1 \
+  --gradient-checkpointing \
   --resume-from-checkpoint latest
 ```
 
-The trainer verifies every shard's path, checksum, byte count, record count, JSONL structure, and declared split before loading it. The manifest is an integrity index, not a license or quality certificate. The run manifest also records deterministic post-truncation input-token counts for train and validation, supervised-token counts when assistant-only loss is enabled, and a fingerprint of the prepared token rows. These counts describe the dataset passed to Trainer; they are not a claim of tokens-per-second throughput or a trillion-token training run.\n\n The Hugging Face dataset loader still tokenizes/maps the training dataset; this is not yet a fully streaming tokenization/training implementation, so host RAM and preprocessing capacity remain relevant. Checkpoint resume is supported when the output directory contains a valid Trainer checkpoint.
+For corpora that should be tokenized on demand, enable the opt-in streaming path with a finite step budget:
+
+```bash
+python -m training.train \
+  --model build/model \
+  --tokenizer build/tokenizer \
+  --shard-manifest build/data/train-shards/manifest.json \
+  --validation-file build/data/validation.jsonl \
+  --output build/checkpoints/highnode-n1-stream \
+  --streaming \
+  --max-steps 10000 \
+  --gradient-checkpointing
+```
+
+Streaming mode uses the Hugging Face IterableDataset JSON loader and applies chat rendering/tokenization on iteration, rather than materializing the complete tokenized dataset. A positive `--max-steps` is mandatory because an iterable input has no reliable epoch length. Streaming checkpoint resume is deliberately rejected until data-position and worker-state restoration have been validated. The local shard manifest is still fully checked for hashes, structure, and counts before training; streaming reduces tokenized-dataset memory use, not the cost of that integrity scan. The stream currently traverses shards in source order; it does not yet provide a validated global shuffle or distributed resume guarantee.
+
+The trainer verifies every shard's path, checksum, byte count, record count, JSONL structure, and declared split before loading it. The manifest is an integrity index, not a license or quality certificate. The run manifest also records deterministic post-truncation input-token counts for train and validation, supervised-token counts when assistant-only loss is enabled, and a fingerprint of the prepared token rows. These counts describe the dataset passed to Trainer; they are not a claim of tokens-per-second throughput or a trillion-token training run.
 
 Do not run the 1.5B–3B configuration on a free CPU CI runner: it is likely to exceed available RAM/time and is not a responsible way to claim training. Real training requires a large, documented, properly licensed corpus and accelerator resources sized for the model. No external pretrained weights or remote model downloads are used by this project.
 
