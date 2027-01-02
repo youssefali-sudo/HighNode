@@ -69,7 +69,7 @@ export class HighNodeClient {
   private readonly fetchImpl: typeof fetch;
 
   constructor(options: HighNodeClientOptions) {
-    const normalized = options.baseUrl.trim().replace(/\\/+$/, "");
+    const normalized = options.baseUrl.trim().replace(/\/+$/, "");
     let parsed: URL;
     try {
       parsed = new URL(normalized);
