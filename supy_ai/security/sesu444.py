@@ -17,6 +17,12 @@ _KDF_PARALLELISM = 2
 _KEY_BYTES = 32
 _SALT_BYTES = 16
 _NONCE_BYTES = 12
+_MAX_ENVELOPE_BYTES = 25_000_000
+_ED25519_KEY_AAD = b"HighNode:SESU444:Ed25519-private-key:v1"
+_ENVELOPE_KEYS = {
+    "format", "version", "algorithm", "kdf", "kdf_parameters",
+    "salt", "nonce", "ciphertext",
+}
 
 
 def _crypto():
@@ -51,9 +57,38 @@ def _unb64(value: Any, field: str) -> bytes:
     if not isinstance(value, str):
         raise ValueError(f"invalid_envelope_{field}")
     try:
-        return base64.b64decode(value.encode("ascii"), altchars=b"-_", validate=True)
+        raw = value.encode("ascii")
+        decoded = base64.b64decode(raw, altchars=b"-_", validate=True)
+        if _b64(decoded) != value:
+            raise ValueError
+        return decoded
     except (ValueError, UnicodeEncodeError) as exc:
         raise ValueError(f"invalid_envelope_{field}") from exc
+
+
+def _reject_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate_json_key")
+        result[key] = value
+    return result
+
+
+def _parse_json_object(data: bytes, *, max_bytes: int) -> dict[str, Any]:
+    if not isinstance(data, bytes) or len(data) > max_bytes:
+        raise ValueError("invalid_envelope_size")
+    try:
+        value = json.loads(
+            data.decode("utf-8"),
+            object_pairs_hook=_reject_duplicate_keys,
+            parse_constant=lambda _value: (_ for _ in ()).throw(ValueError("invalid_json_constant")),
+        )
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("invalid_envelope_json") from exc
+    if not isinstance(value, dict):
+        raise ValueError("invalid_envelope")
+    return value
 
 
 def encrypt_bytes(plaintext: bytes, password: str, *, associated_data: bytes = b"") -> bytes:
@@ -86,16 +121,11 @@ def encrypt_bytes(plaintext: bytes, password: str, *, associated_data: bytes = b
 
 def decrypt_bytes(envelope_bytes: bytes, password: str, *, associated_data: bytes = b"") -> bytes:
     """Authenticate and decrypt a SESU444 v1 envelope."""
-    if not isinstance(envelope_bytes, bytes) or len(envelope_bytes) > 25_000_000:
-        raise ValueError("invalid_envelope_size")
     if not isinstance(associated_data, bytes):
         raise TypeError("associated_data_must_be_bytes")
-    try:
-        envelope = json.loads(envelope_bytes.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise ValueError("invalid_envelope_json") from exc
-    if not isinstance(envelope, dict):
-        raise ValueError("invalid_envelope")
+    envelope = _parse_json_object(envelope_bytes, max_bytes=_MAX_ENVELOPE_BYTES)
+    if set(envelope) != _ENVELOPE_KEYS:
+        raise ValueError("invalid_envelope_fields")
     if (
         envelope.get("format") != "SESU444"
         or type(envelope.get("version")) is not int or envelope.get("version") != 1
@@ -121,7 +151,6 @@ def decrypt_bytes(envelope_bytes: bytes, password: str, *, associated_data: byte
     try:
         return AESGCM(key).decrypt(nonce, ciphertext, associated_data)
     except InvalidTag as exc:
-        # Do not reveal whether the password, nonce, ciphertext or AAD was wrong.
         raise ValueError("authentication_failed") from exc
 
 
@@ -143,6 +172,47 @@ def generate_signing_keypair() -> tuple[bytes, bytes]:
         format=serialization.PublicFormat.Raw,
     )
     return private_bytes, public_bytes
+
+
+def protect_ed25519_private_key(private_key: bytes, password: str) -> bytes:
+    """Password-protect a raw Ed25519 private key before storing or exporting it."""
+    try:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        Ed25519PrivateKey.from_private_bytes(private_key)
+    except ImportError as exc:
+        raise RuntimeError("SESU444 requires the optional 'security' dependencies") from exc
+    except (TypeError, ValueError) as exc:
+        raise ValueError("invalid_ed25519_private_key") from exc
+    encrypted = encrypt_bytes(private_key, password, associated_data=_ED25519_KEY_AAD)
+    wrapper = {
+        "format": "SESU444-KEY",
+        "version": 1,
+        "key_type": "Ed25519",
+        "payload": _b64(encrypted),
+    }
+    return json.dumps(wrapper, separators=(",", ":"), sort_keys=True).encode("utf-8")
+
+
+def unprotect_ed25519_private_key(protected_key: bytes, password: str) -> bytes:
+    """Recover and validate an Ed25519 private key from a SESU444 key wrapper."""
+    wrapper = _parse_json_object(protected_key, max_bytes=1_000_000)
+    if (
+        set(wrapper) != {"format", "version", "key_type", "payload"}
+        or wrapper.get("format") != "SESU444-KEY"
+        or type(wrapper.get("version")) is not int or wrapper.get("version") != 1
+        or wrapper.get("key_type") != "Ed25519"
+    ):
+        raise ValueError("unsupported_protected_key")
+    encrypted = _unb64(wrapper.get("payload"), "payload")
+    private_key = decrypt_bytes(encrypted, password, associated_data=_ED25519_KEY_AAD)
+    try:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        Ed25519PrivateKey.from_private_bytes(private_key)
+    except ImportError as exc:
+        raise RuntimeError("SESU444 requires the optional 'security' dependencies") from exc
+    except (TypeError, ValueError) as exc:
+        raise ValueError("invalid_ed25519_private_key") from exc
+    return private_key
 
 
 def sign_manifest(private_key: bytes, manifest: bytes) -> bytes:
