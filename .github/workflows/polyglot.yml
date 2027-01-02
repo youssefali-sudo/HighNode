@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: supy-ai-polyglot-${{ github.ref }}
+  group: highnode-polyglot-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   cpp-runtime:
@@ -27,3 +27,53 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Test policy boundary
         run: cargo test --manifest-path security/rust/Cargo.toml
+
+  go-sdk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Test Go protocol SDK
+        run: cd sdk/go && go test ./...
+
+  typescript-sdk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: sdk/typescript/package.json
+      - name: Install TypeScript SDK dependencies
+        run: cd sdk/typescript && npm install
+      - name: Type-check TypeScript SDK
+        run: cd sdk/typescript && npm run typecheck
+      - name: Test TypeScript SDK
+        run: cd sdk/typescript && npm test
+
+  java-sdk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Compile Java SDK and contract tests
+        run: |
+          mkdir -p build/java
+          javac -d build/java sdk/java/src/main/java/ai/highnode/protocol/ChatRequest.java sdk/java/src/test/java/ai/highnode/protocol/ChatRequestContractTest.java
+          java -cp build/java ai.highnode.protocol.ChatRequestContractTest
+
+  csharp-sdk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build and test C# protocol SDK
+        run: dotnet run --project sdk/csharp/HighNode.Protocol.Tests/HighNode.Protocol.Tests.csproj
