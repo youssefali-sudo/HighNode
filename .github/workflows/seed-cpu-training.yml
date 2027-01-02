@@ -45,7 +45,6 @@ jobs:
         run: |
           python -m tokenizer.train_tokenizer \
             --input data/seed/train.jsonl \
-            --input data/seed/validation.jsonl \
             --output /tmp/highnode-seed-tokenizer \
             --vocab-size 320 \
             --min-frequency 2
