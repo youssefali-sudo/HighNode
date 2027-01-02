@@ -23,6 +23,18 @@ python -m training.readiness \
   --max-parameters 3000000000
 ```
 
+Before sharding or training a large corpus, run the disk-backed audit. It validates every record, reports license/source/language/split counts, and detects exact duplicate conversations without retaining all hashes in RAM:
+
+```bash
+python -m training.audit_corpus \
+  --input build/data/train.jsonl \
+  --database build/audits/train-dedup.sqlite3 \
+  --expected-split train \
+  --output build/audits/train-report.json
+```
+
+The SQLite index is an audit artifact, not training data. Use a fresh database path for each run; existing files are never overwritten. Exact duplicate detection does not identify paraphrases or prove license compliance. Review source terms and provenance independently.
+
 For large JSONL inputs, split the corpus into bounded files without loading the full corpus into RAM, then train from the verified manifest:
 
 ```bash
