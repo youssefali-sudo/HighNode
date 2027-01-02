@@ -58,5 +58,4 @@ class TrainingTokenCounter:
             "training_input_tokens_consumed": totals[0],
             "training_supervised_tokens_consumed": totals[1],
             "training_microbatches": totals[2],
-            "count_scope": "this_training_invocation_across_all_distributed_workers",
         }
