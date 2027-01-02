@@ -31,6 +31,10 @@ jobs:
           python scripts/validate_dataset.py --input data/examples/sample.jsonl
           python scripts/validate_dataset.py --input training/smoke/train.jsonl
           python scripts/validate_dataset.py --input training/smoke/validation.jsonl
+      - name: Audit smoke corpus with disk-backed deduplication
+        run: |
+          python -m training.audit_corpus --input training/smoke/train.jsonl --database /tmp/highnode-smoke-audit.sqlite3 --expected-split train --output /tmp/highnode-smoke-audit.json
+          python -c "import json; r=json.load(open('/tmp/highnode-smoke-audit.json')); assert r['invalid_records'] == 0 and r['unique_records'] == r['valid_records']"
       - name: Validate sharded training input pipeline
         run: |
           python -m training.shard_jsonl --input training/smoke/train.jsonl --output-dir /tmp/highnode-shards --records-per-shard 1
