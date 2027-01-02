@@ -15,7 +15,7 @@
 [![Android](https://img.shields.io/badge/ANDROID-CLIENT-3DDC84?style=flat-square&logo=android&logoColor=white)](android/)
 [![Windows](https://img.shields.io/badge/WINDOWS-CLIENT-0078D4?style=flat-square&logo=windows&logoColor=white)](desktop/)
 
-[Website](index.html) · [Brand Identity](docs/BRAND_IDENTITY.md) · [Architecture](docs/PRODUCT_ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Model Research](training/HIGHNODE_N1_MASTER_PLAN.md) · [Security](docs/SESU444_SECURITY_SPEC.md) · [Knowledge Engine](docs/SUSU666_SPEC.md) · [Issues](https://github.com/youssefali-sudo/HighNode/issues)
+[API Quickstart](docs/API_QUICKSTART.md) · [SDK guide](sdk/README.md) · [Website](index.html) · [Brand Identity](docs/BRAND_IDENTITY.md) · [Architecture](docs/PRODUCT_ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Model Research](training/HIGHNODE_N1_MASTER_PLAN.md) · [Security](docs/SESU444_SECURITY_SPEC.md) · [Knowledge Engine](docs/SUSU666_SPEC.md) · [Issues](https://github.com/youssefali-sudo/HighNode/issues)
 
 </div>
 
@@ -68,6 +68,10 @@ These are implementation components at different maturity levels. Their presence
 </div>
 
 **Important:** Android and Windows clients do not bundle model weights. They connect to a separately hosted HighNode inference API. There is currently no public production inference endpoint supplied by this repository. Build artifacts are development/test builds unless explicitly marked and signed as releases.
+
+### Get started with the HighNode API
+
+See the [API Quickstart](docs/API_QUICKSTART.md) for API-key generation, authenticated requests, Python/JavaScript examples, and the interactive OpenAPI docs served at `/docs`. The repository does not currently provide a shared public API endpoint or hosted key-issuance portal; each deployment operator configures and distributes keys securely.
 
 ### Run the API with Docker
 
