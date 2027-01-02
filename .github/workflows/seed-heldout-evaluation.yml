@@ -1,0 +1,82 @@
+name: HighNode Seed Held-Out Evaluation
+
+on:
+  workflow_run:
+    workflows: ["HighNode seed CPU training"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  evaluate:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Download the exact checkpoint from the completed training run
+        uses: actions/download-artifact@v4
+        with:
+          name: highnode-n1-seed-cpu-${{ github.event.workflow_run.run_number }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: artifacts/checkpoint
+
+      - name: Install local inference runtime
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[inference]"
+
+      - name: Convert held-out split to the independent evaluation protocol
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          source = Path("data/seed/test.jsonl")
+          target = Path("artifacts/heldout-evaluation.jsonl")
+          target.parent.mkdir(parents=True, exist_ok=True)
+          count = 0
+          with source.open(encoding="utf-8") as src, target.open("w", encoding="utf-8") as dst:
+              for line_number, line in enumerate(src, 1):
+                  row = json.loads(line)
+                  messages = row["messages"]
+                  user = next(m["content"] for m in messages if m["role"] == "user")
+                  assistant = next(m["content"] for m in messages if m["role"] == "assistant")
+                  case = {
+                      "id": row["task_id"],
+                      "category": f'{row["language"]}_{row["category"]}',
+                      "prompt": user,
+                      "reference": assistant,
+                  }
+                  dst.write(json.dumps(case, ensure_ascii=False) + "\\n")
+                  count += 1
+          assert count == 64, f"Expected 64 untouched test examples, got {count}"
+          print(f"Prepared {count} held-out cases; no test rows were used for optimizer training.")
+          PY
+
+      - name: Evaluate held-out test examples with the trained checkpoint
+        run: |
+          python scripts/evaluate_local.py \\
+            --checkpoint artifacts/checkpoint \\
+            --input artifacts/heldout-evaluation.jsonl \\
+            --output artifacts/heldout-evaluation-report.json \\
+            --max-new-tokens 32
+
+      - name: Upload held-out evaluation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: highnode-seed-heldout-evaluation-${{ github.event.workflow_run.run_number }}
+          path: artifacts/heldout-evaluation-report.json
+          if-no-files-found: error
+          retention-days: 30
