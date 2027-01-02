@@ -34,6 +34,11 @@ class ApiContractTests(unittest.TestCase):
             with self.assertRaisesRegex(api_module.HTTPException, "invalid_api_credentials"):
                 api_module.require_api_key("Bearer not-a-key")
 
+    def test_non_ascii_api_key_is_rejected_without_server_error(self):
+        with patch.dict("os.environ", {"HighNode_AI_API_KEYS": "key-one"}, clear=True):
+            with self.assertRaisesRegex(api_module.HTTPException, "invalid_api_credentials"):
+                api_module.require_api_key("Bearer مفتاح")
+
     def test_unknown_model_is_rejected_before_generation(self):
         request = api_module.ChatRequest(
             model="not-a-highnode-model",
