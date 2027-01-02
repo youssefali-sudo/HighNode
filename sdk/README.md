@@ -13,7 +13,9 @@ These packages provide a small, dependency-light implementation of the shared Hi
 | TypeScript / JavaScript | Node.js 22+ | `sdk/typescript` | `npm test` and `npm run typecheck` |
 | Java | 17+ | `sdk/java` | `javac` contract test |
 | C# | .NET 8 | `sdk/csharp` | `dotnet run` contract test |
-| Ruby | 3.3+ | `sdk/ruby` | `ruby sdk/ruby/test/protocol_test.rb` |
+| Ruby | 3.3+ | `sdk/ruby` | `ruby sdk/ruby/test/protocol_test.rb
+(cd sdk/swift && swift test)` |
+| Swift | 5.10+ | `sdk/swift` | `swift test` |
 
 ## Request contract
 
