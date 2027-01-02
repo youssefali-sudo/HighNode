@@ -24,6 +24,7 @@ This roadmap separates implemented engineering from research goals. A checked bo
 
 - [x] Web research adapter with bounded retrieval and untrusted-source handling
 - [x] Rust deny-by-default untrusted-intent policy gate
+- [x] Shared request-contract SDKs and tests for Go, TypeScript, Java 17, and C#/.NET 8
 - [ ] Typed tool registry with explicit capability grants, timeouts, and audit records
 - [ ] GitHub App/OAuth integration, initially read-only and repository-scoped
 - [ ] User-reviewed diffs and explicit approval before repository writes
