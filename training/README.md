@@ -159,3 +159,8 @@ python -m training.count_corpus_tokens --shard-manifest build/data/train-shards/
 ```
 
 The counter accepts repeated `--input` arguments or a verified `--shard-manifest`; it validates each shard manifest and reports per-file plus aggregate untruncated and post-truncation input-token totals. It is not optimizer-processed token accounting; only a verified training run manifest can report tokens actually processed during training. The tokenizer is loaded with `local_files_only=True`, so this command never silently downloads weights or tokenizer assets.
+
+
+## Included synthetic seed data
+
+The repository includes `data/seed/` with 96 train, 16 validation, and 16 test examples in Arabic and English. These original CC0-1.0 examples cover elementary arithmetic, Boolean AND, and uppercase string transformations. They are a small pipeline/bootstrap dataset, not a general pretraining corpus. Validate the three files and build the rights-gated catalog before using them. Keep validation and test out of optimizer training.
