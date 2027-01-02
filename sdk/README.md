@@ -10,7 +10,7 @@ These packages provide a small, dependency-light implementation of the shared Hi
 | C++ | C++17 | `runtime/cpp` | CTest |
 | Rust | Stable | `security/rust` | Cargo test |
 | Go | 1.22+ | `sdk/go` | `go test ./...` |
-| TypeScript / JavaScript | Node.js 22+ | `sdk/typescript` | `npm test` and `npm run typecheck` |
+| TypeScript / JavaScript | Node.js 22+ | `sdk/typescript` | `npm test` and `npm run typecheck`; includes HTTP transport client |
 | Java | 17+ | `sdk/java` | `javac` contract test |
 | C# | .NET 8 | `sdk/csharp` | `dotnet run` contract test |
 | Ruby | 3.3+ | `sdk/ruby` | `ruby sdk/ruby/test/protocol_test.rb` |
@@ -20,7 +20,26 @@ These packages provide a small, dependency-light implementation of the shared Hi
 
 A request contains a non-empty model identifier and between 1 and 256 messages. Each message has a role of `system`, `user`, or `assistant` and non-empty text content. Temperature is finite and in the inclusive range 0–2. `max_tokens` is in the inclusive range 0–8192; zero means that the caller leaves the limit to the server/runtime configuration.
 
-Validators return stable error identifiers rather than sending requests or executing tools. They are suitable for client-side preflight checks, not a replacement for server-side validation, authentication, authorization, rate limiting, or safety policy.
+Validators return stable error identifiers. The TypeScript package also includes a minimal HTTP transport for the OpenAI-compatible `/v1/chat/completions` route, with request validation, bearer-token support, bounded error bodies, and a timeout. It does not execute local tools or code. Client-side validation is not a replacement for server-side validation, authentication, authorization, rate limiting, or safety policy.
+
+## TypeScript transport example
+
+```ts
+import { HighNodeClient } from "@highnode/protocol";
+
+const client = new HighNodeClient({
+  baseUrl: "https://YOUR-HIGHNODE-ENDPOINT",
+  apiKey: process.env.HIGHNODE_API_KEY,
+  timeoutMs: 30_000,
+});
+
+const result = await client.createChatCompletion({
+  model: "highnode-n1",
+  messages: [{ role: "user", content: "مرحبا" }],
+});
+```
+
+Keep API keys on trusted server-side environments; do not embed secrets in public browser applications.
 
 ## Run tests
 
