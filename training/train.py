@@ -305,6 +305,13 @@ def main():
     if not trainer.is_world_process_zero():
         return 0
     output.mkdir(parents=True, exist_ok=True)
+    from training.checkpoint_integrity import discover_weight_files
+    try:
+        checkpoint_weight_files = discover_weight_files(output)
+    except (OSError, ValueError):
+        # Keep the training manifest honest; the standalone verifier will reject
+        # a run whose weight inventory could not be established.
+        checkpoint_weight_files = []
     metadata = {
         "format_version": 1,
         "project": "HighNode",
@@ -328,6 +335,7 @@ def main():
         "dataset_token_inventory": token_accounting,
         "actual_training_token_accounting": actual_training_tokens,
         "cumulative_training_token_accounting": cumulative_training_tokens,
+        "checkpoint_weight_files": checkpoint_weight_files,
         "prior_checkpoint_ledger_loaded": prior_ledger is not None,
         "token_accounting_note": (
             "Invocation counts cover this training invocation. Cumulative counts "
