@@ -22,8 +22,10 @@ def audit_jsonl(input_path, database_path, expected_split=None):
     input_path = Path(input_path)
     database_path = Path(database_path)
     database_path.parent.mkdir(parents=True, exist_ok=True)
+    if database_path.resolve() == input_path.resolve():
+        raise ValueError("database_path_must_differ_from_input")
     if database_path.exists():
-        database_path.unlink()
+        raise FileExistsError(f"audit_database_already_exists:{database_path}")
     digest = hashlib.sha256()
     records = invalid = duplicates = 0
     languages, licenses, sources, splits = Counter(), Counter(), Counter(), Counter()
