@@ -1,4 +1,7 @@
-"""Reproducible local causal-LM training; never downloads model or dataset inputs."""
+"""Reproducible local causal-LM training; never downloads model or dataset inputs.
+
+HighNode CPU seed training uses this same verified entry point.
+"""
 import argparse
 import hashlib
 import inspect
