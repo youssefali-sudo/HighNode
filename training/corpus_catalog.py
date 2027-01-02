@@ -39,23 +39,23 @@ def _validate_metadata(source, index):
         raise ValueError(f"source_{index}_license_not_verified")
     if source["rights_reviewed"] is not True or source["training_allowed"] is not True:
         raise ValueError(f"source_{index}_rights_gate_not_approved")
-    if source["rights_basis"] not in {
+    if not isinstance(source["rights_basis"], str) or source["rights_basis"] not in {
         "original_synthetic", "public_domain", "permissive_license",
         "explicit_permission", "user_provided_permission",
     }:
         raise ValueError(f"source_{index}_invalid_rights_basis")
-    if source["consent_status"] not in {
+    if not isinstance(source["consent_status"], str) or source["consent_status"] not in {
         "not_applicable", "explicit_consent", "public_domain_or_license_basis",
     }:
         raise ValueError(f"source_{index}_invalid_consent_status")
     if source["privacy_reviewed"] is not True:
         raise ValueError(f"source_{index}_privacy_review_required")
-    if source["redistribution_allowed"] not in (True, False):
+    if type(source["redistribution_allowed"]) is not bool:
         raise ValueError(f"source_{index}_invalid_redistribution_flag")
     purposes = source["allowed_purposes"]
     if (
         not isinstance(purposes, list) or not purposes
-        or any(item not in {"training", "evaluation", "research", "redistribution"} for item in purposes)
+        or any(not isinstance(item, str) or item not in {"training", "evaluation", "research", "redistribution"} for item in purposes)
         or len(set(purposes)) != len(purposes)
         or "training" not in purposes
     ):
