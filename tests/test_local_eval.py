@@ -46,7 +46,7 @@ class LocalEvaluationTests(unittest.TestCase):
 
     def test_numeric_tasks_accept_clear_final_scalar_with_formatting(self):
         case = {"category": "ar_arithmetic", "reference": "4"}
-        self.assertTrue(accepted_answer("The answer is:\\n4.", case))
+        self.assertTrue(accepted_answer("The answer is:\n4.", case))
         self.assertTrue(accepted_answer("٤", case))
         self.assertFalse(accepted_answer("I think 4 but maybe 5", case))
 
