@@ -65,12 +65,17 @@ def language_from_category(category):
 
 def _numeric_answer(value):
     """Extract a scalar numeric answer only when the whole/final line is numeric."""
-    normalized = normalize_answer(value)
-    lines = [line.strip() for line in normalized.splitlines() if line.strip()]
+    if not isinstance(value, str):
+        return None
+    raw = unicodedata.normalize("NFKC", value).casefold()
+    digits = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+    raw = raw.translate(digits).replace("ـ", "")
+    lines = [line.strip() for line in raw.splitlines() if line.strip()]
     if not lines:
         return None
     candidate = lines[-1]
     candidate = re.sub(r"^(?:answer|result|output|الناتج|الإجابة)\\s*[:：=]?\\s*", "", candidate)
+    candidate = candidate.strip().strip(".,،؛; ")
     candidate = candidate.replace(",", "")
     return candidate if re.fullmatch(r"[+-]?\\d+(?:\\.\\d+)?", candidate) else None
 
