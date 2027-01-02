@@ -28,6 +28,10 @@ class UnicodeCoverageAuditTests(unittest.TestCase):
         self.assertEqual(script_of(" "), "Common")
         self.assertEqual(script_of("7"), "Common")
 
+    def test_combining_diacritics_are_inherited(self):
+        self.assertEqual(script_of("\u064e"), "Inherited")
+        self.assertEqual(script_of("\u0301"), "Inherited")
+
 
 if __name__ == "__main__":
     unittest.main()
