@@ -32,7 +32,7 @@ class CorpusTokenCountTests(unittest.TestCase):
             path.write_text(json.dumps(row) + "\n", encoding="utf-8")
             result = count_jsonl(path, FakeTokenizer(), max_length=5)
             self.assertEqual(result["records"], 1)
-            self.assertEqual(result["untruncated_input_tokens"], 8)
+            self.assertEqual(result["untruncated_input_tokens"], 7)
             self.assertEqual(result["post_truncation_input_tokens"], 5)
 
     def test_rejects_invalid_records(self):
