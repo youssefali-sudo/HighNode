@@ -59,7 +59,7 @@ jobs:
                       "prompt": user,
                       "reference": assistant,
                   }
-                  dst.write(json.dumps(case, ensure_ascii=False) + "\\n")
+                  dst.write(json.dumps(case, ensure_ascii=False) + "\n")
                   count += 1
           assert count == 64, f"Expected 64 untouched test examples, got {count}"
           print(f"Prepared {count} held-out cases; no test rows were used for optimizer training.")
