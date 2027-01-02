@@ -1,4 +1,5 @@
 name: HighNode seed CPU training
+# Re-run after the held-out evaluation workflow correction.
 
 on:
   workflow_dispatch:
