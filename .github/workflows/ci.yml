@@ -31,6 +31,10 @@ jobs:
           python scripts/validate_dataset.py --input data/examples/sample.jsonl
           python scripts/validate_dataset.py --input training/smoke/train.jsonl
           python scripts/validate_dataset.py --input training/smoke/validation.jsonl
+      - name: Validate sharded training input pipeline
+        run: |
+          python -m training.shard_jsonl --input training/smoke/train.jsonl --output-dir /tmp/highnode-shards --records-per-shard 1
+          python -c "from training.shards import load_shard_manifest; r=load_shard_manifest('/tmp/highnode-shards/manifest.json', expected_split='train'); assert r['records'] > 0 and len(r['paths']) > 0"
       - name: Validate evaluation and tokenizer fixtures
         run: |
           python -c "from evaluation.local_eval import load_cases; assert len(load_cases('training/smoke/eval.jsonl')) == 2"
