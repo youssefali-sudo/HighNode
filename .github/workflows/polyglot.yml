@@ -83,3 +83,14 @@ jobs:
           dotnet-version: "8.0.x"
       - name: Build and test C# protocol SDK
         run: dotnet run --project sdk/csharp/HighNode.Protocol.Tests/HighNode.Protocol.Tests.csproj
+
+  ruby-sdk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Test Ruby protocol SDK
+        run: ruby sdk/ruby/test/protocol_test.rb
