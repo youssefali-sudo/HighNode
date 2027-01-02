@@ -15,6 +15,12 @@ class FakeTokenizer:
     def decode(self, token_ids, skip_special_tokens=False):
         return "".join(chr(token_id) for token_id in token_ids)
 
+    def __call__(self, text, add_special_tokens=False, return_offsets_mapping=False):
+        result = {"input_ids": self.encode(text, add_special_tokens=add_special_tokens)}
+        if return_offsets_mapping:
+            result["offset_mapping"] = [(index, index + 1) for index in range(len(text))]
+        return result
+
 
 class TokenizerTests(unittest.TestCase):
     def test_round_trip_for_arabic_and_latin(self):
