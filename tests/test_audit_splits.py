@@ -27,7 +27,7 @@ class SplitLeakageTests(unittest.TestCase):
             for split in ("train", "validation", "test"):
                 files[split] = root / f"{split}.jsonl"
                 files[split].write_text(
-                    json.dumps(row(f"سؤال {split}", f"إجابة {split}", split), ensure_ascii=False) + "\\n",
+                    json.dumps(row(f"سؤال {split}", f"إجابة {split}", split), ensure_ascii=False) + "\n",
                     encoding="utf-8",
                 )
             report = audit_splits(files, root / "audit.sqlite3")
@@ -40,9 +40,9 @@ class SplitLeakageTests(unittest.TestCase):
             train = root / "train.jsonl"
             validation = root / "validation.jsonl"
             test = root / "test.jsonl"
-            train.write_text(json.dumps(row("ما هو   ٢ + ٢؟", "٤", "train"), ensure_ascii=False) + "\\n", encoding="utf-8")
-            validation.write_text(json.dumps(row("ما هو ٢ + ٢؟", "٤", "validation"), ensure_ascii=False) + "\\n", encoding="utf-8")
-            test.write_text(json.dumps(row("سؤال مستقل", "إجابة مستقلة", "test"), ensure_ascii=False) + "\\n", encoding="utf-8")
+            train.write_text(json.dumps(row("ما هو   ٢ + ٢؟", "٤", "train"), ensure_ascii=False) + "\n", encoding="utf-8")
+            validation.write_text(json.dumps(row("ما هو ٢ + ٢؟", "٤", "validation"), ensure_ascii=False) + "\n", encoding="utf-8")
+            test.write_text(json.dumps(row("سؤال مستقل", "إجابة مستقلة", "test"), ensure_ascii=False) + "\n", encoding="utf-8")
             report = audit_splits(
                 {"train": train, "validation": validation, "test": test},
                 root / "audit.sqlite3",
@@ -57,7 +57,7 @@ class SplitLeakageTests(unittest.TestCase):
             files = {}
             for split in ("train", "validation", "test"):
                 files[split] = root / f"{split}.jsonl"
-                files[split].write_text(json.dumps(row(split, split, split)) + "\\n", encoding="utf-8")
+                files[split].write_text(json.dumps(row(split, split, split)) + "\n", encoding="utf-8")
             database = root / "audit.sqlite3"
             database.write_text("keep", encoding="utf-8")
             with self.assertRaises(FileExistsError):
