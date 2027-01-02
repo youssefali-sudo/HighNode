@@ -63,11 +63,56 @@ def language_from_category(category):
     return "unknown"
 
 
+def _numeric_answer(value):
+    """Extract a scalar numeric answer only when the whole/final line is numeric."""
+    normalized = normalize_answer(value)
+    lines = [line.strip() for line in normalized.splitlines() if line.strip()]
+    if not lines:
+        return None
+    candidate = lines[-1]
+    candidate = re.sub(r"^(?:answer|result|output|الناتج|الإجابة)\\s*[:：=]?\\s*", "", candidate)
+    candidate = candidate.replace(",", "")
+    return candidate if re.fullmatch(r"[+-]?\\d+(?:\\.\\d+)?", candidate) else None
+
+
+def _boolean_answer(value):
+    """Map a single unambiguous boolean label to a canonical value."""
+    normalized = normalize_answer(value)
+    aliases = {
+        "true": True, "yes": True, "صح": True, "صحيح": True, "صواب": True,
+        "false": False, "no": False, "خطأ": False, "خاطئ": False,
+    }
+    tokens = normalized.split()
+    if not tokens:
+        return None
+    # Permit a short explanatory prefix, but only trust the final recognized label.
+    return aliases.get(tokens[-1])
+
+
 def accepted_answer(prediction, case):
-    """Accept the reference or any explicitly curated equivalent answer."""
+    """Use explicit alternatives plus narrow, task-aware scalar equivalence."""
     candidates = [case["reference"], *case.get("acceptable_answers", [])]
     normalized_prediction = normalize_answer(prediction)
-    return any(normalized_prediction == normalize_answer(item) for item in candidates)
+    if any(normalized_prediction == normalize_answer(item) for item in candidates):
+        return True
+
+    category = case.get("category", "").lower()
+    if category.endswith(("arithmetic", "python_output")):
+        predicted_number = _numeric_answer(prediction)
+        if predicted_number is not None:
+            return any(
+                predicted_number == number
+                for number in (_numeric_answer(item) for item in candidates)
+                if number is not None
+            )
+    if category.endswith("boolean_logic"):
+        predicted_boolean = _boolean_answer(prediction)
+        if predicted_boolean is not None:
+            return any(
+                predicted_boolean is not None and predicted_boolean == _boolean_answer(item)
+                for item in candidates
+            )
+    return False
 
 
 def load_cases(path):
@@ -153,7 +198,7 @@ def evaluate(runtime, cases, generation_kwargs=None):
 
     accepted_total = sum(item["accepted_answer"] for item in results)
     return {
-        "protocol": "curated_answer_acceptance_and_token_f1_v2",
+        "protocol": "task_aware_answer_acceptance_and_token_f1_v3",
         "metric_warning": (
             "Accepted-answer accuracy checks the reference plus explicitly curated alternatives. "
             "Token F1 measures lexical overlap only; neither metric can reliably judge unrestricted semantic equivalence."
