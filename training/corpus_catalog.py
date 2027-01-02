@@ -98,7 +98,8 @@ def build_catalog(registry_path, output_path):
                     raise ValueError(f"record_license_mismatch:{source['source_id']}:{line_number}")
                 if row.get("split", source["split"]) != source["split"]:
                     raise ValueError(f"record_split_mismatch:{source['source_id']}:{line_number}")
-                if row.get("language", source["language"]) != source["language"]:
+                allowed_languages = {item.strip() for item in source["language"].split(",")}
+                if row.get("language", source["language"]) not in allowed_languages:
                     raise ValueError(f"record_language_mismatch:{source['source_id']}:{line_number}")
                 records += 1
         actual_hash = digest.hexdigest()
