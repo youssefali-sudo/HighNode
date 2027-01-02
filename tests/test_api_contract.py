@@ -24,6 +24,17 @@ class ApiContractTests(unittest.TestCase):
         auth.assert_called_once_with("Bearer test")
         self.assertEqual(response["data"][0]["id"], "highnode-n1")
 
+    def test_multiple_individual_api_keys_are_accepted(self):
+        from unittest.mock import patch
+        with patch.dict("os.environ", {"HighNode_AI_API_KEYS": "key-one\\nkey-two"}, clear=True):
+            api_module.require_api_key("Bearer key-two")
+
+    def test_unknown_api_key_is_rejected(self):
+        from unittest.mock import patch
+        with patch.dict("os.environ", {"HighNode_AI_API_KEYS": "key-one\\nkey-two"}, clear=True):
+            with self.assertRaisesRegex(api_module.HTTPException, "invalid_api_credentials"):
+                api_module.require_api_key("Bearer not-a-key")
+
     def test_unknown_model_is_rejected_before_generation(self):
         request = api_module.ChatRequest(
             model="not-a-highnode-model",
