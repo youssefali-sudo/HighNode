@@ -1,6 +1,6 @@
 # HighNode language SDKs
 
-These packages provide a small, dependency-light implementation of the shared HighNode chat-request validation contract.
+These packages provide a small, dependency-light implementation of the shared HighNode chat-request validation contract. The canonical JSON Schema is `protocol/schema/chat-request.schema.json`.
 
 ## Supported language implementations
 
@@ -13,6 +13,7 @@ These packages provide a small, dependency-light implementation of the shared Hi
 | TypeScript / JavaScript | Node.js 22+ | `sdk/typescript` | `npm test` and `npm run typecheck` |
 | Java | 17+ | `sdk/java` | `javac` contract test |
 | C# | .NET 8 | `sdk/csharp` | `dotnet run` contract test |
+| Ruby | 3.3+ | `sdk/ruby` | `ruby sdk/ruby/test/protocol_test.rb` |
 
 ## Request contract
 
@@ -28,6 +29,7 @@ Validators return stable error identifiers rather than sending requests or execu
 javac -d /tmp/highnode-java sdk/java/src/main/java/ai/highnode/protocol/ChatRequest.java sdk/java/src/test/java/ai/highnode/protocol/ChatRequestContractTest.java
 java -cp /tmp/highnode-java ai.highnode.protocol.ChatRequestContractTest
 dotnet run --project sdk/csharp/HighNode.Protocol.Tests/HighNode.Protocol.Tests.csproj
+ruby sdk/ruby/test/protocol_test.rb
 ```
 
 The same checks are automated by [polyglot.yml](../.github/workflows/polyglot.yml).
