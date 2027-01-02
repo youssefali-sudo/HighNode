@@ -1,6 +1,6 @@
 import unittest
 
-from training.assistant_mask import (
+from inference.runtime import format_chat_prompt\nfrom training.assistant_mask import (
     assistant_token_labels,
     build_chat_example,
     summarize_supervised_targets,
@@ -24,6 +24,23 @@ class AssistantMaskTests(unittest.TestCase):
         self.assertEqual(len(example["assistant_spans"]), 2)
         for start, end in example["assistant_spans"]:
             self.assertEqual(example["text"][end - len("<eos>"):end], "<eos>")
+
+
+    def test_inference_prompt_is_exact_training_prefix(self):
+        training_messages = [
+            {"role": "system", "content": "اتبع التعليمات بدقة"},
+            {"role": "user", "content": "ما ناتج 7 + 5؟"},
+            {"role": "assistant", "content": "12"},
+        ]
+        training_example = build_chat_example(training_messages, eos_token="<eos>")
+        inference_messages = training_messages[:-1]
+
+        class FallbackTokenizer:
+            chat_template = None
+
+        inference_prompt = format_chat_prompt(inference_messages, FallbackTokenizer())
+        assistant_start = training_example["assistant_spans"][0][0]
+        self.assertEqual(inference_prompt, training_example["text"][:assistant_start])
 
     def test_labels_mask_user_and_role_tokens_but_include_assistant_eos(self):
         example = build_chat_example([
