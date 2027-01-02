@@ -26,6 +26,11 @@ class CorpusCatalogTests(unittest.TestCase):
             "license": "CC0-1.0",
             "rights_reviewed": True,
             "training_allowed": True,
+            "rights_basis": "original_synthetic",
+            "consent_status": "not_applicable",
+            "privacy_reviewed": True,
+            "allowed_purposes": ["training", "evaluation", "research"],
+            "redistribution_allowed": False,
             "retrieved_at": "2027-01-02T00:00:00Z",
             "path": "data.jsonl",
             "language": "ar",
@@ -77,6 +82,25 @@ class CorpusCatalogTests(unittest.TestCase):
             (root / "data.jsonl").write_text(json.dumps(row) + "\n", encoding="utf-8")
             result = build_catalog(registry, root / "catalog.json")
             self.assertEqual(result["record_count"], 1)
+
+    def test_rejects_missing_training_purpose_and_unreviewed_privacy(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            registry = self.make_registry(root, allowed_purposes=["evaluation"])
+            with self.assertRaisesRegex(ValueError, "training_purpose_not_explicitly_allowed"):
+                build_catalog(registry, root / "catalog.json")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            registry = self.make_registry(root, privacy_reviewed=False)
+            with self.assertRaisesRegex(ValueError, "privacy_review_required"):
+                build_catalog(registry, root / "catalog.json")
+
+    def test_rejects_redistribution_permission_mismatch(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            registry = self.make_registry(root, redistribution_allowed=True)
+            with self.assertRaisesRegex(ValueError, "redistribution_purpose_mismatch"):
+                build_catalog(registry, root / "catalog.json")
 
     def test_rejects_path_escape(self):
         with tempfile.TemporaryDirectory() as temporary:
