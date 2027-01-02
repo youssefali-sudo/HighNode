@@ -49,6 +49,10 @@ jobs:
           for split in train validation test; do python scripts/validate_dataset.py --input data/seed/$split.jsonl; done
           python -m training.corpus_catalog --registry data/seed/registry.json --output /tmp/highnode-seed-catalog.json
           python -c "import json; c=json.load(open('/tmp/highnode-seed-catalog.json')); assert c['source_count'] == 3 and c['record_count'] == 640"
+      - name: Profile multilingual seed corpus composition
+        run: |
+          python -m training.corpus_profile --input data/seed/train.jsonl --input data/seed/validation.jsonl --input data/seed/test.jsonl --output /tmp/highnode-seed-profile.json
+          python -c "import json; r=json.load(open('/tmp/highnode-seed-profile.json')); assert r['totals']['records'] == 640 and r['distributions']['language'] == {'ar': 320, 'en': 320} and r['distributions']['split'] == {'test': 64, 'train': 512, 'validation': 64}"
       - name: Validate rights-gated corpus catalog and exact tokenizer counter
         run: |
           python -m unittest discover -s tests -p 'test_corpus_catalog.py' -v
