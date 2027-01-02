@@ -188,11 +188,23 @@ def get_developer_workspace() -> DeveloperWorkspace:
 
 
 def require_api_key(authorization: str | None):
-    expected_key = os.getenv("HighNode_AI_API_KEY")
-    if not expected_key:
+    configured_keys = [
+        item.strip()
+        for item in os.getenv("HighNode_AI_API_KEYS", "").replace(",", "\n").splitlines()
+        if item.strip()
+    ]
+    legacy_key = os.getenv("HighNode_AI_API_KEY", "").strip()
+    if legacy_key:
+        configured_keys.append(legacy_key)
+    if not configured_keys:
         raise HTTPException(status_code=503, detail="api_auth_not_configured")
     scheme, separator, supplied_key = (authorization or "").partition(" ")
-    if not separator or scheme.lower() != "bearer" or not secrets.compare_digest(supplied_key, expected_key):
+    if not separator or scheme.lower() != "bearer":
+        raise HTTPException(status_code=401, detail="invalid_api_credentials")
+    matched = False
+    for expected_key in configured_keys:
+        matched = secrets.compare_digest(supplied_key, expected_key) or matched
+    if not matched:
         raise HTTPException(status_code=401, detail="invalid_api_credentials")
 
 
