@@ -1,0 +1,38 @@
+import unittest
+from unittest.mock import patch
+
+import api.app as api_module
+
+
+class ApiContractTests(unittest.TestCase):
+    def test_openai_compatible_model_field_is_accepted(self):
+        request = api_module.ChatRequest(
+            model="highnode-n1",
+            messages=[{"role": "user", "content": "hello"}],
+        )
+        self.assertEqual(request.model, "highnode-n1")
+
+    def test_model_identifier_defaults_for_simple_clients(self):
+        request = api_module.ChatRequest(
+            messages=[{"role": "user", "content": "hello"}],
+        )
+        self.assertEqual(request.model, "highnode-n1")
+
+    def test_model_list_requires_auth_and_returns_stable_id(self):
+        with patch.object(api_module, "require_api_key") as auth:
+            response = api_module.list_models(authorization="Bearer test")
+        auth.assert_called_once_with("Bearer test")
+        self.assertEqual(response["data"][0]["id"], "highnode-n1")
+
+    def test_unknown_model_is_rejected_before_generation(self):
+        request = api_module.ChatRequest(
+            model="not-a-highnode-model",
+            messages=[{"role": "user", "content": "hello"}],
+        )
+        with patch.object(api_module, "require_api_key"):
+            with self.assertRaisesRegex(api_module.HTTPException, "model_not_found"):
+                api_module.chat_completions(request, authorization="Bearer test")
+
+
+if __name__ == "__main__":
+    unittest.main()
