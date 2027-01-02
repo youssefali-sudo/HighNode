@@ -1,0 +1,129 @@
+name: HighNode seed CPU training
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "data/seed/**"
+      - "scripts/generate_seed_corpus.py"
+      - "training/train.py"
+      - "tokenizer/train_tokenizer.py"
+      - ".github/workflows/seed-cpu-training.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: highnode-seed-cpu-training
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install CPU training stack
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[training,security,knowledge]"
+
+      - name: Validate isolated training and evaluation splits
+        run: |
+          python scripts/validate_dataset.py --input data/seed/train.jsonl
+          python scripts/validate_dataset.py --input data/seed/validation.jsonl
+          python scripts/validate_dataset.py --input data/seed/test.jsonl
+
+      - name: Train a fresh local tokenizer
+        run: |
+          python -m tokenizer.train_tokenizer \
+            --input data/seed/train.jsonl \
+            --input data/seed/validation.jsonl \
+            --output /tmp/highnode-seed-tokenizer \
+            --vocab-size 320 \
+            --min-frequency 2
+
+      - name: Initialize the small research model from random weights
+        run: |
+          python - <<'PY'
+          from transformers import LlamaConfig, LlamaForCausalLM, AutoTokenizer
+          tokenizer = AutoTokenizer.from_pretrained("/tmp/highnode-seed-tokenizer", local_files_only=True)
+          config = LlamaConfig(
+              vocab_size=len(tokenizer),
+              hidden_size=256,
+              intermediate_size=704,
+              num_hidden_layers=4,
+              num_attention_heads=8,
+              num_key_value_heads=2,
+              max_position_embeddings=256,
+              rms_norm_eps=1e-5,
+              rope_theta=10000.0,
+              bos_token_id=tokenizer.bos_token_id,
+              eos_token_id=tokenizer.eos_token_id,
+              pad_token_id=tokenizer.pad_token_id,
+          )
+          model = LlamaForCausalLM(config)
+          model.save_pretrained("/tmp/highnode-seed-init", safe_serialization=True)
+          print(f"Initialized {sum(p.numel() for p in model.parameters()):,} parameters from random initialization")
+          print(f"Tokenizer vocabulary: {len(tokenizer)}")
+          PY
+
+      - name: Train HighNode n-1 seed research checkpoint
+        env:
+          OMP_NUM_THREADS: "2"
+          MKL_NUM_THREADS: "2"
+          TOKENIZERS_PARALLELISM: "false"
+        run: |
+          python -m training.train \
+            --model /tmp/highnode-seed-init \
+            --tokenizer /tmp/highnode-seed-tokenizer \
+            --train-file data/seed/train.jsonl \
+            --validation-file data/seed/validation.jsonl \
+            --output artifacts/highnode-n1-seed-cpu \
+            --epochs 5 \
+            --batch-size 8 \
+            --max-length 128 \
+            --learning-rate 0.0003 \
+            --assistant-only-loss \
+            --seed 42
+
+      - name: Verify trained safetensors and run manifest
+        run: |
+          python - <<'PY'
+          import json, math
+          from pathlib import Path
+          from safetensors.torch import load_file
+          root = Path("artifacts/highnode-n1-seed-cpu")
+          manifest = json.loads((root / "highnode_training_run.json").read_text())
+          weights = load_file(str(root / "model.safetensors"))
+          assert manifest["status"] == "trained_from_random_initialization"
+          assert manifest["train_records"] == 512
+          assert manifest["validation_records"] == 64
+          assert manifest["device"] == "cpu"
+          assert sum(t.numel() for t in weights.values()) > 0
+          assert all(bool(t.isfinite().all()) for t in weights.values())
+          assert math.isfinite(manifest["train_metrics"]["train_loss"])
+          assert math.isfinite(manifest["final_eval_metrics"]["eval_loss"])
+          print(json.dumps({
+              "parameters": sum(t.numel() for t in weights.values()),
+              "train_loss": manifest["train_metrics"]["train_loss"],
+              "validation_loss": manifest["final_eval_metrics"]["eval_loss"],
+              "device": manifest["device"],
+              "weights_bytes": (root / "model.safetensors").stat().st_size,
+          }, indent=2))
+          PY
+
+      - name: Upload trained weights, tokenizer and provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: highnode-n1-seed-cpu-${{ github.run_number }}
+          path: artifacts/highnode-n1-seed-cpu/
+          if-no-files-found: error
+          retention-days: 30
