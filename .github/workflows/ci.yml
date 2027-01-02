@@ -49,6 +49,8 @@ jobs:
           for split in train validation test; do python scripts/validate_dataset.py --input data/seed/$split.jsonl; done
           python -m training.corpus_catalog --registry data/seed/registry.json --output /tmp/highnode-seed-catalog.json
           python -c "import json; c=json.load(open('/tmp/highnode-seed-catalog.json')); assert c['source_count'] == 3 and c['record_count'] == 640"
+      - name: Test checkpoint weight integrity
+        run: python -m unittest discover -s tests -p 'test_checkpoint_integrity.py' -v
       - name: Test resumable token ledger
         run: python -m unittest discover -s tests -p 'test_token_ledger.py' -v
       - name: Test actual training token accounting
