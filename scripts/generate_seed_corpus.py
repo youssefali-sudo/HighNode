@@ -1,4 +1,4 @@
-"""Generate the committed, original HighNode synthetic seed corpus deterministically."""
+"""Generate a deterministic synthetic seed corpus with isolated held-out splits."""
 import json
 from pathlib import Path
 
@@ -8,19 +8,29 @@ WORDS = [
     "matrix", "system", "signal", "memory",
 ]
 SPLITS = {"train": 512, "validation": 64, "test": 64}
+SPLIT_OFFSETS = {"train": 0, "validation": 600, "test": 700}
+OPERATORS = ("AND", "OR", "XOR")
+
+
+def apply_operator(left, operator, right):
+    if operator == "AND":
+        return left and right
+    if operator == "OR":
+        return left or right
+    return left != right
 
 
 def make_record(index, split):
-    kind = index % 4
-    offset = 1 if split == "validation" else 0
-    language = "ar" if (index // 4 + offset) % 2 == 0 else "en"
+    content_index = index + SPLIT_OFFSETS[split]
+    kind = content_index % 4
+    language = "ar" if (content_index // 4) % 2 == 0 else "en"
 
     if kind == 0:
-        operation = (index // 4) % 4
-        a = 21 + (index * 17) % 179
-        b = 1 + (index * 11) % 37
+        operation = (content_index // 4) % 4
+        b = 1 + (content_index * 104729) % 9973
+        a = 21 + (content_index * 7919) % 100003
         if operation == 3:
-            a = b * (2 + index % 19)
+            a = b * (2 + content_index % 19)
             result = a // b
         elif operation == 0:
             result = a + b
@@ -37,50 +47,68 @@ def make_record(index, split):
         answer, category = str(result), "arithmetic"
 
     elif kind == 1:
-        operation = ["AND", "OR", "XOR"][(index // 4) % 3]
-        left = index % 2 == 0
-        right = (index // 2) % 2 == 0
-        result = (
-            left and right if operation == "AND"
-            else left or right if operation == "OR"
-            else left != right
+        # 81 operator trees × 32 truth assignments = 2,592 distinct tasks.
+        formula_index = content_index % 81
+        operators = []
+        value = formula_index
+        for _ in range(4):
+            operators.append(OPERATORS[value % 3])
+            value //= 3
+        a_to_e = [bool((content_index // 81 >> bit) & 1) for bit in range(5)]
+        a, b, c, d, e = a_to_e
+        left = apply_operator(apply_operator(a, operators[0], b), operators[1], c)
+        right = apply_operator(d, operators[3], e)
+        result = apply_operator(left, operators[2], right)
+        expression = (
+            f"(({operators[0]} A B) {operators[1]} C) "
+            f"{operators[2]} (D {operators[3]} E)"
+        )
+        labels = ["A", "B", "C", "D", "E"]
+        values_en = ", ".join(
+            f"{name}={'true' if bit else 'false'}" for name, bit in zip(labels, a_to_e)
+        )
+        values_ar = "، ".join(
+            f"{name}={'صحيح' if bit else 'خطأ'}" for name, bit in zip(labels, a_to_e)
         )
         question = (
-            f"قيمة A={'صحيح' if left else 'خطأ'} وقيمة B={'صحيح' if right else 'خطأ'}. "
-            f"احسب A {operation} B وأجب بكلمة واحدة."
+            f"القيم: {values_ar}. احسب التعبير المنطقي {expression}، وأجب بصحيح أو خطأ فقط."
             if language == "ar"
-            else f"A={'true' if left else 'false'} and B={'true' if right else 'false'}. "
-                 f"Evaluate A {operation} B and answer with one word."
+            else f"Values: {values_en}. Evaluate the Boolean expression {expression}; answer true or false only."
         )
         answer = ("صحيح" if result else "خطأ") if language == "ar" else ("true" if result else "false")
         category = "boolean_logic"
 
     elif kind == 2:
-        word = WORDS[(index * 7 + index // 16) % len(WORDS)]
-        operation = (index // 4) % 3
+        phrase = " ".join((
+            WORDS[(content_index // 256) % 16],
+            WORDS[(content_index // 16) % 16],
+            WORDS[content_index % 16],
+        ))
+        operation = (content_index // 4) % 3
         if operation == 0:
             question = (
-                f"حوّل النص إلى أحرف كبيرة فقط: {word}"
-                if language == "ar" else f"Convert the text to uppercase only: {word}"
+                f"حوّل النص إلى أحرف كبيرة فقط: {phrase}"
+                if language == "ar" else f"Convert the text to uppercase only: {phrase}"
             )
-            answer = word.upper()
+            answer = phrase.upper()
         elif operation == 1:
             question = (
-                f"حوّل النص إلى أحرف صغيرة فقط: {word.upper()}"
-                if language == "ar" else f"Convert the text to lowercase only: {word.upper()}"
+                f"حوّل النص إلى أحرف صغيرة فقط: {phrase.upper()}"
+                if language == "ar" else f"Convert the text to lowercase only: {phrase.upper()}"
             )
-            answer = word
+            answer = phrase
         else:
             question = (
-                f"اعكس ترتيب أحرف النص دون إضافة شرح: {word}"
-                if language == "ar" else f"Reverse the characters without explanation: {word}"
+                f"اعكس ترتيب أحرف النص دون إضافة شرح: {phrase}"
+                if language == "ar" else f"Reverse the characters without explanation: {phrase}"
             )
-            answer = word[::-1]
+            answer = phrase[::-1]
         category = "string_transform"
 
     else:
-        a, b = 2 + (index * 5) % 31, 3 + (index * 7) % 29
-        operation = (index // 4) % 3
+        a = 2 + (content_index * 7919) % 100003
+        b = 3 + (content_index * 104729) % 9973
+        operation = (content_index // 4) % 3
         expression = [f"{a} + {b}", f"{a} * {b}", f"{a} ** 2 - {b}"][operation]
         result = [a + b, a * b, a * a - b][operation]
         question = (
