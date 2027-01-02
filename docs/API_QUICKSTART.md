@@ -43,10 +43,10 @@ curl -fsS "$HIGHNODE_BASE_URL/v1/chat/completions" \
 
 ## 3. Python
 
-Install the repository SDK from its source checkout:
+The Python transport uses only the standard library. From the repository root, run it with the SDK directory on the import path:
 
 ```bash
-pip install -e ".[api]"
+PYTHONPATH=sdk/python python your_app.py
 ```
 
 Then:
