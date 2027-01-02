@@ -123,8 +123,8 @@ def main():
         from datasets import load_dataset
         from transformers import (
             AutoModelForCausalLM, AutoTokenizer,
-            DataCollatorForLanguageModeling, Trainer, TrainingArguments,
-            set_seed,
+            DataCollatorForLanguageModeling, Trainer, TrainerCallback,
+            TrainingArguments, set_seed,
         )
     except ImportError:
         parser.error("Install training extras")
@@ -271,11 +271,31 @@ def main():
     )
     try:
         resume_checkpoint = resolve_resume_checkpoint(args.resume_from_checkpoint, args.output)
-    except ValueError as exc:
-        parser.error(str(exc))
+        from training.token_ledger import (
+            combine_totals, empty_totals, load_ledger, write_ledger,
+        )
+        prior_ledger = load_ledger(resume_checkpoint) if resume_checkpoint else None
+    except (OSError, ValueError) as exc:
+        parser.error(f"Invalid resume token ledger: {exc}")
+    prior_totals = prior_ledger["totals"] if prior_ledger else empty_totals()
+
+    class TokenLedgerCallback(TrainerCallback):
+        def on_save(self, callback_args, state, control, **kwargs):
+            # Callback runs on each distributed worker; all-reduce before rank-zero write.
+            invocation = token_counter.distributed_totals(torch)
+            cumulative = combine_totals(prior_totals, invocation)
+            if state.is_world_process_zero:
+                checkpoint_dir = Path(callback_args.output_dir) / f"checkpoint-{state.global_step}"
+                write_ledger(checkpoint_dir, state.global_step, cumulative)
+            return control
+
+    trainer.add_callback(TokenLedgerCallback())
     train_result = trainer.train(resume_from_checkpoint=resume_checkpoint)
     final_eval_metrics = trainer.evaluate() if eval_dataset is not None else {}
     actual_training_tokens = token_counter.distributed_totals(torch)
+    cumulative_training_tokens = combine_totals(prior_totals, actual_training_tokens)
+    if trainer.is_world_process_zero():
+        write_ledger(args.output, trainer.state.global_step, cumulative_training_tokens)
     trainer.model.config.use_cache = True
     trainer.save_model(args.output)
     if trainer.is_world_process_zero():
@@ -307,9 +327,12 @@ def main():
         "train_records": train_count,
         "dataset_token_inventory": token_accounting,
         "actual_training_token_accounting": actual_training_tokens,
+        "cumulative_training_token_accounting": cumulative_training_tokens,
+        "prior_checkpoint_ledger_loaded": prior_ledger is not None,
         "token_accounting_note": (
-            "Dataset inventory is pre-training and distinct from tokens consumed "
-            "by training microbatches. Actual counts cover this invocation only."
+            "Invocation counts cover this training invocation. Cumulative counts "
+            "include a prior checkpoint only when its validated ledger was present; "
+            "legacy checkpoints without a ledger start a new verified accounting chain."
         ),
         "validation_file": str(Path(args.validation_file).resolve()) if args.validation_file else None,
         "validation_sha256": sha256_file(args.validation_file) if args.validation_file else None,
