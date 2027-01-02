@@ -155,7 +155,7 @@ The catalog verifies every JSONL row against the declared source, license, langu
 Count tokens using the exact local tokenizer and the same HighNode chat renderer as training:
 
 ```bash
-python -m training.count_corpus_tokens --input build/data/train.jsonl --tokenizer build/tokenizer --max-length 2048 --output build/train-token-count.json
+python -m training.count_corpus_tokens --shard-manifest build/data/train-shards/manifest.json --tokenizer build/tokenizer --max-length 2048 --output build/train-token-count.json
 ```
 
-This reports untruncated and post-truncation input-token totals. It is not optimizer-processed token accounting; only a verified training run manifest can report tokens actually processed during training. The tokenizer is loaded with `local_files_only=True`, so this command never silently downloads weights or tokenizer assets.
+The counter accepts repeated `--input` arguments or a verified `--shard-manifest`; it validates each shard manifest and reports per-file plus aggregate untruncated and post-truncation input-token totals. It is not optimizer-processed token accounting; only a verified training run manifest can report tokens actually processed during training. The tokenizer is loaded with `local_files_only=True`, so this command never silently downloads weights or tokenizer assets.
