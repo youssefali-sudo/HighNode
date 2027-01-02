@@ -105,3 +105,14 @@ jobs:
           swift-version: "5.10"
       - name: Test Swift protocol SDK
         run: cd sdk/swift && swift test
+
+  python-sdk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test Python protocol SDK
+        run: PYTHONPATH=sdk/python python -m unittest discover -s sdk/python/tests -v
