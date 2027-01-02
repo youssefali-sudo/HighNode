@@ -49,7 +49,7 @@ class CorpusTokenCountTests(unittest.TestCase):
                     "source": "fixture",
                     "license": "CC0-1.0",
                 }
-                path.write_text(json.dumps(row) + "\\n", encoding="utf-8")
+                path.write_text(json.dumps(row) + "\n", encoding="utf-8")
                 rows.append(path)
             result = count_files(rows, FakeTokenizer(), max_length=3)
             self.assertEqual(result["file_count"], 2)
