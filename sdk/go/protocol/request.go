@@ -35,7 +35,7 @@ func (r ChatRequest) Validate() error {
 			return fmt.Errorf("messages[%d].content_required", i)
 		}
 	}
-	if r.Temperature < 0 || r.Temperature > 2 {
+	if math.IsNaN(r.Temperature) || math.IsInf(r.Temperature, 0) || r.Temperature < 0 || r.Temperature > 2 {
 		return fmt.Errorf("temperature_out_of_range")
 	}
 	if r.MaxTokens < 0 || r.MaxTokens > 8192 {
