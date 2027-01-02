@@ -38,7 +38,7 @@ class ShardManifestTests(unittest.TestCase):
     def test_checksum_mismatch_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             path, shard = self.make_manifest(directory, [{"messages": []}])
-            shard.write_text('{"messages": []}\n', encoding="utf-8")
+            shard.write_text('{"messages": [], "changed": true}\n', encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "checksum_mismatch"):
                 load_shard_manifest(path)
 
