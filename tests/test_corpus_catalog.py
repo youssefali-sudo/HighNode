@@ -1,0 +1,72 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from training.corpus_catalog import build_catalog
+
+
+class CorpusCatalogTests(unittest.TestCase):
+    def make_registry(self, root, **overrides):
+        row = {
+            "messages": [
+                {"role": "user", "content": "سؤال"},
+                {"role": "assistant", "content": "إجابة"},
+            ],
+            "source": "fixture-source",
+            "license": "CC0-1.0",
+            "language": "ar",
+            "split": "train",
+        }
+        (root / "data.jsonl").write_text(json.dumps(row, ensure_ascii=False) + "\n", encoding="utf-8")
+        source = {
+            "source_id": "fixture-source",
+            "name": "HighNode synthetic fixture",
+            "url": "https://example.org/dataset",
+            "license": "CC0-1.0",
+            "rights_reviewed": True,
+            "training_allowed": True,
+            "retrieved_at": "2027-01-02T00:00:00Z",
+            "path": "data.jsonl",
+            "language": "ar",
+            "domain": "general",
+            "split": "train",
+        }
+        source.update(overrides)
+        registry = {"format": "highnode_source_registry_v1", "sources": [source]}
+        (root / "registry.json").write_text(json.dumps(registry), encoding="utf-8")
+        return root / "registry.json"
+
+    def test_builds_hash_verified_catalog_for_approved_source(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            registry = self.make_registry(root)
+            result = build_catalog(registry, root / "catalog.json")
+            self.assertEqual(result["source_count"], 1)
+            self.assertEqual(result["record_count"], 1)
+            self.assertEqual(len(result["sources"][0]["sha256"]), 64)
+
+    def test_rejects_unreviewed_or_disallowed_source(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            registry = self.make_registry(root, rights_reviewed=False)
+            with self.assertRaisesRegex(ValueError, "rights_gate_not_approved"):
+                build_catalog(registry, root / "catalog.json")
+
+    def test_rejects_record_metadata_mismatch(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            registry = self.make_registry(root, license="MIT")
+            with self.assertRaisesRegex(ValueError, "record_license_mismatch"):
+                build_catalog(registry, root / "catalog.json")
+
+    def test_rejects_path_escape(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            registry = self.make_registry(root, path="../outside.jsonl")
+            with self.assertRaisesRegex(ValueError, "path_escapes"):
+                build_catalog(registry, root / "catalog.json")
+
+
+if __name__ == "__main__":
+    unittest.main()
