@@ -15,6 +15,11 @@ from typing import Any
 from supy_ai.security.codec import canonical_json_bytes
 from supy_ai.security.sesu444 import decrypt_bytes, encrypt_bytes
 
+_MAX_DOCUMENT_BYTES = 16_000_000
+_MAX_SOURCE_ID_CHARS = 256
+_MAX_TITLE_CHARS = 2_000
+_MAX_QUERY_CHARS = 512
+
 
 class EncryptedKnowledgeVault:
     """Password-protected local document store with encrypted-at-rest payloads."""
@@ -40,6 +45,10 @@ class EncryptedKnowledgeVault:
                     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
                 )
             """)
+            db.execute(
+                "CREATE INDEX IF NOT EXISTS idx_encrypted_documents_created "
+                "ON encrypted_documents(created_at DESC)"
+            )
 
     @staticmethod
     def _aad(source_id: str) -> bytes:
@@ -50,6 +59,10 @@ class EncryptedKnowledgeVault:
         for field, value in (("source_id", source_id), ("title", title), ("text", text), ("language", language)):
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{field}_is_required")
+        if len(source_id) > _MAX_SOURCE_ID_CHARS:
+            raise ValueError("source_id_too_long")
+        if len(title) > _MAX_TITLE_CHARS:
+            raise ValueError("title_too_long")
         document = {
             "version": 1,
             "source_id": source_id,
@@ -57,8 +70,11 @@ class EncryptedKnowledgeVault:
             "text": text,
             "language": language,
         }
+        plaintext = canonical_json_bytes(document)
+        if len(plaintext) > _MAX_DOCUMENT_BYTES:
+            raise ValueError("document_too_large")
         encrypted = encrypt_bytes(
-            canonical_json_bytes(document),
+            plaintext,
             self._password,
             associated_data=self._aad(source_id),
         )
@@ -73,6 +89,8 @@ class EncryptedKnowledgeVault:
 
     def get(self, source_id: str) -> dict[str, Any] | None:
         """Fetch and authenticate one document. Wrong passwords fail closed."""
+        if not isinstance(source_id, str) or not source_id or len(source_id) > _MAX_SOURCE_ID_CHARS:
+            raise ValueError("invalid_source_id")
         with self._connect() as db:
             row = db.execute(
                 "SELECT payload FROM encrypted_documents WHERE source_id = ?",
@@ -87,6 +105,7 @@ class EncryptedKnowledgeVault:
             raise ValueError("invalid_decrypted_document") from exc
         if (
             not isinstance(document, dict)
+            or type(document.get("version")) is not int
             or document.get("version") != 1
             or document.get("source_id") != source_id
             or not isinstance(document.get("title"), str)
@@ -100,34 +119,40 @@ class EncryptedKnowledgeVault:
         """Search decrypted records in memory; no plaintext FTS index is persisted."""
         if not isinstance(query, str) or not query.strip():
             return []
-        if not 1 <= limit <= 50:
+        if len(query) > _MAX_QUERY_CHARS:
+            raise ValueError("query_too_long")
+        if type(limit) is not int or not 1 <= limit <= 50:
             raise ValueError("limit_must_be_between_1_and_50")
         terms = list(dict.fromkeys(re.findall(r"[\w]+", query.casefold(), flags=re.UNICODE)))
         if not terms:
             return []
+        hits: list[dict[str, Any]] = []
         with self._connect() as db:
-            rows = db.execute(
+            cursor = db.execute(
                 "SELECT source_id FROM encrypted_documents ORDER BY created_at DESC"
-            ).fetchall()
-        hits = []
-        for (source_id,) in rows:
-            document = self.get(source_id)
-            if document is None:
-                continue
-            haystack = (document["title"] + "\n" + document["text"]).casefold()
-            score = sum(haystack.count(term) for term in terms)
-            if score:
-                hits.append({
-                    "source_id": source_id,
-                    "title": document["title"],
-                    "text": document["text"],
-                    "language": document["language"],
-                    "score": score,
-                })
-        hits.sort(key=lambda item: (-item["score"], item["source_id"]))
-        return hits[:limit]
+            )
+            for (source_id,) in cursor:
+                document = self.get(str(source_id))
+                if document is None:
+                    continue
+                haystack = (document["title"] + "\n" + document["text"]).casefold()
+                score = sum(haystack.count(term) for term in terms)
+                if score:
+                    hits.append({
+                        "source_id": str(source_id),
+                        "title": document["title"],
+                        "text": document["text"],
+                        "language": document["language"],
+                        "score": score,
+                    })
+                    hits.sort(key=lambda item: (-item["score"], item["source_id"]))
+                    if len(hits) > limit:
+                        hits.pop()
+        return hits
 
     def remove(self, source_id: str) -> bool:
+        if not isinstance(source_id, str) or not source_id or len(source_id) > _MAX_SOURCE_ID_CHARS:
+            raise ValueError("invalid_source_id")
         with self._connect() as db:
             cursor = db.execute(
                 "DELETE FROM encrypted_documents WHERE source_id = ?",
