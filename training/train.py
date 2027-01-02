@@ -45,6 +45,8 @@ def main():
     parser.add_argument("--validation-file")
     parser.add_argument("--output", required=True)
     parser.add_argument("--epochs", type=float, default=1)
+    parser.add_argument("--streaming", action="store_true", help="Stream JSONL records and tokenize on demand without materializing the full tokenized dataset")
+    parser.add_argument("--max-steps", type=int, help="Required with --streaming; bounds the streaming training run")
     parser.add_argument("--batch-size", type=int, default=1)
     parser.add_argument("--gradient-accumulation-steps", type=int, default=1)
     parser.add_argument("--max-length", type=int, default=1024)
@@ -62,6 +64,15 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--assistant-only-loss", action="store_true", help="Train loss only on assistant response tokens")
     args = parser.parse_args()
+    from training.streaming import validate_streaming_options
+    try:
+        validate_streaming_options(
+            streaming=args.streaming,
+            max_steps=args.max_steps,
+            resume_from_checkpoint=args.resume_from_checkpoint,
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
 
     for name in ("model", "tokenizer"):
         if not Path(getattr(args, name)).exists():
@@ -133,7 +144,7 @@ def main():
     data_files = {"train": train_files}
     if args.validation_file:
         data_files["validation"] = args.validation_file
-    dataset = load_dataset("json", data_files=data_files)
+    dataset = load_dataset("json", data_files=data_files, streaming=args.streaming)
 
     from training.assistant_mask import (
         build_chat_example, assistant_token_labels, summarize_supervised_targets
@@ -187,6 +198,7 @@ def main():
     training_options = {
         "output_dir": args.output,
         "num_train_epochs": args.epochs,
+        "max_steps": args.max_steps if args.max_steps is not None else -1,
         "per_device_train_batch_size": args.batch_size,
         "gradient_accumulation_steps": args.gradient_accumulation_steps,
         "learning_rate": args.learning_rate,
@@ -200,13 +212,22 @@ def main():
         "seed": args.seed,
         "ddp_find_unused_parameters": False,
         "data_seed": args.seed,
-        "save_strategy": "epoch",
+        "save_strategy": "steps" if args.streaming else "epoch",
         "save_total_limit": 2,
         "load_best_model_at_end": eval_dataset is not None,
         "logging_steps": 10,
         "report_to": [],
     }
-    training_options[strategy_key] = "epoch" if eval_dataset is not None else "no"
+    training_options[strategy_key] = (
+        "steps" if args.streaming else "epoch"
+    ) if eval_dataset is not None else "no"
+    if args.streaming:
+        # Keep evaluation and checkpoint cadence bounded and aligned for
+        # load_best_model_at_end. The final train step is evaluated below too.
+        cadence = max(1, min(500, args.max_steps))
+        training_options["save_steps"] = cadence
+        if eval_dataset is not None:
+            training_options["eval_steps"] = cadence
     if args.fsdp:
         training_options["fsdp"] = [args.fsdp]
         if fsdp_config is not None:
@@ -271,6 +292,8 @@ def main():
         "validation_sha256": sha256_file(args.validation_file) if args.validation_file else None,
         "validation_records": validation_count,
         "epochs": args.epochs,
+        "streaming": args.streaming,
+        "max_steps": args.max_steps,
         "batch_size": args.batch_size,
         "gradient_accumulation_steps": args.gradient_accumulation_steps,
         "max_length": args.max_length,
