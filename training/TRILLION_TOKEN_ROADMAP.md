@@ -60,4 +60,6 @@ The repository now includes a rights-gated source registry/catalog builder (`tra
 
 ## Initial committed seed data (2027-01-02)
 
-`data/seed/` now contains 128 original synthetic examples (96 train / 16 validation / 16 test) in Arabic and English, declared CC0-1.0. The examples cover elementary arithmetic, Boolean AND, and uppercase string transformation. They make the data pipeline executable and provide a small smoke/bootstrapping corpus only; they do not materially approach the trillion-token target or support claims of broad model capability. CI validates all splits and builds a checksum-backed rights catalog.
+`data/seed/` now contains 640 original synthetic examples (512 train / 64 validation / 64 test) in Arabic and English, declared CC0-1.0. The examples cover arithmetic, Boolean logic (AND/OR/XOR), string transformations, and simple Python output. They make the data pipeline executable and provide a small smoke/bootstrapping corpus only; they do not materially approach the trillion-token target or support claims of broad model capability. CI validates all splits and builds a checksum-backed rights catalog.
+
+The corpus is reproducible via `scripts/generate_seed_corpus.py`; CI verifies that regeneration leaves the committed JSONL files unchanged.
