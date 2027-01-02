@@ -119,6 +119,21 @@ memory depends on kernels, optimizer, checkpointing, sharding and runtime buffer
 A configuration file is not a trained checkpoint.
 
 
+## Train/validation/test leakage audit
+
+Before a benchmark or training run, audit the three splits together:
+
+```bash
+python -m training.audit_splits \
+  --train build/data/train.jsonl \
+  --validation build/data/validation.jsonl \
+  --test build/data/test.jsonl \
+  --database build/audits/split-leakage.sqlite3 \
+  --output build/audits/split-leakage.json
+```
+
+The audit uses a disk-backed SQLite index and compares normalized conversations (Unicode NFKC plus whitespace collapse while preserving message roles and language). It fails on malformed rows, declared-split mismatches, and exact normalized duplicates that cross split boundaries. It reports within-split duplicates separately. This does not detect paraphrases, near-duplicates, benchmark contamination, or establish data quality and rights. Use a new database path per run; existing audit databases are never overwritten. CI runs this gate against the committed seed train/validation/test splits.
+
 ## Rights-gated corpus catalog and exact tokenizer counts
 
 Before combining independently sourced corpora, create a registry JSON. Each source must declare its HTTPS origin, exact license, rights review, explicit permission for model training, retrieval timestamp with timezone, local JSONL path, language, domain, and split. A source is rejected unless both rights booleans are explicitly true. This is an auditable declaration, not legal advice or independent verification of the source's claims.
