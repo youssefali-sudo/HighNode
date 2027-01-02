@@ -1,6 +1,7 @@
 import unittest
 
-from inference.runtime import format_chat_prompt\nfrom training.assistant_mask import (
+from inference.runtime import format_chat_prompt
+from training.assistant_mask import (
     assistant_token_labels,
     build_chat_example,
     summarize_supervised_targets,
