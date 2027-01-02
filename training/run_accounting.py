@@ -3,8 +3,12 @@ from dataclasses import dataclass
 
 
 def _scalar_sum(value):
-    total = value.sum() if hasattr(value, "sum") else sum(value)
-    return int(total.item() if hasattr(total, "item") else total)
+    if hasattr(value, "sum") and not isinstance(value, (list, tuple)):
+        total = value.sum()
+        return int(total.item() if hasattr(total, "item") else total)
+    if isinstance(value, (list, tuple)):
+        return sum(_scalar_sum(item) if isinstance(item, (list, tuple)) else int(item) for item in value)
+    return int(value)
 
 
 @dataclass
@@ -25,7 +29,7 @@ class TrainingTokenCounter:
         if labels is None:
             raise ValueError("labels_required_for_training_token_accounting")
         self.input_tokens += _scalar_sum(attention_mask)
-        if hasattr(labels, "__ne__"):
+        if hasattr(labels, "sum") and not isinstance(labels, (list, tuple)):
             supervised = (labels != -100)
             self.supervised_tokens += _scalar_sum(supervised)
         else:
@@ -40,7 +44,12 @@ class TrainingTokenCounter:
         values = torch.tensor(
             [self.input_tokens, self.supervised_tokens, self.microbatches],
             dtype=torch.int64,
-            device=("cuda" if torch.cuda.is_available() else "cpu"),
+            device=(
+                "cuda" if torch.distributed.is_available()
+                and torch.distributed.is_initialized()
+                and torch.distributed.get_backend() == "nccl"
+                else "cpu"
+            ),
         )
         if torch.distributed.is_available() and torch.distributed.is_initialized():
             torch.distributed.all_reduce(values, op=torch.distributed.ReduceOp.SUM)
