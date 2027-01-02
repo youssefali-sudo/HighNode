@@ -20,7 +20,6 @@ test("sends a validated request to the compatible endpoint", async () => {
       return new Response(JSON.stringify({ id: "reply-1" }), { status: 200 });
     },
   });
-
   const result = await client.createChatCompletion<{ id: string }>(request);
   assert.equal(capturedUrl, "https://api.example.test/v1/chat/completions");
   assert.equal((capturedInit?.headers as Record<string, string>).authorization, "Bearer test-token");
@@ -36,10 +35,7 @@ test("rejects invalid input before making a request", async () => {
       return new Response("{}", { status: 200 });
     },
   });
-  await assert.rejects(
-    client.createChatCompletion({ model: "", messages: [] }),
-    /invalid_chat_request/,
-  );
+  await assert.rejects(client.createChatCompletion({ model: "", messages: [] }), /invalid_chat_request/);
   assert.equal(called, false);
 });
 
@@ -56,7 +52,16 @@ test("surfaces bounded HTTP error details", async () => {
   });
 });
 
-test("rejects invalid base URLs and timeout settings", () => {
+test("rejects oversized successful responses", async () => {
+  const client = new HighNodeClient({
+    baseUrl: "https://api.example.test",
+    fetchImpl: async () => new Response("x".repeat(16 * 1024 * 1024 + 1), { status: 200 }),
+  });
+  await assert.rejects(client.createChatCompletion(request), /highnode_api_response_too_large/);
+});
+
+test("rejects malformed, query-bearing base URLs and invalid timeout settings", () => {
   assert.throws(() => new HighNodeClient({ baseUrl: "file:///tmp" }), /base_url_must_be_http_or_https/);
+  assert.throws(() => new HighNodeClient({ baseUrl: "https://api.example.test?key=x" }), /base_url_must_be_http_or_https/);
   assert.throws(() => new HighNodeClient({ baseUrl: "https://api.example.test", timeoutMs: 0 }), /timeout_ms_out_of_range/);
 });
