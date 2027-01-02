@@ -94,3 +94,14 @@ jobs:
           ruby-version: "3.3"
       - name: Test Ruby protocol SDK
         run: ruby sdk/ruby/test/protocol_test.rb
+
+  swift-sdk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "5.10"
+      - name: Test Swift protocol SDK
+        run: cd sdk/swift && swift test
