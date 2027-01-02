@@ -1,0 +1,44 @@
+{
+  "format": "highnode_source_registry_v1",
+  "sources": [
+    {
+      "source_id": "highnode-synthetic-train",
+      "name": "HighNode deterministic synthetic seed corpus (train)",
+      "url": "https://github.com/youssefali-sudo/HighNode/tree/main/data/seed",
+      "license": "CC0-1.0",
+      "rights_reviewed": true,
+      "training_allowed": true,
+      "retrieved_at": "2027-01-02T00:00:00Z",
+      "path": "train.jsonl",
+      "language": "ar+en",
+      "domain": "synthetic-basic-reasoning",
+      "split": "train"
+    },
+    {
+      "source_id": "highnode-synthetic-validation",
+      "name": "HighNode deterministic synthetic seed corpus (validation)",
+      "url": "https://github.com/youssefali-sudo/HighNode/tree/main/data/seed",
+      "license": "CC0-1.0",
+      "rights_reviewed": true,
+      "training_allowed": true,
+      "retrieved_at": "2027-01-02T00:00:00Z",
+      "path": "validation.jsonl",
+      "language": "ar+en",
+      "domain": "synthetic-basic-reasoning",
+      "split": "validation"
+    },
+    {
+      "source_id": "highnode-synthetic-test",
+      "name": "HighNode deterministic synthetic seed corpus (test)",
+      "url": "https://github.com/youssefali-sudo/HighNode/tree/main/data/seed",
+      "license": "CC0-1.0",
+      "rights_reviewed": true,
+      "training_allowed": true,
+      "retrieved_at": "2027-01-02T00:00:00Z",
+      "path": "test.jsonl",
+      "language": "ar+en",
+      "domain": "synthetic-basic-reasoning",
+      "split": "test"
+    }
+  ]
+}
