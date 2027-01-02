@@ -15,7 +15,7 @@ public record ChatRequest(String model, List<Message> messages, double temperatu
         } else {
             for (int i = 0; i < messages.size(); i++) {
                 Message message = messages.get(i);
-                if (message == null || !Set.of("system", "user", "assistant").contains(message.role()))
+                if (message == null || message.role() == null || !Set.of("system", "user", "assistant").contains(message.role()))
                     errors.add("messages[" + i + "].role_invalid");
                 if (message == null || message.content() == null || message.content().isBlank())
                     errors.add("messages[" + i + "].content_required");
