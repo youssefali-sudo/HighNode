@@ -54,9 +54,27 @@ def count_jsonl(path, tokenizer, max_length=None):
     }
 
 
+def count_files(paths, tokenizer, max_length=None):
+    per_file = [count_jsonl(path, tokenizer, max_length) for path in paths]
+    if not per_file:
+        raise ValueError("no_input_files")
+    return {
+        "format": "highnode_exact_token_count_multi_file_v1",
+        "file_count": len(per_file),
+        "records": sum(item["records"] for item in per_file),
+        "untruncated_input_tokens": sum(item["untruncated_input_tokens"] for item in per_file),
+        "post_truncation_input_tokens": sum(item["post_truncation_input_tokens"] for item in per_file),
+        "max_length": max_length,
+        "files": per_file,
+        "note": "Counts use the local tokenizer and HighNode chat renderer. They describe corpus tokens, not tokens processed by an optimizer or training run.",
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--input", action="append", help="JSONL input; repeat for multiple files")
+    source.add_argument("--shard-manifest", help="Verified training shard manifest")
     parser.add_argument("--tokenizer", required=True, help="Local tokenizer directory; no downloads")
     parser.add_argument("--max-length", type=int)
     parser.add_argument("--output")
@@ -64,14 +82,23 @@ def main():
     try:
         from transformers import AutoTokenizer
         tokenizer = AutoTokenizer.from_pretrained(args.tokenizer, local_files_only=True)
-        report = count_jsonl(args.input, tokenizer, args.max_length)
+        if args.shard_manifest:
+            from training.shards import load_shard_manifest
+            shard_info = load_shard_manifest(args.shard_manifest, expected_split="train")
+            paths = shard_info["paths"]
+        else:
+            paths = args.input
+        report = count_files(paths, tokenizer, args.max_length)
+        report["tokenizer_class"] = type(tokenizer).__name__
+        if args.shard_manifest:
+            report["shard_manifest"] = str(args.shard_manifest)
     except (OSError, ValueError, ImportError) as exc:
         parser.error(str(exc))
     rendered = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:
         destination = Path(args.output)
         destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text(rendered + "\n", encoding="utf-8")
+        destination.write_text(rendered + "\\n", encoding="utf-8")
     print(rendered)
 
 
