@@ -6,8 +6,11 @@ from supy_ai.tokenizer_quality import character_script, evaluate_tokenizer, scri
 class FakeTokenizer:
     unk_token_id = 0
 
-    def encode(self, text, add_special_tokens=False):
-        return [ord(char) for char in text]
+    def __call__(self, text, add_special_tokens=False, return_offsets_mapping=False):
+        return {
+            "input_ids": [ord(char) for char in text],
+            "offset_mapping": [(i, i + 1) for i in range(len(text))],
+        }
 
     def decode(self, token_ids, skip_special_tokens=False):
         return "".join(chr(token_id) for token_id in token_ids)
@@ -39,8 +42,14 @@ class TokenizerQualityTests(unittest.TestCase):
         self.assertEqual(report["latin_samples"], 1)
         self.assertEqual(report["script_coverage"]["Cyrillic"]["samples"], 1)
         self.assertEqual(report["script_coverage"]["Devanagari"]["round_trip_exact_rate"], 1.0)
+        self.assertEqual(report["script_coverage"]["Arabic"]["tokens_per_letter"], 1.0)
         self.assertIn("Han", report["scripts_detected"])
-        self.assertIn("not measure language understanding", report["warning"])
+        self.assertIn("not measure language", report["warning"])
+
+    def test_mixed_script_token_is_attributed_to_each_overlapping_script(self):
+        report = evaluate_tokenizer(FakeTokenizer(), ["Aم"])
+        self.assertEqual(report["script_coverage"]["Latin"]["tokens_overlapping_script"], 1)
+        self.assertEqual(report["script_coverage"]["Arabic"]["tokens_overlapping_script"], 1)
 
     def test_empty_samples_rejected(self):
         with self.assertRaisesRegex(ValueError, "no_nonempty_text_samples"):
