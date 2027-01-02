@@ -74,7 +74,7 @@ class CorpusCatalogTests(unittest.TestCase):
                 "language": "en",
                 "split": "train",
             }
-            (root / "data.jsonl").write_text(json.dumps(row) + "\\n", encoding="utf-8")
+            (root / "data.jsonl").write_text(json.dumps(row) + "\n", encoding="utf-8")
             result = build_catalog(registry, root / "catalog.json")
             self.assertEqual(result["record_count"], 1)
 
