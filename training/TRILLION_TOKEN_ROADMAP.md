@@ -51,3 +51,8 @@ Use a new empty output directory. Keep the manifest with the corpus snapshot. A 
 ## Stop conditions
 
 Do not start a large run if corpus licensing is unresolved, the validation split is contaminated, the tokenizer/model contract fails, the distributed checkpoint cannot resume, or the hardware budget has not been measured. Never report a target token count as completed unless the training manifest records actual processed tokens and the corresponding checkpoint is verified.
+
+
+## Implemented next-stage controls
+
+The repository now includes a rights-gated source registry/catalog builder (`training.corpus_catalog`) and a local exact-tokenizer corpus counter (`training.count_corpus_tokens`). The catalog requires source origin, license, explicit rights-review and training-permission declarations, timezone-aware retrieval time, language/domain/split, and a local file. It verifies row metadata and SHA-256 hashes without fetching data. The token counter uses the same chat renderer as the trainer and a local tokenizer only. Neither tool claims the corpus is trillion-token scale or that those tokens have been processed by training.
