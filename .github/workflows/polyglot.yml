@@ -1,4 +1,4 @@
-name: HighNode Polyglot Core
+name: HighNode Polyglot SDK and Native Core
 on:
   push:
     branches: [main, develop]
@@ -12,6 +12,7 @@ concurrency:
 jobs:
   cpp-runtime:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Configure C++ runtime
@@ -22,6 +23,7 @@ jobs:
         run: ctest --test-dir build/cpp --output-on-failure
   rust-policy:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -30,6 +32,7 @@ jobs:
 
   go-sdk:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -40,6 +43,7 @@ jobs:
 
   typescript-sdk:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,6 +60,7 @@ jobs:
 
   java-sdk:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -70,6 +75,7 @@ jobs:
 
   csharp-sdk:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
