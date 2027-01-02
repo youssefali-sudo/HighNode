@@ -8,6 +8,11 @@ on:
         required: true
         default: "53279834901"
         type: string
+  push:
+    branches: [main]
+    paths:
+      - "scripts/smoke_checkpoint.py"
+      - ".github/workflows/checkpoint-inference-validation.yml"
 
 permissions:
   actions: read
@@ -16,6 +21,8 @@ permissions:
 jobs:
   validate-checkpoint:
     runs-on: ubuntu-24.04
+    env:
+      TRAINING_RUN_ID: ${{ inputs.run_id || '53279834901' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +34,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: highnode-multidomain-research-checkpoint
-          run-id: ${{ inputs.run_id }}
+          run-id: ${{ env.TRAINING_RUN_ID }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           path: artifacts/imported
