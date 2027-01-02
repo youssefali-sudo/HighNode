@@ -40,6 +40,10 @@ This is a research objective, not a claim that the model currently matches or ex
 
 The first 1B-class candidate architecture is now specified in [highnode-1b-dense.json](configs/model/highnode-1b-dense.json), with a staged training and validation plan in [1B_STAGED_TRAINING_PLAN.md](training/1B_STAGED_TRAINING_PLAN.md). This is an architecture milestone only: **there are no trained 1B weights yet**. The next gates are tokenizer/data validation, tiny and intermediate-scale parity tests, and a measured multi-GPU training preflight. A configuration file is not a model checkpoint.
 
+## Polyglot development
+
+The repository now includes shared chat-request contract validators in **Python, C++17, Rust, Go, TypeScript/JavaScript, Java 17, and C#/.NET 8**. The new Go, TypeScript, Java, and C# SDK modules validate request shape and generation bounds without making network calls. Their contract tests run in the polyglot GitHub Actions workflow. See [SDK guide](sdk/README.md).
+
 ## Core technology
 
 | Component | Purpose | Current implementation |
@@ -131,6 +135,7 @@ HighNode/
 ├── training/ data/        Training experiments and data pipeline
 ├── evaluation/            Evaluation and comparison tools
 ├── docs/                  Architecture and subsystem specifications
+├── sdk/                   Go, TypeScript, Java, and C# protocol SDKs
 ├── assets/branding/       HighNode visual identity
 ├── configs/               Runtime and model configurations
 ├── scripts/               Engineering and research utilities
