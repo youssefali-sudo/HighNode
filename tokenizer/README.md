@@ -20,3 +20,20 @@ license compatibility.
 
 Run [tokenizer evaluation](EVALUATION.md) after training. The tokenizer
 vocabulary must match the model embedding size before training a model.
+
+## Unicode coverage audit
+
+Before tokenizer training, inspect which Unicode writing systems actually
+occur in the permitted corpus files:
+
+```bash
+python tokenizer/audit_unicode_coverage.py \
+  --input corpus/arabic.txt \
+  --input corpus/world-languages.txt \
+  --output artifacts/unicode-coverage.json
+```
+
+The report counts Unicode code points by writing-system hint, records
+replacement characters and unexpected control characters, and lists frequent
+code points. A script count is not a language count: for example, Latin script
+covers many languages. This report does not measure model fluency.
