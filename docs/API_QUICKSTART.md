@@ -17,7 +17,7 @@ For a server you operate yourself, generate a key locally:
 python scripts/generate_api_key.py
 ```
 
-Copy the output into your server's secret manager as `HighNode_AI_API_KEY`. Never commit it, put it in a mobile app/browser bundle, or send it in a URL. Give each trusted integration its own key operationally and rotate it if exposed.
+Copy the output into your server's secret manager. For one key, set `HighNode_AI_API_KEY`. For multiple separately issued keys, set `HighNode_AI_API_KEYS` as comma- or newline-separated secrets. Never commit keys, put them in a mobile app/browser bundle, or send them in a URL. Remove a compromised key from the configured list and restart/redeploy the API to revoke it.
 
 ## 2. Make your first request
 
