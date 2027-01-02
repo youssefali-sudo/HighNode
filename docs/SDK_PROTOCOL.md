@@ -2,7 +2,7 @@
 
 Version: 1
 
-This contract is defined canonically in `protocol/schema/chat-request.schema.json` and checked by the Go, TypeScript, Java, C#, Ruby, and Swift language packages.
+This contract is defined canonically in `protocol/schema/chat-request.schema.json` and checked by the Python, Go, TypeScript, Java, C#, Ruby, and Swift language packages.
 
 ## JSON shape
 
