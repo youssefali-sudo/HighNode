@@ -90,7 +90,6 @@ jobs:
             --batch-size 8 \
             --max-length 128 \
             --learning-rate 0.0003 \
-            --assistant-only-loss \
             --seed 42
 
       - name: Verify trained safetensors and run manifest
