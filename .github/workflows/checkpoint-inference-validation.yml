@@ -1,0 +1,49 @@
+name: HighNode Trained Checkpoint Inference Validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Successful Multi-Domain CPU Research Training workflow run ID"
+        required: true
+        default: "53279834901"
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  validate-checkpoint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Download the selected training artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: highnode-multidomain-research-checkpoint
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: artifacts/imported
+      - name: Install inference runtime
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[inference]"
+      - name: Verify actual trained weights and generate a real response
+        run: |
+          python scripts/smoke_checkpoint.py \
+            --checkpoint artifacts/imported/highnode-multidomain-checkpoint \
+            --output artifacts/checkpoint-inference-report.json
+      - name: Upload inference validation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: highnode-checkpoint-inference-validation
+          path: artifacts/checkpoint-inference-report.json
+          if-no-files-found: error
+          retention-days: 30
