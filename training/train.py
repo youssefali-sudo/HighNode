@@ -172,6 +172,13 @@ def main():
         if args.assistant_only_loss:
             target_coverage["validation"] = summarize_supervised_targets(eval_dataset)
 
+    from training.token_accounting import count_dataset_tokens
+    token_accounting = {
+        "train": count_dataset_tokens(train_dataset, "train"),
+    }
+    if eval_dataset is not None:
+        token_accounting["validation"] = count_dataset_tokens(eval_dataset, "validation")
+
     strategy_key = (
         "eval_strategy"
         if "eval_strategy" in inspect.signature(TrainingArguments).parameters
@@ -259,6 +266,7 @@ def main():
         "shard_manifest_sha256": shard_info["manifest_sha256"] if shard_info else None,
         "train_shard_count": len(shard_info["paths"]) if shard_info else 1,
         "train_records": train_count,
+        "token_accounting": token_accounting,
         "validation_file": str(Path(args.validation_file).resolve()) if args.validation_file else None,
         "validation_sha256": sha256_file(args.validation_file) if args.validation_file else None,
         "validation_records": validation_count,
