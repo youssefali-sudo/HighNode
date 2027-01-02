@@ -10,7 +10,7 @@ class CorpusProfileTests(unittest.TestCase):
     def write_rows(self, root, rows):
         path = root / "corpus.jsonl"
         path.write_text(
-            "".join(json.dumps(row, ensure_ascii=False) + "\\n" for row in rows),
+            "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows),
             encoding="utf-8",
         )
         return path
@@ -48,7 +48,7 @@ class CorpusProfileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             path = root / "blank.jsonl"
-            path.write_text("\\n", encoding="utf-8")
+            path.write_text("\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "blank_record"):
                 profile_corpora([path])
             empty = root / "empty.jsonl"
