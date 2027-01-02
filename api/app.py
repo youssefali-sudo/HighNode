@@ -199,7 +199,7 @@ def require_api_key(authorization: str | None):
     if not configured_keys:
         raise HTTPException(status_code=503, detail="api_auth_not_configured")
     scheme, separator, supplied_key = (authorization or "").partition(" ")
-    if not separator or scheme.lower() != "bearer":
+    if not separator or scheme.lower() != "bearer" or not supplied_key.isascii():
         raise HTTPException(status_code=401, detail="invalid_api_credentials")
     matched = False
     for expected_key in configured_keys:
