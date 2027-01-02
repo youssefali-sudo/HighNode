@@ -61,16 +61,9 @@ class EncryptedKnowledgeVaultTests(unittest.TestCase):
                 "UPDATE encrypted_documents SET source_id = ? WHERE source_id = ?",
                 ("doc-b", "doc-a"),
             )
-        moved = vault.get("doc-b")
-        self.assertIsNone(moved)
-        # The original encrypted payload cannot be opened under another record identity.
-        from supy_ai.security.sesu444 import decrypt_bytes
+        # Changing the row identity must invalidate the authenticated payload.
         with self.assertRaisesRegex(ValueError, "authentication_failed"):
-            decrypt_bytes(
-                bytes(payload),
-                "correct-password",
-                associated_data=b"HighNode:SUSU666:document:doc-b:v1",
-            )
+            vault.get("doc-b")
 
     def test_remove_and_list_sources(self):
         vault = EncryptedKnowledgeVault(self.database, "a-long-vault-password")
