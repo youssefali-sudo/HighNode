@@ -282,6 +282,7 @@ def main():
     class TokenLedgerCallback(TrainerCallback):
         def on_save(self, callback_args, state, control, **kwargs):
             # Callback runs on each distributed worker; all-reduce before rank-zero write.
+            # distributed_totals returns exactly the ledger schema fields.
             invocation = token_counter.distributed_totals(torch)
             cumulative = combine_totals(prior_totals, invocation)
             if state.is_world_process_zero:
