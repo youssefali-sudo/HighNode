@@ -60,6 +60,24 @@ class CorpusCatalogTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "record_license_mismatch"):
                 build_catalog(registry, root / "catalog.json")
 
+    def test_accepts_declared_multilingual_source(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            registry = self.make_registry(root, language="ar,en")
+            row = {
+                "messages": [
+                    {"role": "user", "content": "What is 2 + 2?"},
+                    {"role": "assistant", "content": "4"},
+                ],
+                "source": "fixture-source",
+                "license": "CC0-1.0",
+                "language": "en",
+                "split": "train",
+            }
+            (root / "data.jsonl").write_text(json.dumps(row) + "\\n", encoding="utf-8")
+            result = build_catalog(registry, root / "catalog.json")
+            self.assertEqual(result["record_count"], 1)
+
     def test_rejects_path_escape(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
