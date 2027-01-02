@@ -74,10 +74,10 @@ def _numeric_answer(value):
     if not lines:
         return None
     candidate = lines[-1]
-    candidate = re.sub(r"^(?:answer|result|output|الناتج|الإجابة)\\s*[:：=]?\\s*", "", candidate)
+    candidate = re.sub(r"^(?:answer|result|output|الناتج|الإجابة)\s*[:：=]?\s*", "", candidate)
     candidate = candidate.strip().strip(".,،؛; ")
     candidate = candidate.replace(",", "")
-    return candidate if re.fullmatch(r"[+-]?\\d+(?:\\.\\d+)?", candidate) else None
+    return candidate if re.fullmatch(r"[+-]?\d+(?:\.\d+)?", candidate) else None
 
 
 def _boolean_answer(value):
