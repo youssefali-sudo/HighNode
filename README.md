@@ -44,6 +44,10 @@ The first 1B-class candidate architecture is now specified in [highnode-1b-dense
 
 The repository includes shared chat-request validators in **Python, C++17, Rust, Go, TypeScript/JavaScript, Java 17, C#/.NET 8, Ruby, and Swift**. Python, Go, and TypeScript also provide minimal OpenAI-compatible HTTP clients; other SDK modules currently focus on request validation. See [SDK guide](sdk/README.md). See [SDK guide](sdk/README.md).
 
+## Multilingual engineering
+
+HighNode includes a Unicode-first text layer for canonical normalization, mixed-script profiling, bidirectional text hints, and extensible language tags. This is foundational internationalization support—not a claim of fluent model performance in every language. See [Multilingual Support](docs/MULTILINGUAL_SUPPORT.md) for current coverage and the data, tokenizer, and evaluation roadmap.
+
 ## Core technology
 
 | Component | Purpose | Current implementation |
