@@ -95,6 +95,18 @@ class CorpusCatalogTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "privacy_review_required"):
                 build_catalog(registry, root / "catalog.json")
 
+    def test_rejects_malformed_rights_metadata_types(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            registry = self.make_registry(root, rights_basis=[])
+            with self.assertRaisesRegex(ValueError, "invalid_rights_basis"):
+                build_catalog(registry, root / "catalog.json")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            registry = self.make_registry(root, redistribution_allowed=1)
+            with self.assertRaisesRegex(ValueError, "invalid_redistribution_flag"):
+                build_catalog(registry, root / "catalog.json")
+
     def test_rejects_redistribution_permission_mismatch(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
