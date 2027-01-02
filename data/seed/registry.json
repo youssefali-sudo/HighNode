@@ -10,7 +10,7 @@
       "training_allowed": true,
       "retrieved_at": "2027-01-02T00:00:00Z",
       "path": "train.jsonl",
-      "language": "ar+en",
+      "language": "ar,en",
       "domain": "synthetic-basic-reasoning",
       "split": "train"
     },
@@ -23,7 +23,7 @@
       "training_allowed": true,
       "retrieved_at": "2027-01-02T00:00:00Z",
       "path": "validation.jsonl",
-      "language": "ar+en",
+      "language": "ar,en",
       "domain": "synthetic-basic-reasoning",
       "split": "validation"
     },
@@ -36,7 +36,7 @@
       "training_allowed": true,
       "retrieved_at": "2027-01-02T00:00:00Z",
       "path": "test.jsonl",
-      "language": "ar+en",
+      "language": "ar,en",
       "domain": "synthetic-basic-reasoning",
       "split": "test"
     }
