@@ -187,10 +187,12 @@ def main():
             target_coverage["validation"] = summarize_supervised_targets(eval_dataset)
 
     from training.token_accounting import count_dataset_tokens
-    token_accounting = {
+    # Do not exhaust a streaming dataset before the actual training run merely
+    # to produce an inventory count. Actual consumed tokens are counted below.
+    token_accounting = None if args.streaming else {
         "train": count_dataset_tokens(train_dataset, "train"),
     }
-    if eval_dataset is not None:
+    if eval_dataset is not None and token_accounting is not None:
         token_accounting["validation"] = count_dataset_tokens(eval_dataset, "validation")
 
     strategy_key = (
@@ -248,7 +250,19 @@ def main():
         )
     else:
         collator = DataCollatorForLanguageModeling(tokenizer=tokenizer, mlm=False)
-    trainer = Trainer(
+    from training.run_accounting import TrainingTokenCounter
+
+    token_counter = TrainingTokenCounter()
+
+    class AccountingTrainer(Trainer):
+        def training_step(self, model, inputs, num_items_in_batch=None):
+            token_counter.record(inputs)
+            parent_step = super().training_step
+            if "num_items_in_batch" in inspect.signature(parent_step).parameters:
+                return parent_step(model, inputs, num_items_in_batch)
+            return parent_step(model, inputs)
+
+    trainer = AccountingTrainer(
         model=model,
         args=training_args,
         train_dataset=train_dataset,
@@ -261,6 +275,7 @@ def main():
         parser.error(str(exc))
     train_result = trainer.train(resume_from_checkpoint=resume_checkpoint)
     final_eval_metrics = trainer.evaluate() if eval_dataset is not None else {}
+    actual_training_tokens = token_counter.distributed_totals(torch)
     trainer.model.config.use_cache = True
     trainer.save_model(args.output)
     if trainer.is_world_process_zero():
@@ -290,7 +305,12 @@ def main():
         "shard_manifest_sha256": shard_info["manifest_sha256"] if shard_info else None,
         "train_shard_count": len(shard_info["paths"]) if shard_info else 1,
         "train_records": train_count,
-        "token_accounting": token_accounting,
+        "dataset_token_inventory": token_accounting,
+        "actual_training_token_accounting": actual_training_tokens,
+        "token_accounting_note": (
+            "Dataset inventory is pre-training and distinct from tokens consumed "
+            "by training microbatches. Actual counts cover this invocation only."
+        ),
         "validation_file": str(Path(args.validation_file).resolve()) if args.validation_file else None,
         "validation_sha256": sha256_file(args.validation_file) if args.validation_file else None,
         "validation_records": validation_count,
