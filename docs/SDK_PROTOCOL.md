@@ -2,7 +2,7 @@
 
 Version: 1
 
-This contract defines the request shape checked by the Go, TypeScript, Java, and C# language packages.
+This contract is defined canonically in `protocol/schema/chat-request.schema.json` and checked by the Go, TypeScript, Java, C#, and Ruby language packages.
 
 ## JSON shape
 
