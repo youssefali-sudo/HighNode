@@ -20,7 +20,7 @@ These packages provide a small, dependency-light implementation of the shared Hi
 
 A request contains a non-empty model identifier and between 1 and 256 messages. Each message has a role of `system`, `user`, or `assistant` and non-empty text content. Temperature is finite and in the inclusive range 0–2. `max_tokens` is in the inclusive range 0–8192; zero means that the caller leaves the limit to the server/runtime configuration.
 
-Validators return stable error identifiers. The TypeScript and Go packages include minimal HTTP transports for the OpenAI-compatible `/v1/chat/completions` route. Both validate requests before sending, support optional bearer tokens, bound error bodies, and decode JSON responses; the Go client also accepts context cancellation and deadlines. They do not execute local tools or code. Client-side validation is not a replacement for server-side validation, authentication, authorization, rate limiting, or safety policy.
+Validators return stable error identifiers. The Python, TypeScript, and Go packages include minimal HTTP transports for the OpenAI-compatible `/v1/chat/completions` route. They validate requests before sending, support optional bearer tokens, bound error bodies, and decode JSON responses. Go additionally accepts context cancellation and deadlines; Python uses only the standard library. They do not execute local tools or code. Client-side validation is not a replacement for server-side validation, authentication, authorization, rate limiting, or safety policy.
 
 ## TypeScript transport example
 
@@ -41,7 +41,27 @@ const result = await client.createChatCompletion({
 
 Keep API keys on trusted server-side environments; do not embed secrets in public browser applications.
 
-## Go HTTP client example\n\n```go\nclient, err := protocol.NewClient("https://YOUR-HIGHNODE-ENDPOINT", os.Getenv("HIGHNODE_API_KEY"), 30*time.Second)\nif err != nil {\n    log.Fatal(err)\n}\nresponse, err := client.CreateChatCompletion(ctx, protocol.ChatRequest{\n    Model: "highnode-n1",\n    Messages: []protocol.Message{{Role: "user", Content: "مرحبا"}},\n})\nif err != nil {\n    log.Fatal(err)\n}\nfmt.Println(string(response))\n```\n\nKeep API keys on trusted server-side environments; do not embed secrets in public browser applications.\n\n## Run tests
+## Go HTTP client example\n\n```go\nclient, err := protocol.NewClient("https://YOUR-HIGHNODE-ENDPOINT", os.Getenv("HIGHNODE_API_KEY"), 30*time.Second)\nif err != nil {\n    log.Fatal(err)\n}\nresponse, err := client.CreateChatCompletion(ctx, protocol.ChatRequest{\n    Model: "highnode-n1",\n    Messages: []protocol.Message{{Role: "user", Content: "مرحبا"}},\n})\nif err != nil {\n    log.Fatal(err)\n}\nfmt.Println(string(response))\n```\n\nKeep API keys on trusted server-side environments; do not embed secrets in public browser applications.\n\n## Python HTTP client example
+
+```python
+import os
+from highnode_protocol import HighNodeClient
+
+client = HighNodeClient(
+    "https://YOUR-HIGHNODE-ENDPOINT",
+    api_key=os.environ.get("HIGHNODE_API_KEY"),
+    timeout=30,
+)
+response = client.create_chat_completion({
+    "model": "highnode-n1",
+    "messages": [{"role": "user", "content": "مرحبا"}],
+})
+print(response)
+```
+
+Python transport errors are exposed as `HighNodeAPIError` for non-2xx HTTP responses. Keep API keys in trusted server-side environments.
+
+## Run tests
 
 ```bash
 PYTHONPATH=sdk/python python -m unittest discover -s sdk/python/tests -v
