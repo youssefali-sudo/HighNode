@@ -35,6 +35,8 @@ jobs:
         run: |
           python -m training.audit_corpus --input training/smoke/train.jsonl --database /tmp/highnode-smoke-audit.sqlite3 --expected-split train --output /tmp/highnode-smoke-audit.json
           python -c "import json; r=json.load(open('/tmp/highnode-smoke-audit.json')); assert r['invalid_records'] == 0 and r['unique_records'] == r['valid_records']"
+      - name: Validate rights-gated corpus catalog and exact tokenizer counter
+        run: python -m unittest tests.test_corpus_catalog tests.test_count_corpus_tokens -v
       - name: Validate sharded training input pipeline
         run: |
           python -m training.shard_jsonl --input training/smoke/train.jsonl --output-dir /tmp/highnode-shards --records-per-shard 1
