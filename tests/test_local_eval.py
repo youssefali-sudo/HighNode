@@ -44,6 +44,23 @@ class LocalEvaluationTests(unittest.TestCase):
         self.assertTrue(accepted_answer("مدينة القاهرة", case))
         self.assertFalse(accepted_answer("الإسكندرية", case))
 
+    def test_numeric_tasks_accept_clear_final_scalar_with_formatting(self):
+        case = {"category": "ar_arithmetic", "reference": "4"}
+        self.assertTrue(accepted_answer("The answer is:\\n4.", case))
+        self.assertTrue(accepted_answer("٤", case))
+        self.assertFalse(accepted_answer("I think 4 but maybe 5", case))
+
+    def test_boolean_tasks_accept_arabic_and_english_equivalent_labels(self):
+        case = {"category": "ar_boolean_logic", "reference": "صحيح"}
+        self.assertTrue(accepted_answer("The answer is true", case))
+        self.assertTrue(accepted_answer("صواب", case))
+        self.assertFalse(accepted_answer("false", case))
+
+    def test_string_transform_remains_strict_about_content(self):
+        case = {"category": "en_string_transform", "reference": "hello world"}
+        self.assertTrue(accepted_answer("HELLO WORLD!", case))
+        self.assertFalse(accepted_answer("hello there world", case))
+
     def test_token_f1_is_a_partial_overlap_diagnostic(self):
         self.assertGreater(token_f1("القاهرة عاصمة مصر", "عاصمة مصر"), 0.0)
         self.assertLess(token_f1("القاهرة عاصمة مصر", "عاصمة مصر"), 1.0)
