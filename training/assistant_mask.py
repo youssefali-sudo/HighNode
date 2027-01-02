@@ -1,4 +1,4 @@
-"""Helpers for masking non-assistant tokens in chat fine-tuning."""
+"""Helpers for masking non-assistant tokens in HighNode chat fine-tuning."""
 ROLE_MARKERS = {
     "system": "[SYSTEM]",
     "user": "[USER]",
@@ -7,7 +7,7 @@ ROLE_MARKERS = {
 
 
 def build_chat_example(messages, eos_token=""):
-    """Render the exact SUPY chat wire format and mark assistant targets."""
+    """Render the canonical HighNode chat wire format and mark assistant targets."""
     if not isinstance(messages, list) or not messages:
         raise ValueError("messages_must_be_nonempty_list")
     parts = []
