@@ -20,8 +20,8 @@ class TrainingTokenCounter:
     microbatches: int = 0
 
     def record(self, inputs):
-        if not isinstance(inputs, dict):
-            raise TypeError("training_batch_must_be_mapping")
+        if not hasattr(inputs, "get"):
+            raise TypeError("training_batch_must_support_mapping_access")
         attention_mask = inputs.get("attention_mask")
         if attention_mask is None:
             raise ValueError("attention_mask_required_for_exact_training_token_count")
